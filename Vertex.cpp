@@ -1,0 +1,136 @@
+
+#include <algorithm>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+
+using std::cout;
+using std::endl;
+using std::string;
+using std::vector;
+
+#include "Parser.h"
+#include "Vertex.h"
+
+
+void Vertex::CreateFromMbString(const string& mb_str_in) {
+
+    out_sign = vector<string>();
+    in_sign  = vector<string>();
+
+    this->orig_mb_string = mb_str_in;   // Keep track of the original mb string for reference
+
+    ProcessMbString(mb_str_in, out_sign, in_sign, isvirtual);
+
+    this->Nout = out_sign.size();
+    this->Nin  = in_sign.size();
+    
+    std::ostringstream tmp;
+    for (const auto & cc : out_sign) tmp << cc;
+    tmp << ",";
+    for (const auto & cc : in_sign)  tmp << cc;
+    this->mb_string = tmp.str();
+
+    return;
+}
+
+
+void Vertex::Init(
+    const string& mb_str_in, 
+    bool virtual_flag/*=false*/, 
+    bool is_Hvertex/*=false*/,  
+    const string& name/*=""*/, 
+    const string& latex_name/*="x"*/
+    ) {
+    this->InitNull();
+    this->isvirtual = virtual_flag;
+    this->is_Hvertex = is_Hvertex;
+    this->name = name;
+    this->latex_symbol = latex_name;
+    this->CreateFromMbString(mb_str_in);
+    this->excitation_level = ComputeExcitationLevel();
+}
+
+
+void Vertex::Init(
+    int Nin, int Nout, 
+    bool virtual_flag/*=false*/, 
+    bool is_Hvertex/*=false*/,  
+    const string& name/*=""*/, 
+    const string& latex_name/*="x"*/
+    ) {
+
+    this->InitNull();
+    this->isvirtual = virtual_flag;
+    this->Nin  = Nin;
+    this->Nout = Nout;
+    if (isvirtual) { std::swap(this->Nin, this->Nout); }
+    // HERE FM: Check if to swap the in/out signs as well, or just the numbers.
+    
+    this->is_Hvertex = is_Hvertex;
+    this->name = name;
+    this->latex_symbol = latex_name;
+    this->out_sign = vector<string>();
+    this->in_sign  = vector<string>();
+
+    this->mb_string = "";
+    this->orig_mb_string = "";
+    
+}
+
+
+void Vertex::InitNull() {
+    this->excitation_level = -1;
+    this->ngroup = -1;
+    this->np_out = -1;
+    this->nh_out = -1;
+    this->np_in  = -1;
+    this->nh_in  = -1;
+    this->na_out = -1;
+    this->na_in  = -1;
+    return;
+}
+
+int Vertex::ComputeExcitationLevel() {
+
+    // Count the number of 
+    np_out = std::count(out_sign.begin(), out_sign.end(), "p");
+    nh_out = std::count(out_sign.begin(), out_sign.end(), "h");
+    np_in  = std::count(in_sign.begin(), in_sign.end(), "p");
+    nh_in  = std::count(in_sign.begin(), in_sign.end(), "h");
+
+    na_out = std::count(out_sign.begin(), out_sign.end(), "a");
+    na_in  = std::count(in_sign.begin(), in_sign.end(), "a");
+
+    int exc = (np_out - np_in) - (nh_out - nh_in);
+    exc = exc /2;
+    return exc;
+}
+
+void Vertex::GetSignature(vector<string> &In, vector<string> &Out) const {
+    Out = this->out_sign;
+    In  = this->in_sign;
+}
+
+
+void TestVertices() {
+
+    vector<Vertex> vertices;
+    vertices.push_back( Vertex("p,h") );
+    vertices.push_back( Vertex("pp,hh") );
+    vertices.push_back( Vertex("ppp,hhh") );
+    vertices.push_back( Vertex("p,") );
+    vertices.push_back( Vertex("pp,h") );
+    vertices.push_back( Vertex("hh,pp") );
+    vertices.push_back( Vertex("ph,hp") );
+    vertices.push_back( Vertex("pp,hp") );
+
+    for (const auto& vert: vertices) {
+        vector<string> in, out;
+        vert.GetSignature(in, out);
+        std::cout << "Vertex: " << vert.GetMbString() << " | Nout: " << vert.GetNout() << "  Nin: " << vert.GetNin() << " Excitation level: " << vert.GetExcitationLevel() << std::endl;
+    }
+
+
+}

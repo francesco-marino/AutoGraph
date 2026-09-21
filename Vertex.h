@@ -1,0 +1,99 @@
+#pragma once
+
+#include <memory>
+#include <string>
+#include <vector>
+
+using std::string;
+using std::vector;
+
+
+class Vertex {
+
+    public:
+
+        Vertex();
+
+        Vertex(
+            int Nin, int Nout, 
+            bool virtual_flag=false, 
+            const string& name="", 
+            bool is_Hvertex=false, 
+            const string& latex_name="x"
+            ) { 
+            Init(Nin, Nout, virtual_flag, is_Hvertex, name, latex_name); 
+        }
+
+        Vertex(
+            const string& mb_str_in, 
+            bool virtual_flag=false, 
+            bool is_Hvertex=false, 
+            const string& name="", 
+            const string& latex_name="x"
+            ) { 
+            Init(mb_str_in, virtual_flag, is_Hvertex, name, latex_name); 
+        };
+
+        ~Vertex() {};
+
+        int GetNin()  const { return Nin; }
+        int GetNout() const { return Nout; }
+
+        bool IsVirtual() const { return isvirtual; }
+        bool IsHVertex() const { return is_Hvertex; }
+        bool IsAmplitude() const { return (!isvirtual) && (!is_Hvertex); }
+
+        string GetLatexSymbol() const { return this->latex_symbol; }
+        void SetLatexSymbol(const string& symbol) { this->latex_symbol = symbol; }
+        
+        string GetName() const { return name; }
+        void SetName(const string& name) { this->name = name; }
+
+        void SetGroupNumber(int group) { this->ngroup = group; }
+        int GetGroupNumber() const { return this->ngroup; }
+
+        string GetMbString() const { return mb_string; }  
+        string GetOrigMbString() const { return orig_mb_string; } 
+
+        bool HasMbSignature() const { return (mb_string.size()>0); }
+        void GetSignature(vector<string> &In, vector<string> &Out) const;
+
+        int GetExcitationLevel() const { return excitation_level; }
+        
+
+    protected:
+
+        int Nin, Nout;
+        bool is_Hvertex;
+        bool isvirtual;
+
+        vector<string> out_sign, in_sign;
+        int excitation_level;
+
+        string name;
+        string latex_symbol;
+
+        string orig_mb_string;
+        string mb_string;
+
+        int np_out, nh_out, np_in, nh_in;
+        int na_out, na_in;
+
+        int ngroup; // Allow for assigning a group number to the vertex, for example, to identify equivalent vertices in a diagram.
+
+
+        void Init(int Nin, int Nout, bool virtual_flag=false, bool is_Hvertex=false,  const string& name="", const string& latex_name="x");
+        void Init(const string& mb_str_in, bool virtual_flag=false, bool is_Hvertex=false, const string& name="", const string& latex_name="x") ;
+         
+        void CreateFromMbString(const string& mb_str_in);
+        int ComputeExcitationLevel();
+
+        void InitNull();
+
+    private:
+
+};
+
+
+
+void TestVertices();

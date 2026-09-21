@@ -1,0 +1,49 @@
+# GNU toolchain build for Ubuntu/WSL.
+# Dependencies: gfortran, OpenMPI, Armadillo, BLAS, and LAPACK development packages.
+
+ARMADILLO_INC=/usr/include
+ARMADILLO_LINK=-larmadillo -lopenblas -llapack
+ARMA_FLAGS=
+
+EXE?=Main
+OLEVEL?=-O3
+ARCH=-march=native
+
+FC=mpifort
+FFLAGS=-fopenmp -frecursive -ffree-line-length-none
+
+CXX=mpicxx
+CXXFLAGS=-std=c++20 -fopenmp -DUSE_CBLAS
+
+LINK=${OLEVEL} -fopenmp -pthread -lgfortran ${ARMADILLO_LINK}
+
+ifeq ($(DEBUG),true)
+    DEBUG_FF=-g -O0 -fcheck=all -fbacktrace -Wall
+    DEBUG_CXX=-g -O0 -Wall -Wextra
+endif
+ 
+cpp_objects = Main.o Vertex.o Parser.o
+
+%.o: %.f
+	$(FC) $(FFLAGS_ALL) -c $<
+
+%.o: %.f90
+	$(FC) $(FFLAGS_ALL) -c $<
+
+%.o : %.cpp
+	$(CXX) $(CXXFLAGS_ALL) -c $<
+
+
+all: Exe
+
+Exe: $(cpp_objects)
+	$(CXX) $(CXXFLAGS_ALL) -o $(EXE).exe $(cpp_objects) $(LINK)
+
+Main.o: Main.cpp Vertex.o 
+
+Vertex.o: Vertex.cpp Vertex.h Parser.o
+
+Parser.o: Parser.cpp Parser.h
+
+clean:
+	rm -f *\.mod *\.o *~
