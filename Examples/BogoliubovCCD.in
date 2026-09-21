@@ -1,0 +1,42 @@
+// Bogoliubov CCD with directed quasiparticle lines.
+// T4 carries four outgoing lines; H04 accepts four incoming lines.
+
+Vertex {
+    name = H04
+    type = (0,4)
+    symbol = \Omega
+    Hvertex = true
+    external = false
+}
+
+Vertex {
+    name = H22
+    type = (2,2)
+    symbol = \Omega
+    Hvertex = true
+    external = false
+}
+
+Vertex {
+    name = T4
+    type = (4,0)
+    symbol = t
+    Hvertex = false
+    external = false
+}
+
+// vertices are ordered by cluster level. max_number limits copies of the
+// highest retained cluster vertex; it is analogous to CCSDT-1/CCSDT-3.
+ExponentialOperator {
+    name = Cluster
+    vertices = [T4]
+    max_level = 1
+    max_order = 2
+    max_number = 2
+}
+
+Diagram {
+    out = 0
+    H = [H04, H22]
+    ampl = Cluster
+}

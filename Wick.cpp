@@ -366,13 +366,13 @@ void Wick::PrepareForContraction() {
 }
 
 
-void Wick::Contract(const IntMat& adj_matrix) {
+bool Wick::Contract(const IntMat& adj_matrix) {
 
     int sign = 1;  // Initialize the sign of the contraction
     bool debug = false;
 
-    if ( adj_matrix.n_cols!=clusters.size()) return;
-    if ( !this->CheckAdjacencyMatrix(adj_matrix) ) return;
+    if ( adj_matrix.n_cols!=clusters.size()) return false;
+    if ( !this->CheckAdjacencyMatrix(adj_matrix) ) return false;
 
     this->PrepareForContraction();  
 
@@ -401,6 +401,7 @@ void Wick::Contract(const IntMat& adj_matrix) {
             // We look pairs of operators going from the first cluster to the second cluster. 
             // The first operator must be a creation operator and the second an annihilation operator.
             while (conns > 0) {
+                bool made_progress = false;
 
                 for (auto& op1 : ops1) {
                     if ( op1->IsContracted() ) continue;  
@@ -429,12 +430,14 @@ void Wick::Contract(const IntMat& adj_matrix) {
                         ContractPair(*op1, *op2, flip_sign, can_match);
                         sign *= flip_sign;
                         --conns;
+                        made_progress = true;
                         //cout << GetString() << endl;
                         if (can_match) break;  // Move to the next operator in ops1 after a successful match
 
                     }
                 }
 
+                if (!made_progress) return false;
             }
 
         }
@@ -456,7 +459,7 @@ void Wick::Contract(const IntMat& adj_matrix) {
         cout << GetString() << endl;
     }
 
-    return;
+    return true;
 }
 
 

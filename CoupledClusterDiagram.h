@@ -1,11 +1,43 @@
 #pragma once
 
 #include <memory>
+#include <vector>
 
+#include "DataStructures.h"
 #include "Diagram.h"
 #include "DiagramManager.h"
 
 using std::shared_ptr;
+
+// Supplies the vertex products that occur in a truncated exponential e^T.
+// Vertices must be ordered by excitation level: T1, T2, ..., Tmax.
+class ExponentialOperator {
+    public:
+
+        ExponentialOperator() = default;
+        explicit ExponentialOperator(const vector<Vertex>& vertices);
+
+        void SetVertices(const vector<Vertex>& vertices);
+        void SetMaxLevel(int max_level);
+        void SetMaxOrder(int max_order);
+        void SetMaxNumber(int max_number);
+
+        int GetMaxLevel() const { return max_level; }
+        int GetMaxOrder() const { return max_order; }
+        int GetMaxNumber() const { return max_number; }
+        const vector<Vertex>& GetVertices() const { return vertices; }
+
+        // Includes the empty product. max_number limits copies of Tmax,
+        // e.g. max_level=3 and max_number=1 gives CCSDT-1 terms.
+        vector< vector<Vertex> > GetVertexProducts() const;
+
+    private:
+
+        vector<Vertex> vertices;
+        int max_level = 0;
+        int max_order = 0;
+        int max_number = 0;
+};
 
 
 // Coupled-cluster diagrams have the structure:
@@ -23,14 +55,16 @@ class CoupledClusterDiagram : public Diagram {
         CoupledClusterDiagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in);
 
         string GetVertexString() const override;
+
+        bool CanGenerateLatexExpr() const override { return true; }
         
     protected:
 
         bool CheckIsValidDiagram() override;
         bool CheckIsConnected() override ;
     
+        int FindEquivalentAmplitudesFactor() const override;
         string GetExpressionFromWick() const;
-
         virtual string FindDiagramLatexExpression(bool show_ext=true) const override;
 
         void InitNull() override;

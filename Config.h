@@ -3,6 +3,7 @@
 #include <string>
 #include <unordered_map>
 
+#include "CoupledClusterDiagram.h"
 #include "Vertex.h"
 
 using std::string;
@@ -30,6 +31,7 @@ class ConfigReader {
         vector<Vertex> vertices;
         vector< vector<Vertex> > diagram_structs;
         std::unordered_map<string, vector<string>> vertex_groups;
+        std::unordered_map<string, ExponentialOperator> exponential_operators;
 
         bool include_disconnected;
         bool include_3n;
@@ -41,6 +43,7 @@ class ConfigReader {
         vector<string> ReadVertices();
         Vertex ReadVertexString(const string& vertex_string) const;
         void ReadVertexGroupString(const string& vertex_string);
+        void ReadExponentialOperators();
         
         vector<string> ReadDiagrams();
         vector< vector<Vertex> > ReadDiagramString(const string& diagram_string) const;

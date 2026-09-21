@@ -114,6 +114,18 @@ string ReadRawValue(const string& input, const string& key, bool isoptional=fals
     return TrimCopy(value);
 }
 
+int ReadPositiveInt(const string& input, const string& key, int default_value) {
+    string value = ReadRawValue(input, key, true);
+    if (value.empty()) {
+        return default_value;
+    }
+    try {
+        return std::stoi(value);
+    } catch (const std::exception&) {
+        throw std::runtime_error("Malformed integer value for '" + key + "'.");
+    }
+}
+
 void ResolveVertexChoiceRecursive(
     const string& choice,
     const std::unordered_map<string, vector<string>>& vertex_groups,
@@ -311,6 +323,8 @@ void ConfigReader::Read() {
         vertices.push_back(vertex);
     }
 
+    ReadExponentialOperators();
+
     vector<string> diagram_blocks = ReadDiagrams();
     for (const auto& block : diagram_blocks) {
         vector< vector<Vertex> > expanded_diags = ReadDiagramString(block);
@@ -320,6 +334,73 @@ void ConfigReader::Read() {
     ReadOptions();
 
     return;
+}
+
+void ConfigReader::ReadExponentialOperators() {
+    exponential_operators.clear();
+
+    string content = ReadFullFile();
+    size_t pos = 0;
+    const string start_str = "ExponentialOperator {";
+    while (true) {
+        size_t start_pos = content.find(start_str, pos);
+        if (start_pos == string::npos) {
+            break;
+        }
+        size_t end_pos = content.find("}", start_pos);
+        if (end_pos == string::npos) {
+            throw std::runtime_error("Malformed config file: missing closing '}' for ExponentialOperator block.");
+        }
+
+        string block = content.substr(start_pos + start_str.size(), end_pos - start_pos - start_str.size());
+        string name = ReadRawValue(block, "name");
+        vector<string> vertex_names = ResolveVertexChoices(
+            ParseVertexChoices(ReadRawValue(block, "vertices"))
+        );
+        if (name.empty() || vertex_names.empty()) {
+            throw std::runtime_error("ExponentialOperator requires non-empty 'name' and 'vertices' values.");
+        }
+
+        vector<Vertex> operator_vertices;
+        for (const auto& vertex_name : vertex_names) {
+            bool found = false;
+            for (const auto& vertex : vertices) {
+                if (vertex.GetName() == vertex_name) {
+                    operator_vertices.push_back(vertex);
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                throw std::runtime_error("Unknown ExponentialOperator vertex: '" + vertex_name + "'.");
+            }
+        }
+
+        ExponentialOperator exponential(operator_vertices);
+        exponential.SetMaxLevel(ReadPositiveInt(block, "max_level", static_cast<int>(operator_vertices.size())));
+        exponential.SetMaxOrder(ReadPositiveInt(block, "max_order", exponential.GetMaxLevel()));
+        exponential.SetMaxNumber(ReadPositiveInt(block, "max_number", exponential.GetMaxOrder()));
+
+        vector<string> products;
+        for (const auto& product : exponential.GetVertexProducts()) {
+            if (product.empty()) {
+                products.push_back("0");
+                continue;
+            }
+            string product_name;
+            for (const auto& vertex : product) {
+                if (!product_name.empty()) {
+                    product_name += "*";
+                }
+                product_name += vertex.GetName();
+            }
+            products.push_back(product_name);
+        }
+
+        exponential_operators[name] = exponential;
+        vertex_groups[name] = products;
+        pos = end_pos + 1;
+    }
 }
 
 Vertex ConfigReader::ReadVertexString(const string& vertex_string) const {

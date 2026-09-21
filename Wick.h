@@ -164,7 +164,7 @@ class Wick {
         Wick()  { Init();  }
         ~Wick() { Reset(); }
 
-        void Contract(const IntMat& adj_matrix);
+        bool Contract(const IntMat& adj_matrix);
 
         void AddOperatorString(MbOperator& op_string) { clusters.push_back(make_shared<MbOperator>(op_string)); }
         void AddOperatorString(shared_ptr<MbOperator> op_string_ptr) { clusters.push_back(op_string_ptr); }

@@ -34,6 +34,7 @@ int main(int argc, char** argv) {
         // Options
         bool include_disconnected = false;
         bool include_3n = false;    // Include contributions from 3-body interactions in the diagrams. 
+        const bool time_diags = true;
         
         
         config_reader.GetOptions(include_disconnected, include_3n);
@@ -47,11 +48,16 @@ int main(int argc, char** argv) {
             cc_manager.Reset();
             cc_manager.Build(diag_struct, !include_disconnected);
             n_diags = cc_manager.GetNumberOfDiagrams() ;
+            if (time_diags && rank == 0) {
+                cout << "Diagram build time: " << cc_manager.GetElapsedTime() << " s" << endl;
+            }
             if (0==n_diags) continue;
 
             n_diags_total += n_diags;
 
-            cout << cc_manager.GetLatexExpressions(true) << endl;
+            const auto& expr = cc_manager.GetLatexExpressions(true);
+            if (expr.size()==0) continue;
+            cout << expr << endl;
         }
         if (0==rank) {
             cout << "Total number of diagrams generated: " << n_diags_total << endl << endl;
@@ -65,6 +71,5 @@ int main(int argc, char** argv) {
     FinalizeMpi();
     return 0;
 }
-
 
 

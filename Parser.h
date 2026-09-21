@@ -18,13 +18,19 @@ template <typename T>
 T ReadKeyValue(const string &input, const string &key, bool isoptional=false) {
     // Locate the key in the input string
     size_t key_pos = input.find(key);
-    if (key_pos == string::npos && !isoptional) {
+    if (key_pos == string::npos) {
+        if (isoptional) {
+            return T{};
+        }
         throw std::runtime_error("Key not found in input string");
     }
 
     // Locate the '=' character after the key
     size_t equal_pos = input.find('=', key_pos);
-    if (equal_pos == string::npos && !isoptional) {
+    if (equal_pos == string::npos) {
+        if (isoptional) {
+            return T{};
+        }
         throw std::runtime_error("No '=' found after key");
     }
 

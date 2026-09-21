@@ -30,10 +30,13 @@ void DiagramManager::Build(
     this->EnumerateDiagrams(only_connected, allow_self_loop);
     this->PostProcessDiagrams();
 
-    double tend = GetTime() - tstart;
+    elapsed_time = GetTime() - tstart;
 }
 
 
+// Lists all possible diagrams. First the adjacency matrices are determined from the 
+// set of vertices. Then a selection procedure for the specific class of diagrams (eg coupled-cluster, mbpt)
+// is performed.
 void DiagramManager::EnumerateDiagrams(
     bool only_connected, 
     bool allow_self_loop
@@ -255,6 +258,8 @@ void DiagramManager::Cleanup() {
    
     for (auto& mat : adjacency_matrices) { mat.clear(); }
     adjacency_matrices.clear();
+
+    elapsed_time = 0.0;
 
     for (auto& diag : diagrams) { diag->Cleanup(); } 
     diagrams.clear();

@@ -1,5 +1,6 @@
 #include <iostream>
 #include <queue>
+#include <stdexcept>
 #include <string>
 
 #include "CoupledClusterDiagram.h"
@@ -11,6 +12,65 @@ using std::endl;
 using std::make_shared;
 using std::queue;
 using std::string;
+
+
+ExponentialOperator::ExponentialOperator(const vector<Vertex>& vertices_in) {
+    SetVertices(vertices_in);
+}
+
+void ExponentialOperator::SetVertices(const vector<Vertex>& vertices_in) {
+    vertices = vertices_in;
+    max_level = static_cast<int>(vertices.size());
+    max_order = max_level;
+    max_number = max_order;
+}
+
+void ExponentialOperator::SetMaxLevel(int max_level_in) {
+    if (max_level_in <= 0 || max_level_in > static_cast<int>(vertices.size())) {
+        throw std::runtime_error("ExponentialOperator max_level is outside the supplied vertex range.");
+    }
+    max_level = max_level_in;
+}
+
+void ExponentialOperator::SetMaxOrder(int max_order_in) {
+    if (max_order_in < 0) {
+        throw std::runtime_error("ExponentialOperator max_order must be non-negative.");
+    }
+    max_order = max_order_in;
+}
+
+void ExponentialOperator::SetMaxNumber(int max_number_in) {
+    if (max_number_in < 0) {
+        throw std::runtime_error("ExponentialOperator max_number must be non-negative.");
+    }
+    max_number = max_number_in;
+}
+
+vector< vector<Vertex> > ExponentialOperator::GetVertexProducts() const {
+    if (max_level == 0) {
+        return {};
+    }
+
+    vector< vector<Vertex> > products;
+    for (int order = 0; order <= max_order; ++order) {
+        vector< vector<int> > sequences = generate_sequences(max_level, order);
+        for (const auto& sequence : sequences) {
+            if (sequence[max_level - 1] > max_number) {
+                continue;
+            }
+
+            vector<Vertex> product;
+            for (int level = 0; level < max_level; ++level) {
+                for (int count = 0; count < sequence[level]; ++count) {
+                    product.push_back(vertices[level]);
+                }
+            }
+            products.push_back(product);
+        }
+    }
+
+    return products;
+}
 
 
 CoupledClusterDiagram::CoupledClusterDiagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in) {
@@ -62,7 +122,7 @@ bool CoupledClusterDiagram::CheckIsValidDiagram() {
     // Check the signture of external vertex and amplitudes
     // Amplitudes must have p's on one side and h's on the other.
     for (int i=0; i<vertices.size(); ++i) { 
-        if ( vertices[i]->IsAmplitude() && !vertices[i]->IsStandardAmplitude() ) {
+        if (vertices[i]->IsAmplitude() && vertices[i]->HasMbSignature() && !vertices[i]->IsStandardAmplitude()) {
             is_valid = false; 
             return false;
         }
@@ -200,6 +260,11 @@ string CoupledClusterDiagram::GetExpressionFromWick() const {
                 vertex_string += g_names.front();
                 g_names.pop();
             }
+            else if (!vertex->HasMbSignature()) {
+                if (g_names.empty()) { cout << "Error: ran out of generic names." << endl; return ""; }
+                vertex_string += g_names.front();
+                g_names.pop();
+            }
             else {
 
                 vertex->GetSignature(in_type, out_type);
@@ -240,7 +305,9 @@ string CoupledClusterDiagram::GetExpressionFromWick() const {
     }
 
     // Perform contraction based on adjacency matrix
-    wick.Contract(permuted_adj_matrix);
+    if (!wick.Contract(permuted_adj_matrix)) {
+        return "";
+    }
 
     // An ex-post check on the diagram signature. If it does not match, we return an empty string and print a warning.
     if (!wick.HasMatchingSignature()) {
@@ -279,6 +346,20 @@ string CoupledClusterDiagram::FindDiagramLatexExpression(
     {
     
     return this->GetExpressionFromWick();
+}
+
+// FM: One can cancel some equivalent amplitudes in the symmetry factor by removing permutation opetaors
+// See Bartlett, 10.2, Fig. 10.1, Rule 10.
+int CoupledClusterDiagram::FindEquivalentAmplitudesFactor() const {
+
+    int factor = 1;
+    for (const auto& group : equivalent_vertices) {
+        int group_size = group.size();
+        if (group_size > 1) {
+            factor *= factorials[group_size]; // Factorial of the group size
+        }
+    }
+    return factor;
 }
 
 

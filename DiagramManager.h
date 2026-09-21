@@ -39,6 +39,7 @@ class DiagramManager {
         vector< shared_ptr<Diagram> >& GetDiagrams() { return diagrams; }
         shared_ptr<Diagram>& GetDiagram(int index) { return diagrams[index]; }
         int GetNumberOfDiagrams() const { return diagrams.size(); }
+        double GetElapsedTime() const { return elapsed_time; }
 
 
     protected:
@@ -48,6 +49,7 @@ class DiagramManager {
         vector< shared_ptr<Vertex> > vertices;
         vector< shared_ptr<Diagram> > diagrams;
         vector<IntMat> adjacency_matrices;
+        double elapsed_time;
 
 
         void AssignVertices(const vector< shared_ptr<Vertex> >& vertices_in);
