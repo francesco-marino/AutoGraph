@@ -1,0 +1,290 @@
+#include "Diagram.h"
+#include "Parallel.h"
+
+#include <armadillo>
+#include <iostream>
+#include <queue>
+
+using std::cout;
+using std::endl;
+
+
+Diagram::Diagram() { 
+    InitDiagram(); 
+}
+
+Diagram::Diagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in) { 
+    InitDiagram(mat, vertices_in);
+}
+
+void Diagram::InitDiagram() {
+    Cleanup();
+    GetMpiRank(ntasks, rank);
+    type = "Generic";
+}
+
+void Diagram::InitDiagram(const IntMat& mat) {
+    InitDiagram();
+    adjacency_matrix = mat; 
+}
+
+void Diagram::InitDiagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in) {
+    InitDiagram(mat);
+    SetVertices(vertices_in); 
+}
+
+void Diagram::Build(const IntMat& mat) { 
+    BuildFromAdjacencyMatrix(mat); 
+    built = true;
+}
+
+
+//
+// Build and check if it is connected (+ other optional checks)
+//
+void Diagram::BuildFromAdjacencyMatrix(const IntMat& mat) {
+    adjacency_matrix = mat;
+    CheckIsValidDiagram();     // Check vertices satisfy requirements
+    CheckIsConnected();  
+} 
+
+void Diagram::Process() {
+    if (!built) return;
+    FindSkeletonStructure();
+    this->equivalent_vertices = FindEquivalentAmplitudes();
+}
+
+int Diagram::FindEquivalentAmplitudesFactor() const {
+    // We leave it as a placeholder, and actually implement it for CoupledClusterDiagram.
+    return 1;
+}
+
+
+vector< vector<int> > Diagram::FindEquivalentAmplitudes() {
+    
+    vector< vector<int> > groups_eqv;
+    int group_counter = 0;
+    bool debug = false;
+
+    if (!this->HasHVertex()) return groups_eqv;  // If there is no Hamiltonian vertex, there are no equivalent amplitudes.
+    
+    // Two amplitudes in a coupled-cluster diagram are equivalent if they have the same number of lines
+    // and the same contraction pattern with the Hamiltonian vertex. 
+    for (int i=0; i<vertices.size(); ++i) {
+
+        auto &vert = vertices[i];
+        if ( !vert->IsAmplitude() ) continue;
+    
+        int c_i_H = adjacency_matrix(i, pos_Hvertex);
+        int c_H_i = adjacency_matrix(pos_Hvertex, i);
+        //if ( vert->GetGroupNumber() >= 0 ) continue; 
+
+        for (int j=i+1; j<vertices.size(); ++j) {
+            
+            auto &vert_j = vertices[j];
+            if ( !vert_j->IsAmplitude() ) continue;
+            if (vert->GetNin() != vert_j->GetNin() || vert->GetNout() != vert_j->GetNout()) continue;
+            //if ( vert_j->GetGroupNumber() >= 0 ) continue; // Already assigned to a group
+
+            int c_j_H = adjacency_matrix(j, pos_Hvertex);
+            int c_H_j = adjacency_matrix(pos_Hvertex, j);
+
+            if ( c_i_H==c_j_H && c_H_i==c_H_j ) {
+                if ( vert->GetGroupNumber() < 0 ) {
+                    // Create a new group.
+                    vert->SetGroupNumber(group_counter);
+                    vert_j->SetGroupNumber(group_counter);
+                    group_counter++;
+                }
+                else {
+                    // Add to existing group.
+                    vert_j->SetGroupNumber( vert->GetGroupNumber() );
+                }
+            }
+
+        }
+    }
+
+    if (debug) {
+        for (int i=0; i<vertices.size(); ++i) {
+            auto &vert = vertices[i];
+            cout << i << " : " << vert->GetName() << "  Group: " << vert->GetGroupNumber() << endl;
+
+        }
+    }
+
+    groups_eqv = vector< vector<int> >(group_counter, vector<int>());
+    for (int i=0; i<vertices.size(); ++i) {
+        auto &vert = vertices[i];
+        int group_num = vert->GetGroupNumber();
+        if (vert->IsAmplitude() && group_num>=0 && group_num<group_counter) {
+            groups_eqv[group_num].push_back(i);
+        }
+    }
+
+    if (debug) {
+        cout << "Equivalent amplitude groups: " << endl;
+        for (int i=0; i<groups_eqv.size(); ++i) {
+            cout << "Group " << i << ": ";
+            for (int j : groups_eqv[i]) {
+                cout << vertices[j]->GetName() << "  ";
+            }
+            cout << endl;
+        }
+    }
+    
+    return groups_eqv;
+}
+
+
+string Diagram::GetDiagramExpression(bool show_ext) const { 
+    return this->FindDiagramLatexExpression(show_ext);
+}
+
+
+void Diagram::Cleanup() {
+    vertices.clear();
+    adjacency_matrix.clear();
+    is_connected = false;
+    is_valid = true;
+    identifier = -1;
+    has_virtual_vertex = false;
+    has_Hvertex = false;
+    pos_Hvertex = -1;
+    pos_virtual_vertex = -1;
+    nloops = 0;
+    symmetry_factor = 1;
+    built = false;
+    skeleton_structure.clear();
+    type = "Generic";
+    return;
+}
+
+void Diagram::SetVertices(const vector< shared_ptr<Vertex> >& vertices_in) {
+    vertices.clear();
+    for (const auto& v : vertices_in) {
+        vertices.push_back(std::make_shared<Vertex>(*v));
+    }
+}
+
+
+// Determines if a diagram is connected, i.e
+// it is possible to reach any vertex from any other vertex by traversing the edges of the diagram.
+bool Diagram::GetConnectivity(const IntMat &adj)  {
+    
+    int n = adj.n_rows;
+    if (n == 0) return true; // empty graph = trivially connected
+
+    std::vector<bool> visited(n, false);
+    std::queue<int> q;
+
+    // Start BFS from node 0
+    visited[0] = true;
+    q.push(0);
+
+    while (!q.empty()) {
+        int v = q.front();
+        q.pop();
+
+        for (int u = 0; u < n; ++u) {
+            if ( (adj(v, u)>0 || adj(u, v)>0) && !visited[u]) {
+                visited[u] = true;
+                q.push(u);
+            }
+        }
+    }
+
+    // Check if all vertices were visited
+    for (bool v : visited) {
+        if (!v) return false;
+    }
+
+    return true;
+}
+
+
+bool Diagram::CheckIsConnected() { 
+    is_connected = GetConnectivity(adjacency_matrix);
+    return is_connected;
+}
+
+
+int Diagram::FindInternalLinesFactor() const {
+    int sym_factor = 1;
+    int n = adjacency_matrix.n_cols;
+
+    // Count equivalent internal lines
+    for (int i=0; i<n; ++i) {
+        for (int j=0; j<n; ++j) {
+            if ( vertices[i]->IsVirtual() || vertices[j]->IsVirtual() ) continue;
+            int ad = adjacency_matrix.at(i,j);
+            if (ad>=2) {
+                sym_factor *= factorials[ad];
+            }
+        } 
+    }
+    return sym_factor;
+}
+
+
+int Diagram::GetPerturbativeOrder() const { 
+    int n = this->vertices.size();
+    if (has_virtual_vertex) n -= 1;
+    return n;
+}
+
+std::string Diagram::GetVertexString() const {
+    std::string vstr = "{";
+    for (const auto& v : vertices) {
+        vstr += v->GetName() + ", ";
+    }
+    vstr += "}";
+    return vstr;
+}
+
+void Diagram::Print() const {
+    std::cout << "Diagram Type: " << GetType() << "\n";
+    std::cout << "Order : " << GetPerturbativeOrder() << "\n";
+    std::cout << "List of Vertices: " << GetVertexString() << "\n";
+    std::cout << "N. loops : " << nloops << "\n";
+    std::cout << "Is Connected: " << (is_connected ? "Yes" : "No") << "\n";
+    std::cout << "Adjacency Matrix:\n";
+    adjacency_matrix.print();
+    std::cout << "Skeleton Structure: ";
+    for (auto val : skeleton_structure) { std::cout << val << " "; }
+    std::cout << "\n";
+    return;
+}
+
+// Print the structure of the diagram in terms of vertices and the number of connections between them.
+string Diagram::PrintStructure() const{
+    string structure = "";
+    for (int i=0; i<vertices.size(); ++i) {
+        for (int j=0; j<vertices.size(); ++j) {
+            if (adjacency_matrix(i,j) > 0) {
+                structure +=
+                    vertices[i]->GetName() + " -- " + 
+                    std::to_string(adjacency_matrix(i,j)) + " -- " +
+                    vertices[j]->GetName() + "\n";
+            }
+        }
+    }
+
+    return structure;
+}
+
+
+string Diagram::GetAdjacencyMatrixString() const {
+    // Write the adjacency matrix as a string in a readable format.
+    // Start and end with {,}.
+    // Write line by line, and rows with semicolons.
+    string mat_str = "{";
+    for (int i=0; i<adjacency_matrix.n_rows; ++i) {
+        for (int j=0; j<adjacency_matrix.n_cols; ++j) {
+            mat_str += std::to_string(adjacency_matrix(i,j)) + " ";
+            if (j==adjacency_matrix.n_cols-1) mat_str += ";";
+        }
+    }
+    mat_str += "}  ";
+    return mat_str;
+}

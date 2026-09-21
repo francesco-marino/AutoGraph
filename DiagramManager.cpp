@@ -1,0 +1,234 @@
+#include <iostream>
+#include <string>
+#include <vector>
+
+#include "DataStructures.h"
+#include "DiagramManager.h"
+#include "Parallel.h"
+
+using std::cout;
+using namespace arma;
+
+
+DiagramManager::DiagramManager() { 
+    Cleanup(); 
+    GetMpiRank(ntasks, rank); 
+}
+
+
+DiagramManager::~DiagramManager() { 
+    Cleanup(); 
+}
+
+void DiagramManager::Build(
+    bool only_connected/*=true*/,
+    bool allow_self_loop/*=false*/
+    ) {
+
+    double tstart = GetTime();
+
+    this->EnumerateDiagrams(only_connected, allow_self_loop);
+    this->PostProcessDiagrams();
+
+    double tend = GetTime() - tstart;
+}
+
+
+void DiagramManager::EnumerateDiagrams(
+    bool only_connected, 
+    bool allow_self_loop
+    ) {
+    
+    bool debug = false;
+    int n = vertices.size();
+
+    // Sum( Row(i) ) = Nout(i)
+    // Sum( Col(j) ) = Nin(j)
+
+    // The first row acts as a pivot. We generate here the possible first rows.
+    vector< vector<int> > sequences = generate_sequences(n, vertices[0]->GetNout());
+
+    vector<int> pivot_indices;
+    if (allow_self_loop) { 
+        for (int i=0; i<static_cast<int>(sequences.size()); ++i) { 
+            pivot_indices.push_back(i);
+        }
+    }  
+    else { 
+        // Require that the first element of the first row is 0 (no self-connected vertex)
+        pivot_indices = select_by_condition(sequences, {0}, {0}); 
+    }
+
+    // Generate possible sequences for each column
+    vector< vector< vector<int> > > all_columns_sequences;
+    for (int j=0; j<n; ++j) {
+        vector< vector<int> > col_seq = generate_sequences(n, vertices[j]->GetNin());
+        all_columns_sequences.push_back(col_seq);
+    }
+
+
+    // The algorithm first iterates over all possible first rows (pivots).
+    // For each first row, it generates all possible combinations of columns
+    // that satisfy the conditions imposed by the first row.
+    // Each combination is then checked to ensure that all row and column sums
+    // match the required Nin and Nout values for each vertex.
+
+    for (auto pivot_ind: pivot_indices) {
+
+        vector<int> first_row = sequences[pivot_ind];
+        IntMat adj_matrix = IntMat(n, n, fill::zeros);
+        bool empty_col = false;
+
+        // Fix the first row (pivot)
+        adj_matrix.row(0) = conv_to<arma::Row<int>>::from(first_row);
+
+        // We now iterate over columns and require that the j-th column has a sequence that is compatible with the first row, 
+        // i.e. the 0-th element in the column must match the j-th element in the first row, 
+        // and the j-th element in the column must be 0 (a vertex cannot be connected to itself).
+        vector< vector<int> > all_columns;
+
+        for (int j=0; j<n; ++j) {
+
+            vector<int> condition_indices = {0, j};
+            vector<int> condition_values  = {first_row[j], 0};
+            if (allow_self_loop) { condition_indices = {0}; condition_values = { first_row[j] }; }
+
+            vector<int> col_indices = select_by_condition(all_columns_sequences[j], condition_indices, condition_values);
+            if (col_indices.size() == 0) { 
+                empty_col = true; 
+                break; 
+            }
+            all_columns.push_back(col_indices);
+        }
+        if (empty_col) { continue; }
+
+
+        // all_columns stores a list of possible choices for each column:
+        // all_columns[0] refers to the first column, etc.
+        // We now generate all combinations by making a Cartesian product.
+        
+        vector< vector<int> > column_combinations = cartesian_product(all_columns);
+
+        for (const auto& col_comb: column_combinations) {
+
+            // Each combination of columns is used to fill the candidate matrix (column by column).
+            IntMat candidate_matrix = adj_matrix;
+            bool valid = true;
+
+            for (int j=0; j<n; ++j) {
+                int col_index = col_comb[j];
+                candidate_matrix.col(j) = conv_to<arma::Col<int>>::from( all_columns_sequences[j][col_index] );
+            }
+
+            // Check that sum of each row and column is equal to 'sum'
+            for (int i=0; i<n; ++i) {
+                if (arma::accu(candidate_matrix.row(i)) != vertices[i]->GetNout() || 
+                    arma::accu(candidate_matrix.col(i)) != vertices[i]->GetNin()
+                ) {
+                    valid = false;
+                    break;
+                }
+            }
+            if ( !valid ) { continue; }
+
+
+            // Convert into Diagram and perform checks 
+            // specific to the given type of diagram.
+            shared_ptr<Diagram> diag = CreateDiagram(candidate_matrix, vertices);
+            diag->SetWantConnected(only_connected); // FM: Set if we want just connected diagrams or not. This is used in the validity check of the diagram.
+            diag->Build();
+            
+            if (!diag->IsValid()) { valid = false;  continue; }
+            if (only_connected && !diag->IsConnected())  { valid = false;  continue; }
+         
+            if (valid) {
+                diag->Process();
+                if (!diag->IsValid()) continue; // Check again after processing.
+                if (diag->GetDiagramExpression().empty()) continue; // Check if the diagram has a valid expression.
+                diag->SetIdentifier( diagrams.size() );
+                diagrams.push_back( move(diag) );
+            }
+
+        }
+
+    }
+
+    for (const auto& diag : diagrams) { 
+        this->adjacency_matrices.push_back( diag->GetAdjacencyMatrix() );
+    }
+
+    return;
+}
+
+void DiagramManager::AssignVertices(const vector< shared_ptr<Vertex> >& vertices_in) {
+    vertices.clear();
+    for (const auto& v : vertices_in) {
+        vertices.push_back(make_shared<Vertex>(*v));
+    }
+}
+
+void DiagramManager::PrintAdjacencyMatrices() const {
+    
+    for (int ind=0; ind<diagrams.size(); ++ind) {
+        //cout << "Matrix " << ind+1 << ":\n";
+        cout << diagrams[ind]->GetAdjacencyMatrixString();
+        cout << "\n";
+    }
+    cout << "\n";
+    return;
+}
+
+void DiagramManager::PrintMatrices() const {
+
+    // Iterate over diagrams to print their adjacency matrices
+    for (int ind=0; ind<diagrams.size(); ++ind) {
+        cout << "Matrix " << ind+1 << ":\n";
+        diagrams[ind]->PrintMat();
+        cout << "\n";
+    }
+
+    return;
+}
+
+void DiagramManager::Print() const {
+    // Print details of each diagram
+    if (0==diagrams.size()) {
+        cout << "No diagrams to display.\n";
+        return;
+    }
+    for (int ind=0; ind<diagrams.size(); ++ind) {
+        cout << "Diagram " << ind+1 << ":\n";
+        diagrams[ind]->Print();
+        cout << "\n";
+    }
+    return;
+}
+
+void DiagramManager::SummarizeDiagrams() const {
+    for (auto & diag: diagrams) {
+        cout << diag->GetVertexString() << "\n";
+        cout << diag->CountLoops() << endl;
+        // cout << diag->PrintStructure();
+    }
+}
+
+string DiagramManager::GetLatexExpressions(bool show_ext) const {
+    string tmp;
+    for (const auto& diag: diagrams) {
+        if (!diag->CanGenerateLatexExpr()) continue;
+        string tmp_expr = diag->GetDiagramExpression(show_ext);
+        if (tmp_expr.empty()) continue;
+        tmp += tmp_expr + "  \\\\ \n";
+    }
+    return tmp;
+}
+
+void DiagramManager::Cleanup() {
+    vertices.clear();
+   
+    for (auto& mat : adjacency_matrices) { mat.clear(); }
+    adjacency_matrices.clear();
+
+    for (auto& diag : diagrams) { diag->Cleanup(); } 
+    diagrams.clear();
+}

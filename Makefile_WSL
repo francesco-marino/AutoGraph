@@ -22,7 +22,7 @@ ifeq ($(DEBUG),true)
     DEBUG_CXX=-g -O0 -Wall -Wextra
 endif
  
-cpp_objects = Main.o Vertex.o Parser.o DataStructures.o Wick.o
+cpp_objects = Main.o Vertex.o Parser.o DataStructures.o Wick.o DiagramManager.o Diagram.o Parallel.o
 
 %.o: %.f
 	$(FC) $(FFLAGS_ALL) -c $<
@@ -41,13 +41,18 @@ Exe: $(cpp_objects)
 
 Main.o: Main.cpp Vertex.o 
 
+DiagramManager.o: DiagramManager.cpp DiagramManager.h
+
+Wick.o: Wick.cpp Wick.h Vertex.o
 Vertex.o: Vertex.cpp Vertex.h Parser.o
 
 Parser.o: Parser.cpp Parser.h
 
+Diagram.o: Diagram.cpp Diagram.h
+
 DataStructures.o: DataStructures.cpp DataStructures.h
 
-Wick.o: Wick.cpp Wick.h
+Parallel.o: Parallel.cpp
 
 clean:
 	rm -f *\.mod *\.o *~

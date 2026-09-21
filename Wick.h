@@ -186,7 +186,9 @@ class Wick {
 
         void Reset() { Init(); }
     
+
     protected:
+        
         vector< shared_ptr<MbOperator> > clusters;
         vector< shared_ptr<FieldOp> > flattened_ops;  // Flattened list of all operators for easy access
         int sign;

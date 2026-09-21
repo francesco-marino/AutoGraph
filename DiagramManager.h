@@ -1,0 +1,68 @@
+#pragma once
+
+#include <armadillo>
+#include <memory>
+#include <vector>
+
+#include "DataStructures.h"
+#include "Diagram.h"
+#include "Parallel.h"
+#include "Vertex.h"
+
+using std::vector; 
+using std::string;
+using std::shared_ptr;
+using std::make_shared;
+
+class DiagramManager {
+
+    public:
+
+        DiagramManager();
+        ~DiagramManager();
+
+        virtual void Build(bool only_connected=true, bool allow_self_loop=false);
+
+        
+        void PrintAdjacencyMatrices() const;
+        void PrintMatrices() const;
+        void Print() const;
+        void SummarizeDiagrams() const;
+        virtual string GetLatexExpressions(bool show_ext=false) const;
+
+        void ResetVertices() { vertices.clear(); }
+        void Reset() { Cleanup(); }
+
+        vector<IntMat> GetAdjacencyMatrices() const { return adjacency_matrices; }
+        vector< shared_ptr<Diagram> >& GetDiagrams() { return diagrams; }
+        shared_ptr<Diagram>& GetDiagram(int index) { return diagrams[index]; }
+        vector< shared_ptr<Vertex> >& GetVertices() { return vertices; }
+
+        int GetNumberOfDiagrams() const { return diagrams.size(); }
+
+    protected:
+
+        int rank, ntasks;
+        
+        vector< shared_ptr<Vertex> > vertices;
+        vector< shared_ptr<Diagram> > diagrams;
+        vector<IntMat> adjacency_matrices;
+
+
+        void AssignVertices(const vector< shared_ptr<Vertex> >& vertices_in);
+
+        // Factory method to create Diagram instances
+        virtual shared_ptr<Diagram> CreateDiagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in) const = 0;
+        
+        virtual void PostProcessDiagrams() = 0; // TODO HERE Change name
+
+        virtual void Cleanup();
+       
+     private:
+
+        void EnumerateDiagrams(
+            bool only_connected=false, 
+            bool allow_self_loop=false
+            );
+
+};

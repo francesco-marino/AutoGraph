@@ -1,0 +1,134 @@
+#pragma once
+
+#include <armadillo>
+#include <memory>
+#include <string>
+#include <vector>
+
+
+#include "Vertex.h"
+
+using std::vector;
+using std::string;
+using std::shared_ptr;
+
+typedef arma::Mat<int> IntMat;
+typedef arma::Row<int> IntRow;
+
+const vector<int> factorials = {1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880, 3628800}; // Precomputed factorials for symmetry factor calculation
+
+class Diagram {
+
+    public:
+
+        Diagram();
+        Diagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in);
+
+        ~Diagram() { Cleanup(); }
+
+        // The strategy is to have a fast Build method. If a diagram is valid, we can then process it.
+        void Build() { this->Build(adjacency_matrix); }
+        void Build(const IntMat& mat);
+
+        virtual void Process();
+        virtual bool CanGenerateLatexExpr() const { return false; }
+        
+        string GetDiagramExpression(bool show_ext=false) const;
+        
+        IntMat GetAdjacencyMatrix() const { return adjacency_matrix; }
+        string GetAdjacencyMatrixString() const;
+
+        void SetVertices(const vector< shared_ptr<Vertex> >& vertices_in);
+        const vector< shared_ptr<Vertex> >& GetVertices() const { return vertices; }
+
+        int GetNumberOfVertices() const { return vertices.size(); }
+        virtual int GetPerturbativeOrder() const; 
+
+        bool HasHVertex() const { return has_Hvertex; }
+        bool HasVirtualVertex() const { return has_virtual_vertex; }
+        
+        int GetHVertexPosition() const { return pos_Hvertex; }
+        int GetVirtualVertexPosition() const { return pos_virtual_vertex; }
+
+        void SetWantConnected(bool want) { this->want_connected = want; }
+        bool GetWantConnected() const { return want_connected; }
+
+        
+        bool IsConnected() const { return is_connected; }
+        bool IsBuilt() const { return built; }
+        bool IsValid() const { return is_valid; }
+        vector<int> GetSkeletonStructure() const { return skeleton_structure; }
+
+        void SetType(const string& type) { this->type = type; }
+        string GetType() const { return type; }
+
+        void SetIdentifier(int id) { this->identifier = id; }
+        int GetIdentifier() const { return identifier; }
+
+        void SetName(const string& name) { this->name = name; }
+        string GetName() const { return name; }
+
+        virtual string PrintStructure() const;
+        virtual void Print() const;
+        void PrintMat() const { adjacency_matrix.print(); }
+
+        int GetNumberOfLoops() const { return nloops; }
+        int GetSymmetryFactor() const { return symmetry_factor; }
+
+        virtual string GetVertexString() const;
+        virtual int CountLoops() const { return 0; } // Placeholder for loop counting
+
+        virtual void Cleanup() ;
+
+    protected:
+
+        vector< shared_ptr<Vertex> > vertices;
+        IntMat adjacency_matrix;
+        vector<int> skeleton_structure;
+        vector< vector<int> > equivalent_vertices;
+        bool want_connected;
+        string diagram_expression;
+        
+        string name;
+        int identifier;
+        bool is_connected;
+        bool is_valid;
+
+        bool has_virtual_vertex;
+        bool has_Hvertex;
+        int pos_Hvertex;
+        int pos_virtual_vertex;
+
+        int nloops;
+        int symmetry_factor;
+        int eqv_indeces_factor;
+        
+        string type;
+        bool built;
+
+        int ntasks, rank;
+
+        virtual string FindDiagramLatexExpression(bool show_ext=false) const {return "";};
+
+        // These two methods get overridden in derived classes.
+        virtual bool CheckIsValidDiagram() { return true; } // Basic validity check
+        virtual bool CheckIsConnected();
+
+        virtual int FindInternalLinesFactor() const;
+        virtual int FindEquivalentAmplitudesFactor() const;
+        string GetSymmetryFactorString() const { return (symmetry_factor>1) ? "\\frac{1}{" + std::to_string(symmetry_factor) + "} " : ""; }
+
+        void FindSkeletonStructure() { skeleton_structure = FindSkeletonStructure(adjacency_matrix);  }
+        virtual vector<int> FindSkeletonStructure(const IntMat& mat) const { return {13,12}; }; // Placeholder for skeleton structure extraction
+
+        virtual vector< vector<int> > FindEquivalentAmplitudes();
+        void InitDiagram();
+        void InitDiagram(const IntMat& mat);
+        void InitDiagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in);
+        
+    private:
+
+        void BuildFromAdjacencyMatrix(const IntMat& mat);
+        bool GetConnectivity(const IntMat &adj);
+};
+
