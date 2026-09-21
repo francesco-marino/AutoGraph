@@ -131,23 +131,9 @@ void DiagramManager::EnumerateDiagrams(
             }
             if ( !valid ) { continue; }
 
-
-            // Convert into Diagram and perform checks 
-            // specific to the given type of diagram.
-            shared_ptr<Diagram> diag = CreateDiagram(candidate_matrix, vertices);
-            diag->SetWantConnected(only_connected); // FM: Set if we want just connected diagrams or not. This is used in the validity check of the diagram.
-            diag->Build();
-            
-            if (!diag->IsValid()) { valid = false;  continue; }
-            if (only_connected && !diag->IsConnected())  { valid = false;  continue; }
-         
-            if (valid) {
-                diag->Process();
-                if (!diag->IsValid()) continue; // Check again after processing.
-                if (diag->GetDiagramExpression().empty()) continue; // Check if the diagram has a valid expression.
-                diag->SetIdentifier( diagrams.size() );
-                diagrams.push_back( move(diag) );
-            }
+            // The adjacency matrix is ready. A Diagram object is now created and pushed
+            // to the internal allocation.
+            this->PushDiagram(candidate_matrix, only_connected);
 
         }
 
@@ -160,12 +146,53 @@ void DiagramManager::EnumerateDiagrams(
     return;
 }
 
+
+void DiagramManager::PushDiagram(const IntMat& mat, bool only_connected) {
+    
+    shared_ptr<Diagram> diag = CreateDiagram(mat, this->vertices);
+    diag->SetWantConnected(only_connected); // FM: Set if we want just connected diagrams or not. This is used in the validity check of the diagram.
+    diag->Build();
+
+    if (!diag->IsValid()) { return; }
+    if (only_connected && !diag->IsConnected())  { return; }
+         
+    diag->Process();
+    if (!diag->IsValid()) return;   // Check again after processing.
+    if (diag->GetDiagramExpression().empty()) return; // Check if the diagram has a valid expression.
+    diag->SetIdentifier( diagrams.size() );
+    
+    // Add to internal storage
+    this->diagrams.push_back( move(diag) );
+    
+}
+
+
 void DiagramManager::AssignVertices(const vector< shared_ptr<Vertex> >& vertices_in) {
     vertices.clear();
     for (const auto& v : vertices_in) {
         vertices.push_back(make_shared<Vertex>(*v));
     }
 }
+
+void DiagramManager::AssignVertices(const vector<Vertex>& vertices_in) {
+    vertices.clear();
+    for (const auto& v : vertices_in) {
+        vertices.push_back(make_shared<Vertex>(v));
+    }
+}
+
+
+void DiagramManager::Build(
+    vector<Vertex> vertices_in, 
+    bool only_connected) {
+
+    this->ResetVertices();
+    this->AssignVertices(vertices_in);
+    this->DiagramManager::Build(only_connected);
+
+    return;
+}
+
 
 void DiagramManager::PrintAdjacencyMatrices() const {
     

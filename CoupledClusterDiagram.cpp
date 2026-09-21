@@ -1,0 +1,288 @@
+#include <iostream>
+#include <queue>
+#include <string>
+
+#include "CoupledClusterDiagram.h"
+#include "Diagram.h"
+#include "Wick.h"
+
+using std::cout;
+using std::endl;
+using std::make_shared;
+using std::queue;
+using std::string;
+
+
+CoupledClusterDiagram::CoupledClusterDiagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in) {
+    Diagram::InitDiagram(mat, vertices_in);
+    this->type = "CC";
+}
+
+
+void CoupledClusterDiagram::InitNull() {
+    Diagram::InitNull();
+    this->type = "CC";
+}
+
+bool CoupledClusterDiagram::CheckIsValidDiagram() {    
+
+    // A valid Coupled Cluster diagram can have at most one virtual vertex
+    // and at most one Hamiltonian vertex. 
+    is_valid = true;
+
+    int n_virtual = 0;
+    int n_Hvertex = 0;
+
+    for (int i=0; i<vertices.size(); ++i) {
+
+        if (vertices[i]->IsVirtual()) {
+            n_virtual++;
+            pos_virtual_vertex = i;
+        }
+        if (vertices[i]->IsHVertex()) {
+            n_Hvertex++;
+            pos_Hvertex = i;
+        }
+    }
+
+    has_virtual_vertex = (n_virtual > 0);
+    has_Hvertex = (n_Hvertex==1);
+
+    is_valid = (n_Hvertex<=1) && (n_virtual<=1);
+    if (!is_valid) return false;
+
+
+    // Check if the diagram is connected. If not, and we want connected diagrams, mark it as invalid.
+    this->CheckIsConnected();
+    if (!is_connected && want_connected) {
+        is_valid = false;
+        return false;
+    }
+
+    // Check the signture of external vertex and amplitudes
+    // Amplitudes must have p's on one side and h's on the other.
+    for (int i=0; i<vertices.size(); ++i) { 
+        if ( vertices[i]->IsAmplitude() && !vertices[i]->IsStandardAmplitude() ) {
+            is_valid = false; 
+            return false;
+        }
+    }
+  
+    // We look for equivalent vertices. We check the connectivity to the H vertex 
+    // and impose an ordering to avoid redundant diagrams.
+    if (has_Hvertex) {
+        for (int i=0; i<vertices.size(); ++i) {
+            
+            if ( !vertices[i]->IsAmplitude() ) continue;
+            int conn_i_H = adjacency_matrix(i, pos_Hvertex) + adjacency_matrix(pos_Hvertex, i);
+            if (conn_i_H == 0 && want_connected) { 
+                is_valid = false; 
+                return false; 
+            }
+
+            for (int j=i+1; j<vertices.size(); ++j) {
+                if ( !vertices[j]->IsAmplitude() ) continue;
+                if ( !vertices[i]->IsEquivalentTo(vertices[j]) ) continue; 
+                
+                int conn_j_H = adjacency_matrix(j, pos_Hvertex) + adjacency_matrix(pos_Hvertex, j);
+                // First count the n. of connections with the H vertex. If equal, count n. of lines directed towards H.
+                if ( conn_i_H < conn_j_H ) { is_valid = false; }
+                else if ( conn_i_H == conn_j_H && adjacency_matrix(i, pos_Hvertex)<adjacency_matrix(j, pos_Hvertex) ) { is_valid = false; }
+                
+                if (!is_valid) return false;
+            }
+        }
+    }
+    
+    return is_valid;
+}
+
+
+
+bool CoupledClusterDiagram::CheckIsConnected() {
+    
+    bool connected = Diagram::CheckIsConnected();
+    if (!connected && want_connected) {
+        is_connected = false;
+        return false;
+    }
+    
+    // Here we check that amplitudes are connected to the H vertex if it is present. 
+    if (!has_Hvertex) return true;      // If no H vertex, we consider the diagram connected.
+
+    for (int i=0; i<vertices.size(); ++i) {
+        auto &vert = vertices[i];
+        // We can ask each vertex if it must be connected to the H vertex. If not, we skip it.
+        if (vert->IsHVertex()) continue;
+        if (vert->IsVirtual()) continue;
+
+        int conn_i_H = adjacency_matrix(i, pos_Hvertex) + adjacency_matrix(pos_Hvertex, i);
+        if (conn_i_H == 0) {
+            connected = false;
+            break;
+        }
+    }
+
+    is_connected = connected;
+    return connected;
+}
+
+
+std::string CoupledClusterDiagram::GetVertexString() const {
+    
+    std::string vstr = "{";
+    std::string virt = "0";
+    for (const auto& v : vertices) {
+        if (v->IsVirtual()) { virt = v->GetName(); continue; }
+        vstr += v->GetName() + ", ";
+    }
+    vstr += "} -> " + virt;
+    return vstr;
+}
+
+
+
+// Determine the expression of the diagram using Wick's theorem.
+// The contraction pattern is determined by the adjacency matrix.
+string CoupledClusterDiagram::GetExpressionFromWick() const {
+    
+    Wick wick;
+    IntMat adj_matrix = this->GetAdjacencyMatrix();
+    vector< shared_ptr<Vertex> > vertices = this->GetVertices();
+
+    queue<string> p_names, h_names, g_names;
+    p_names.push("a"); p_names.push("b"); p_names.push("c"); p_names.push("d"); p_names.push("e"); p_names.push("f"); p_names.push("g"); 
+    h_names.push("i"); h_names.push("j"); h_names.push("k"); h_names.push("l"); h_names.push("m"); h_names.push("n"); h_names.push("o");         
+    g_names.push("p"); g_names.push("q"); g_names.push("r"); g_names.push("s"); g_names.push("t"); g_names.push("u"); g_names.push("v"); g_names.push("w"); 
+        
+    wick.Reset();
+
+    // cout << "Diagram : " << this->GetIdentifier() << "\n";
+
+    // For naming purposes, we first consider the external vertex (if present), then the H vertex (if present), and finally the amplitudes.
+    vector<int> vert_indices;
+    if (this->HasVirtualVertex()) vert_indices.push_back( this->GetVirtualVertexPosition() );
+    if (this->HasHVertex()) vert_indices.push_back( this->GetHVertexPosition() );
+
+    for (int i=0; i<vertices.size(); ++i) { 
+        if (vertices[i]->IsVirtual() || vertices[i]->IsHVertex()) continue;
+        vert_indices.push_back(i); 
+    }
+
+    // Permute the columns of the adjacency matrix to match the order of vertices in vert_indices
+    IntMat permuted_adj_matrix = IntMat(adj_matrix.n_rows, adj_matrix.n_cols, arma::fill::zeros);
+    for (int i=0; i<vert_indices.size(); ++i) {
+        for (int j=0; j<vert_indices.size(); ++j) {
+            permuted_adj_matrix(i,j) = adj_matrix(vert_indices[i], vert_indices[j]);
+        }
+    }
+  
+    // Add operator strings to Wick
+    for (const auto ii : vert_indices) {
+            
+        auto &vertex = vertices[ii];
+        string vertex_string;
+        shared_ptr<MbOperator> MbOp;
+
+        string bra_str, ket_str, mb_string;
+        vector<string> out_type, in_type;
+
+        int Nout = vertex->GetNout();
+        int Nin  = vertex->GetNin();
+
+        // cout << "Vertex : " << vertex->GetName() << ", Nout = " << Nout << ", Nin = " << Nin << endl;
+       
+        for (int counter=0; counter<Nout+Nin; ++counter) {
+                
+            string type;
+
+            if ( vertex->IsHVertex()  ) {
+                vertex_string += g_names.front();
+                g_names.pop();
+            }
+            else {
+
+                vertex->GetSignature(in_type, out_type);
+                
+                if (!vertex->IsVirtual() ) {
+                    type = (counter<Nout) ? out_type[counter] : in_type[counter-Nout];
+                }
+                else {
+                    type = (counter<Nin)  ? in_type[counter] : out_type[counter-Nin];
+                }
+
+                if (type == "p") {
+                    if (p_names.empty()) { cout << "Error: ran out of particle names." << endl; return ""; }
+                    vertex_string += p_names.front();
+                    p_names.pop();
+                }
+                else if (type == "h") {
+                    if (h_names.empty()) { cout << "Error: ran out of hole names." << endl; return ""; }
+                    vertex_string += h_names.front();
+                    h_names.pop();
+                }    
+            }
+
+            if (counter==Nout-1 &&!vertex->IsVirtual() ) vertex_string += ",";
+            if (counter==Nin-1  && vertex->IsVirtual() ) vertex_string += ",";
+        }
+
+        // Ad hoc for particle-removed.
+        if (!vertex->IsVirtual() && 0==Nout )  vertex_string = "," + vertex_string;
+        if ( vertex->IsVirtual() && 0==Nin  )  vertex_string = "," + vertex_string;
+
+
+        // cout << "Vertex : " << vertex->GetName() << ", vertex_string = " << vertex_string << endl;
+
+        MbOp = make_shared<MbOperator>(vertex_string, vertex);
+        wick.AddOperatorString(MbOp);
+            
+    }
+
+    // Perform contraction based on adjacency matrix
+    wick.Contract(permuted_adj_matrix);
+
+    // An ex-post check on the diagram signature. If it does not match, we return an empty string and print a warning.
+    if (!wick.HasMatchingSignature()) {
+        //cout << "Warning: Diagram " << this->GetIdentifier() << " has no matching signature" << endl;
+        return "";
+    }
+
+    bool show_external = true;
+    string sign_expr, diag_expr, perm_str, symm_str, sum_indices_str;
+
+    wick.GetDiagramStrings(diag_expr, perm_str, sign_expr, symm_str, sum_indices_str, show_external);
+    symm_str  = this->GetSymmetryFactorString();
+    
+    size_t eq_pos = diag_expr.find('=');
+     if (eq_pos == string::npos) eq_pos == 0;
+    
+    
+    if (sum_indices_str.size()>0) diag_expr.insert(eq_pos + 1, "\\sum_{" + sum_indices_str + "} "); 
+    diag_expr.insert(eq_pos + 1, perm_str);
+    diag_expr.insert(eq_pos + 1, symm_str);
+    diag_expr.insert(eq_pos + 1, sign_expr + " ");
+    diag_expr.insert(eq_pos + 1, " ");
+
+    if (show_external && !this->HasVirtualVertex()) {
+        diag_expr.insert(0, "E =");
+    }
+
+    return diag_expr;
+
+}
+
+
+string CoupledClusterDiagram::FindDiagramLatexExpression(
+    bool show_ext/*=true*/
+    ) const 
+    {
+    
+    return this->GetExpressionFromWick();
+}
+
+
+shared_ptr<Diagram> CoupledClusterDiagramManager::CreateDiagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in) const { 
+    return make_shared<CoupledClusterDiagram>(mat, vertices_in); 
+}
+        

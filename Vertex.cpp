@@ -13,6 +13,8 @@ using std::vector;
 #include "Parser.h"
 #include "Vertex.h"
 
+Vertex::Vertex() {
+}
 
 void Vertex::CreateFromMbString(const string& mb_str_in) {
 
@@ -130,8 +132,28 @@ void Vertex::GetSignature(int &na_out, int &na_in) const {
 }
 
 
-void TestVertices() {
+bool Vertex::IsEquivalentTo(const Vertex& other) const {
+    bool res = (this->Nin == other.Nin) && (this->Nout == other.Nout);
+    return res;
+}
 
+bool Vertex::IsEquivalentTo(const shared_ptr<Vertex>& other) const {
+    return IsEquivalentTo(*other);
+}
+
+// A standard CC amplitude object is expected to have only particles on one side and only holes on the other side.
+// This holds for T, Lambda and R/L excitation operators. The Hamiltonian and the external lines are the exception.
+bool Vertex::IsStandardAmplitude() const {
+    if (is_Hvertex) return false;
+
+    if (Nout!=np_out && Nout!=nh_out && Nout!=na_out) return false;
+    if (Nin!=np_in   && Nin!=nh_in   && Nin!=na_in)   return false;
+
+    return true;
+}
+
+
+void TestVertices() {
     vector<Vertex> vertices;
     vertices.push_back( Vertex("p,h") );
     vertices.push_back( Vertex("pp,hh") );
@@ -147,6 +169,5 @@ void TestVertices() {
         vert.GetSignature(in, out);
         std::cout << "Vertex: " << vert.GetMbString() << " | Nout: " << vert.GetNout() << "  Nin: " << vert.GetNin() << " Excitation level: " << vert.GetExcitationLevel() << std::endl;
     }
-
-
+    return;
 }

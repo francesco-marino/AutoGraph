@@ -1,0 +1,546 @@
+#include "Config.h" 
+#include "Parser.h"
+
+#include <fstream>
+#include <stdexcept>
+#include <iostream>
+#include <unordered_map>
+#include <unordered_set>
+
+using std::cout;
+using std::endl;
+using std::ifstream;
+using std::string;
+
+namespace {
+
+string TrimCopy(const string& in) {
+    size_t first = in.find_first_not_of(" \t");
+    if (first == string::npos) {
+        return "";
+    }
+    size_t last = in.find_last_not_of(" \t");
+    return in.substr(first, last - first + 1);
+}
+
+vector<string> ParseVertexChoices(const string& raw_value) {
+    string value = TrimCopy(raw_value);
+    if (value.empty()) {
+        return {};
+    }
+
+    if (value.front() != '[') {
+        return {value};
+    }
+
+    if (value.back() != ']') {
+        throw std::runtime_error("Malformed list value: missing closing ']'.");
+    }
+
+    string payload = TrimCopy(value.substr(1, value.size() - 2));
+    if (payload.empty()) {
+        throw std::runtime_error("Malformed list value: list cannot be empty.");
+    }
+
+    vector<string> choices;
+    size_t start = 0;
+    while (start < payload.size()) {
+        size_t comma = payload.find(',', start);
+        string token = (comma == string::npos)
+            ? payload.substr(start)
+            : payload.substr(start, comma - start);
+        token = TrimCopy(token);
+        if (token.empty()) {
+            throw std::runtime_error("Malformed list value: empty list element.");
+        }
+        choices.push_back(token);
+        if (comma == string::npos) {
+            break;
+        }
+        start = comma + 1;
+    }
+
+    return choices;
+}
+
+void CartesianProductRecursive(
+    const vector< vector<string> >& dimensions,
+    size_t index,
+    vector<string>& current,
+    vector< vector<string> >& out
+) {
+    if (index == dimensions.size()) {
+        out.push_back(current);
+        return;
+    }
+
+    for (const auto& value : dimensions[index]) {
+        current[index] = value;
+        CartesianProductRecursive(dimensions, index + 1, current, out);
+    }
+}
+
+vector< vector<string> > CartesianProduct(const vector< vector<string> >& dimensions) {
+    vector< vector<string> > result;
+    if (dimensions.empty()) {
+        return result;
+    }
+
+    vector<string> current(dimensions.size());
+    CartesianProductRecursive(dimensions, 0, current, result);
+    return result;
+}
+
+string ReadRawValue(const string& input, const string& key, bool isoptional=false) {
+    size_t key_pos = input.find(key);
+    if (key_pos == string::npos) {
+        if (isoptional) {
+            return "";
+        }
+        throw std::runtime_error("Key not found in input string: " + key);
+    }
+
+    size_t equal_pos = input.find('=', key_pos);
+    if (equal_pos == string::npos) {
+        if (isoptional) {
+            return "";
+        }
+        throw std::runtime_error("No '=' found after key: " + key);
+    }
+
+    size_t value_start = equal_pos + 1;
+    size_t value_end = input.find_first_of("\n\r", value_start);
+    string value = input.substr(value_start, value_end - value_start);
+    return TrimCopy(value);
+}
+
+void ResolveVertexChoiceRecursive(
+    const string& choice,
+    const std::unordered_map<string, vector<string>>& vertex_groups,
+    std::unordered_set<string>& active_groups,
+    vector<string>& expanded_choices
+) {
+    auto group_it = vertex_groups.find(choice);
+    if (group_it == vertex_groups.end()) {
+        expanded_choices.push_back(choice);
+        return;
+    }
+
+    if (!active_groups.insert(choice).second) {
+        throw std::runtime_error("Cyclic vertex-group definition detected for '" + choice + "'.");
+    }
+
+    for (const auto& nested_choice : group_it->second) {
+        ResolveVertexChoiceRecursive(nested_choice, vertex_groups, active_groups, expanded_choices);
+    }
+
+    active_groups.erase(choice);
+}
+
+vector<string> SplitProductFactors(const string& token) {
+    string value = TrimCopy(token);
+    if (value.empty()) {
+        return {};
+    }
+
+    vector<string> factors;
+    size_t start = 0;
+    while (start < value.size()) {
+        size_t sep = value.find('*', start);
+        string part = (sep == string::npos)
+            ? value.substr(start)
+            : value.substr(start, sep - start);
+        part = TrimCopy(part);
+        if (part.empty()) {
+            throw std::runtime_error("Malformed product expression: empty factor in '" + value + "'.");
+        }
+        factors.push_back(part);
+        if (sep == string::npos) {
+            break;
+        }
+        start = sep + 1;
+    }
+
+    return factors;
+}
+
+} // namespace
+
+string ConfigReader::ReadFullFile() const {
+
+    ifstream file(filename);
+    if (!file.is_open()) {
+        throw std::runtime_error("Could not open config file: " + filename);
+    }
+    string file_content( (std::istreambuf_iterator<char>(file) ),
+                         (std::istreambuf_iterator<char>()    ) );
+    file.close();
+    return file_content;
+}
+
+vector<string> ConfigReader::ReadVertices() {
+
+    // The file will be structured as:
+    // Vertex [name] {
+    // }
+    // I want to subdivide this "Vertex" blocks that will
+    // be then processed separately to create the Vertex objects.
+
+    // Focus on content betweeb { and } that follow the "Vertex" keyword.
+
+
+    string content = ReadFullFile();
+    vector<string> vertex_blocks;
+    size_t pos = 0;
+    while (true) {
+        string start_str = "Vertex {";
+        size_t start_pos = content.find(start_str, pos);
+        if (start_pos == string::npos) break;
+        size_t end_pos = content.find("}", start_pos);
+        if (end_pos == string::npos) {
+            throw std::runtime_error("Malformed config file: missing closing '}' for Vertex block.");
+        }
+
+
+        string sub = content.substr(start_pos + start_str.length(), end_pos - start_pos - start_str.length());
+        sub.erase(0, sub.find_first_not_of(" \t"));
+        sub.erase(sub.find_last_not_of(" \t") + 1);
+
+        vertex_blocks.push_back(sub);
+        pos = end_pos + 1;
+    }
+    return vertex_blocks;
+
+}
+
+
+vector<string> ConfigReader::ReadDiagrams() {
+
+    // FM: Define the possibility of passing alist of vertices.
+    // Eg, as H vertex, I could pass both 1b and 2b,
+    // and then code should do a sort of cartesian product of the vertices to generate all diagrams.
+
+    string content = ReadFullFile();
+    vector<string> diagram_blocks;
+    size_t pos = 0;
+    while (true) {
+        string start_str = "Diagram {";
+        size_t start_pos = content.find(start_str, pos);
+        if (start_pos == string::npos) break;
+        size_t end_pos = content.find("}", start_pos);
+        if (end_pos == string::npos) {
+            throw std::runtime_error("Malformed config file: missing closing '}' for Diagram block.");
+        }
+
+
+        string sub = content.substr(start_pos + start_str.length(), end_pos - start_pos - start_str.length());
+        sub.erase(0, sub.find_first_not_of(" \t"));
+        sub.erase(sub.find_last_not_of(" \t") + 1);
+
+        diagram_blocks.push_back(sub);
+        pos = end_pos + 1;
+    }
+    return diagram_blocks;
+
+}
+
+
+void ConfigReader::ReadOptions() {
+    // Iterate over the file as in other "read methods".
+    // If a Block like Options { ... } is found, then parse the content inside the block and set the corresponding options in the ConfigReader class.
+    // Options should be "include_disconnected", 
+
+    string disconnected_string = "";
+    string include_3n_string = "";
+
+    this->include_disconnected = false;
+    this->include_3n = false;
+
+    string content = ReadFullFile();
+    size_t pos = 0;
+
+    string start_str = "Options {";
+    size_t start_pos = content.find(start_str, pos);
+    if (start_pos == string::npos) return;
+    size_t end_pos = content.find("}", start_pos);
+    if (end_pos == string::npos) {
+        throw std::runtime_error("Malformed config file: missing closing '}' for Options block.");
+    }
+
+    string sub = content.substr(start_pos + start_str.length(), end_pos - start_pos - start_str.length());
+    sub.erase(0, sub.find_first_not_of(" \t"));
+    sub.erase(sub.find_last_not_of(" \t") + 1);
+
+    if ( sub.find("include_disconnected") != string::npos ) {
+        disconnected_string = ReadKeyValue<string>(sub, "include_disconnected", true);
+        if (disconnected_string == "true") {
+            this->include_disconnected = true;
+        }
+    }
+
+    if ( sub.find("include_3n") != string::npos ) {
+        include_3n_string = ReadKeyValue<string>(sub, "include_3n", true);
+        if (include_3n_string == "true") {
+            this->include_3n = true;
+        }
+    }
+    
+    
+    return;
+}
+
+
+
+
+
+void ConfigReader::Read() {
+
+    diagram_structs.clear();
+    vertices.clear();
+    vertex_groups.clear();
+    file_content = ReadFullFile();
+
+    vector<string> vertex_blocks = ReadVertices();
+    for (const auto& block : vertex_blocks) {
+        if (block.find("vertices") != string::npos) {
+            ReadVertexGroupString(block);
+            continue;
+        }
+
+        Vertex vertex = ReadVertexString(block);
+        vertices.push_back(vertex);
+    }
+
+    vector<string> diagram_blocks = ReadDiagrams();
+    for (const auto& block : diagram_blocks) {
+        vector< vector<Vertex> > expanded_diags = ReadDiagramString(block);
+        diagram_structs.insert(diagram_structs.end(), expanded_diags.begin(), expanded_diags.end());
+    }
+
+    ReadOptions();
+
+    return;
+}
+
+Vertex ConfigReader::ReadVertexString(const string& vertex_string) const {
+    
+    string name = "";
+    string latex_symbol = "";
+    string Hvertex_str  = "false";
+    string external_str = "false";
+    string must_be_connected_str = "true";
+    string mb_string = "";
+
+    bool Hvertex = false;
+    bool is_virtual = false;
+    bool must_be_connected = true;
+    int nout, nin;
+    bool init_by_mb_string = true;
+
+    name = ReadKeyValue<string>(vertex_string, "name", true);
+    latex_symbol = ReadKeyValue<string>(vertex_string, "symbol", true);
+    
+    Hvertex_str = ReadKeyValue<string>(vertex_string, "Hvertex", true);
+    if (Hvertex_str == "true") Hvertex = true;
+
+    external_str = ReadKeyValue<string>(vertex_string, "external", true);
+    if (external_str == "true") is_virtual = true;
+
+    must_be_connected_str = ReadRawValue(vertex_string, "must_be_connected", true);
+    if (must_be_connected_str == "false") must_be_connected = false;
+
+    mb_string = ReadKeyValue<string>(vertex_string, "type", false);
+
+    // type can be structures as (n,m) or "pp,h" etc
+    if ( mb_string.find("(") != string::npos ) {
+        // Split by ","
+        size_t comma_pos = mb_string.find(",");
+        if (comma_pos == string::npos) {
+            throw std::runtime_error("Malformed vertex type string: expected format '(n,m)' or 'pp,h' etc.");
+        }   
+        string left  = mb_string.substr( mb_string.find("(")+1, comma_pos-1 );
+        string right = mb_string.substr( comma_pos + 1 );
+        right = right.substr(0, right.find(")"));
+
+        // Parse n and m from left and right
+        try {
+            nout = std::stoi(left);
+            nin  = std::stoi(right);
+        } catch (const std::exception& e) {
+            throw std::runtime_error("Malformed vertex type string: expected format '(n,m)' where n and m are integers.");
+        }
+        init_by_mb_string = false;
+    }
+    else {
+        init_by_mb_string = true;
+    }
+
+    Vertex vertex;
+    if (init_by_mb_string) {
+        vertex = Vertex(mb_string, is_virtual, Hvertex, name, latex_symbol);
+    }
+    else {
+        vertex = Vertex(nin, nout, is_virtual, name, Hvertex, latex_symbol);
+    }
+    //vertex.SetMustBeConnected(must_be_connected);
+
+    return vertex;
+}
+
+
+void ConfigReader::ReadVertexGroupString(const string& vertex_string) {
+    string name = ReadKeyValue<string>(vertex_string, "name", false);
+    vector<string> grouped_vertices = ParseVertexChoices(ReadRawValue(vertex_string, "vertices", false));
+
+    if (name.empty()) {
+        throw std::runtime_error("Malformed vertex-group definition: missing name.");
+    }
+    if (grouped_vertices.empty()) {
+        throw std::runtime_error("Malformed vertex-group definition for '" + name + "': empty vertices list.");
+    }
+
+    vertex_groups[name] = grouped_vertices;
+}
+
+
+vector<string> ConfigReader::ResolveVertexChoices(const vector<string>& raw_choices) const {
+    vector<string> expanded_choices;
+    std::unordered_set<string> active_groups;
+
+    for (const auto& choice : raw_choices) {
+        if (choice.empty() || choice == "0") {
+            expanded_choices.push_back(choice);
+            continue;
+        }
+
+        ResolveVertexChoiceRecursive(choice, vertex_groups, active_groups, expanded_choices);
+    }
+
+    return expanded_choices;
+}
+
+
+vector< vector<Vertex> > ConfigReader::ReadDiagramString(const string& diagram_string) const {
+    vector<string> H_choices = ResolveVertexChoices(ParseVertexChoices(ReadRawValue(diagram_string, "H", false)));
+    vector<string> out_choices = ResolveVertexChoices(ParseVertexChoices(ReadRawValue(diagram_string, "out", false)));
+    string ampl_raw = ReadRawValue(diagram_string, "ampl", false);
+
+    if (H_choices.empty() || out_choices.empty() || ampl_raw.empty()) {
+        throw std::runtime_error("Malformed diagram string: missing required keys 'ampl', 'H', or 'out'.");
+    }
+
+    auto ParseAmplitudeAlternatives = [&](const string& raw_value) {
+        vector<string> raw_choices = ParseVertexChoices(raw_value);
+        if (raw_choices.empty()) {
+            return vector< vector<string> >{};
+        }
+
+        vector< vector<string> > alternatives;
+        for (const auto& raw_choice : raw_choices) {
+            // Resolve group aliases first. This allows definitions such as
+            // vertices = [0, T2, T2*T2] and then ampl = Cluster.
+            vector<string> resolved_choices = ResolveVertexChoices({raw_choice});
+
+            for (const auto& resolved_choice : resolved_choices) {
+                vector<string> product_factors = SplitProductFactors(resolved_choice);
+
+                vector< vector<string> > factor_options;
+                for (const auto& factor : product_factors) {
+                    vector<string> resolved_factor = ResolveVertexChoices({factor});
+                    if (resolved_factor.empty()) {
+                        throw std::runtime_error("Malformed product expression: unresolved factor '" + factor + "'.");
+                    }
+                    factor_options.push_back(resolved_factor);
+                }
+
+                vector< vector<string> > expanded_products = CartesianProduct(factor_options);
+                alternatives.insert(alternatives.end(), expanded_products.begin(), expanded_products.end());
+            }
+        }
+        return alternatives;
+    };
+
+    vector< vector< vector<string> > > amplitude_fields;
+
+    vector< vector<string> > ampl_alternatives = ParseAmplitudeAlternatives(ampl_raw);
+    if (ampl_alternatives.empty()) {
+        throw std::runtime_error("Malformed diagram string: key 'ampl' is empty.");
+    }
+    amplitude_fields.push_back(ampl_alternatives);
+
+    if (diagram_string.find("ampl_left") != string::npos) {
+        vector< vector<string> > ampl_left_alternatives = ParseAmplitudeAlternatives(ReadRawValue(diagram_string, "ampl_left", false));
+        if (ampl_left_alternatives.empty()) {
+            throw std::runtime_error("Malformed diagram string: key 'ampl_left' is empty.");
+        }
+        amplitude_fields.push_back(ampl_left_alternatives);
+    }
+
+    vector< vector<string> > amplitude_sequences = { {} };
+    for (const auto& field_alternatives : amplitude_fields) {
+        vector< vector<string> > updated_sequences;
+        for (const auto& base_seq : amplitude_sequences) {
+            for (const auto& alternative : field_alternatives) {
+                vector<string> combined = base_seq;
+                combined.insert(combined.end(), alternative.begin(), alternative.end());
+                updated_sequences.push_back(combined);
+            }
+        }
+        amplitude_sequences = std::move(updated_sequences);
+    }
+
+    vector< vector<Vertex> > expanded_diagrams;
+
+    for (const auto& out_choice : out_choices) {
+        for (const auto& H_choice : H_choices) {
+            for (const auto& amplitude_seq : amplitude_sequences) {
+                vector<string> combination;
+                combination.push_back(out_choice);
+                combination.push_back(H_choice);
+                combination.insert(combination.end(), amplitude_seq.begin(), amplitude_seq.end());
+
+            std::unordered_map<string, int> requested_names;
+            for (const auto& name : combination) {
+                if (name.empty() || name == "0") {
+                    continue;
+                }
+                requested_names[name] += 1;
+            }
+
+            vector<Vertex> diag_str;
+            std::unordered_map<string, int> resolved_names;
+            for (const auto& vtx : vertices) {
+                auto it = requested_names.find(vtx.GetName());
+                if (it == requested_names.end()) {
+                    continue;
+                }
+                for (int k = 0; k < it->second; ++k) {
+                    diag_str.push_back(vtx);
+                }
+                resolved_names[vtx.GetName()] = it->second;
+            }
+
+            for (const auto& requested : requested_names) {
+                if (resolved_names.find(requested.first) == resolved_names.end()) {
+                    throw std::runtime_error("Unknown vertex in diagram definition: '" + requested.first + "'.");
+                }
+            }
+
+            expanded_diagrams.push_back(diag_str);
+            }
+        }
+    }
+
+    return expanded_diagrams;
+
+}
+
+
+bool Includes3BodyVertex(const vector<Vertex>& vertices) {
+    for (const auto& v : vertices) {
+        if (v.GetNin() == 3 && v.GetNout() == 3 && v.IsHVertex() ) {
+            return true;
+        }
+    }
+    return false;
+}

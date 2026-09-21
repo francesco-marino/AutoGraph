@@ -10,21 +10,21 @@ using std::endl;
 
 
 Diagram::Diagram() { 
-    InitDiagram(); 
+    InitNull(); 
 }
 
 Diagram::Diagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in) { 
     InitDiagram(mat, vertices_in);
 }
 
-void Diagram::InitDiagram() {
+void Diagram::InitNull() {
     Cleanup();
     GetMpiRank(ntasks, rank);
     type = "Generic";
 }
 
 void Diagram::InitDiagram(const IntMat& mat) {
-    InitDiagram();
+    InitNull();
     adjacency_matrix = mat; 
 }
 
@@ -32,6 +32,26 @@ void Diagram::InitDiagram(const IntMat& mat, const vector< shared_ptr<Vertex> >&
     InitDiagram(mat);
     SetVertices(vertices_in); 
 }
+
+void Diagram::InitDiagram(const IntMat& mat, const vector<Vertex>& vertices_in) {
+    InitDiagram(mat);
+    SetVertices(vertices_in); 
+}
+
+void Diagram::SetVertices(const vector< shared_ptr<Vertex> >& vertices_in) {
+    vertices.clear();
+    for (const auto& v : vertices_in) {
+        vertices.push_back(std::make_shared<Vertex>(*v));
+    }
+}
+
+void Diagram::SetVertices(const vector<Vertex>& vertices_in) {
+    vertices.clear();
+    for (const auto& v : vertices_in) {
+        vertices.push_back(std::make_shared<Vertex>(v));
+    }
+}
+
 
 void Diagram::Build(const IntMat& mat) { 
     BuildFromAdjacencyMatrix(mat); 
@@ -60,83 +80,6 @@ int Diagram::FindEquivalentAmplitudesFactor() const {
 }
 
 
-vector< vector<int> > Diagram::FindEquivalentAmplitudes() {
-    
-    vector< vector<int> > groups_eqv;
-    int group_counter = 0;
-    bool debug = false;
-
-    if (!this->HasHVertex()) return groups_eqv;  // If there is no Hamiltonian vertex, there are no equivalent amplitudes.
-    
-    // Two amplitudes in a coupled-cluster diagram are equivalent if they have the same number of lines
-    // and the same contraction pattern with the Hamiltonian vertex. 
-    for (int i=0; i<vertices.size(); ++i) {
-
-        auto &vert = vertices[i];
-        if ( !vert->IsAmplitude() ) continue;
-    
-        int c_i_H = adjacency_matrix(i, pos_Hvertex);
-        int c_H_i = adjacency_matrix(pos_Hvertex, i);
-        //if ( vert->GetGroupNumber() >= 0 ) continue; 
-
-        for (int j=i+1; j<vertices.size(); ++j) {
-            
-            auto &vert_j = vertices[j];
-            if ( !vert_j->IsAmplitude() ) continue;
-            if (vert->GetNin() != vert_j->GetNin() || vert->GetNout() != vert_j->GetNout()) continue;
-            //if ( vert_j->GetGroupNumber() >= 0 ) continue; // Already assigned to a group
-
-            int c_j_H = adjacency_matrix(j, pos_Hvertex);
-            int c_H_j = adjacency_matrix(pos_Hvertex, j);
-
-            if ( c_i_H==c_j_H && c_H_i==c_H_j ) {
-                if ( vert->GetGroupNumber() < 0 ) {
-                    // Create a new group.
-                    vert->SetGroupNumber(group_counter);
-                    vert_j->SetGroupNumber(group_counter);
-                    group_counter++;
-                }
-                else {
-                    // Add to existing group.
-                    vert_j->SetGroupNumber( vert->GetGroupNumber() );
-                }
-            }
-
-        }
-    }
-
-    if (debug) {
-        for (int i=0; i<vertices.size(); ++i) {
-            auto &vert = vertices[i];
-            cout << i << " : " << vert->GetName() << "  Group: " << vert->GetGroupNumber() << endl;
-
-        }
-    }
-
-    groups_eqv = vector< vector<int> >(group_counter, vector<int>());
-    for (int i=0; i<vertices.size(); ++i) {
-        auto &vert = vertices[i];
-        int group_num = vert->GetGroupNumber();
-        if (vert->IsAmplitude() && group_num>=0 && group_num<group_counter) {
-            groups_eqv[group_num].push_back(i);
-        }
-    }
-
-    if (debug) {
-        cout << "Equivalent amplitude groups: " << endl;
-        for (int i=0; i<groups_eqv.size(); ++i) {
-            cout << "Group " << i << ": ";
-            for (int j : groups_eqv[i]) {
-                cout << vertices[j]->GetName() << "  ";
-            }
-            cout << endl;
-        }
-    }
-    
-    return groups_eqv;
-}
-
-
 string Diagram::GetDiagramExpression(bool show_ext) const { 
     return this->FindDiagramLatexExpression(show_ext);
 }
@@ -160,17 +103,10 @@ void Diagram::Cleanup() {
     return;
 }
 
-void Diagram::SetVertices(const vector< shared_ptr<Vertex> >& vertices_in) {
-    vertices.clear();
-    for (const auto& v : vertices_in) {
-        vertices.push_back(std::make_shared<Vertex>(*v));
-    }
-}
-
 
 // Determines if a diagram is connected, i.e
 // it is possible to reach any vertex from any other vertex by traversing the edges of the diagram.
-bool Diagram::GetConnectivity(const IntMat &adj)  {
+bool Diagram::IsAdjacencyMatrixConnected(const IntMat &adj)  {
     
     int n = adj.n_rows;
     if (n == 0) return true; // empty graph = trivially connected
@@ -204,7 +140,7 @@ bool Diagram::GetConnectivity(const IntMat &adj)  {
 
 
 bool Diagram::CheckIsConnected() { 
-    is_connected = GetConnectivity(adjacency_matrix);
+    is_connected = IsAdjacencyMatrixConnected(adjacency_matrix);
     return is_connected;
 }
 
@@ -287,4 +223,80 @@ string Diagram::GetAdjacencyMatrixString() const {
     }
     mat_str += "}  ";
     return mat_str;
+}
+
+vector< vector<int> > Diagram::FindEquivalentAmplitudes() {
+    
+    vector< vector<int> > groups_eqv;
+    int group_counter = 0;
+    bool debug = false;
+
+    if (!this->HasHVertex()) return groups_eqv;  // If there is no Hamiltonian vertex, there are no equivalent amplitudes.
+    
+    // Two amplitudes in a coupled-cluster diagram are equivalent if they have the same number of lines
+    // and the same contraction pattern with the Hamiltonian vertex. 
+    for (int i=0; i<vertices.size(); ++i) {
+
+        auto &vert = vertices[i];
+        if ( !vert->IsAmplitude() ) continue;
+    
+        int c_i_H = adjacency_matrix(i, pos_Hvertex);
+        int c_H_i = adjacency_matrix(pos_Hvertex, i);
+        //if ( vert->GetGroupNumber() >= 0 ) continue; 
+
+        for (int j=i+1; j<vertices.size(); ++j) {
+            
+            auto &vert_j = vertices[j];
+            if ( !vert_j->IsAmplitude() ) continue;
+            if (vert->GetNin() != vert_j->GetNin() || vert->GetNout() != vert_j->GetNout()) continue;
+            //if ( vert_j->GetGroupNumber() >= 0 ) continue; // Already assigned to a group
+
+            int c_j_H = adjacency_matrix(j, pos_Hvertex);
+            int c_H_j = adjacency_matrix(pos_Hvertex, j);
+
+            if ( c_i_H==c_j_H && c_H_i==c_H_j ) {
+                if ( vert->GetGroupNumber() < 0 ) {
+                    // Create a new group.
+                    vert->SetGroupNumber(group_counter);
+                    vert_j->SetGroupNumber(group_counter);
+                    group_counter++;
+                }
+                else {
+                    // Add to existing group.
+                    vert_j->SetGroupNumber( vert->GetGroupNumber() );
+                }
+            }
+
+        }
+    }
+
+    if (debug) {
+        for (int i=0; i<vertices.size(); ++i) {
+            auto &vert = vertices[i];
+            cout << i << " : " << vert->GetName() << "  Group: " << vert->GetGroupNumber() << endl;
+
+        }
+    }
+
+    groups_eqv = vector< vector<int> >(group_counter, vector<int>());
+    for (int i=0; i<vertices.size(); ++i) {
+        auto &vert = vertices[i];
+        int group_num = vert->GetGroupNumber();
+        if (vert->IsAmplitude() && group_num>=0 && group_num<group_counter) {
+            groups_eqv[group_num].push_back(i);
+        }
+    }
+
+    if (debug) {
+        cout << "Equivalent amplitude groups: " << endl;
+        for (int i=0; i<groups_eqv.size(); ++i) {
+            cout << "Group " << i << ": ";
+            for (int j : groups_eqv[i]) {
+                cout << vertices[j]->GetName() << "  ";
+            }
+            cout << endl;
+        }
+    }
+    
+    return groups_eqv;
 }

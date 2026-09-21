@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+using std::shared_ptr;
 using std::string;
 using std::vector;
 
@@ -42,6 +43,12 @@ class Vertex {
         bool IsVirtual() const { return isvirtual; }
         bool IsHVertex() const { return is_Hvertex; }
         bool IsAmplitude() const { return (!isvirtual) && (!is_Hvertex); }
+
+        bool IsEquivalentTo(const Vertex& other) const;
+        bool IsEquivalentTo(const shared_ptr<Vertex>& other) const;
+
+        // The standard ampltiude vertex has only particles on one side and only holes on the other side. 
+        bool IsStandardAmplitude() const;
 
         string GetLatexSymbol() const { return this->latex_symbol; }
         void SetLatexSymbol(const string& symbol) { this->latex_symbol = symbol; }

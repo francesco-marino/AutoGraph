@@ -22,13 +22,15 @@ class Diagram {
     public:
 
         Diagram();
+        Diagram(const IntMat& mat);
+        Diagram(const IntMat& mat, const vector<Vertex>& vertices_in);
         Diagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in);
 
         ~Diagram() { Cleanup(); }
 
-        // The strategy is to have a fast Build method. If a diagram is valid, we can then process it.
         void Build() { this->Build(adjacency_matrix); }
         void Build(const IntMat& mat);
+
 
         virtual void Process();
         virtual bool CanGenerateLatexExpr() const { return false; }
@@ -38,11 +40,12 @@ class Diagram {
         IntMat GetAdjacencyMatrix() const { return adjacency_matrix; }
         string GetAdjacencyMatrixString() const;
 
+        void SetVertices(const vector<Vertex>& vertices_in);
         void SetVertices(const vector< shared_ptr<Vertex> >& vertices_in);
         const vector< shared_ptr<Vertex> >& GetVertices() const { return vertices; }
 
         int GetNumberOfVertices() const { return vertices.size(); }
-        virtual int GetPerturbativeOrder() const; 
+        int GetPerturbativeOrder() const; 
 
         bool HasHVertex() const { return has_Hvertex; }
         bool HasVirtualVertex() const { return has_virtual_vertex; }
@@ -122,13 +125,15 @@ class Diagram {
         virtual vector<int> FindSkeletonStructure(const IntMat& mat) const { return {13,12}; }; // Placeholder for skeleton structure extraction
 
         virtual vector< vector<int> > FindEquivalentAmplitudes();
-        void InitDiagram();
+        virtual void InitNull();
+
         void InitDiagram(const IntMat& mat);
+        void InitDiagram(const IntMat& mat, const vector<Vertex>& vertices_in);
         void InitDiagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in);
         
     private:
 
         void BuildFromAdjacencyMatrix(const IntMat& mat);
-        bool GetConnectivity(const IntMat &adj);
+        bool IsAdjacencyMatrixConnected(const IntMat &adj);
 };
 
