@@ -1,0 +1,831 @@
+#include <algorithm>
+#include <memory>
+#include <iostream>
+#include <sstream>
+#include <vector>
+
+using std::cout;
+using std::endl;
+using std::make_shared;
+using std::vector;
+
+#include "Vertex.h"
+#include "Wick.h"
+
+
+string FieldOp::GetString() const {
+    
+    std::ostringstream oss;
+    oss << this->name;
+    if (is_creation) oss << "^{\\dagger}";
+    oss << " ";
+    return oss.str();
+}
+
+string FieldOp::GetIndexType() const {
+    // Get the name of the operator and check if it falls in:
+    // Particle_inds -> return "p"
+    // Hole_inds -> "h"
+    // Generic_inds -> "g"
+    if ( Particle_inds.end() != std::find(Particle_inds.begin(), Particle_inds.end(), name) ) return "p";
+    if ( Hole_inds.end() != std::find(Hole_inds.begin(), Hole_inds.end(), name) ) return "h";
+    if ( Generic_inds.end() != std::find(Generic_inds.begin(), Generic_inds.end(), name) ) return "g";
+    return "x"; // Unknown type
+}
+
+
+string MbOperator::GetString() const {
+    std::ostringstream oss;
+    oss << "{ ";
+    for (const auto& op : ops) {
+        oss << op->GetString();
+    }
+    oss << "}";
+    return oss.str();
+}
+
+MbOperator::MbOperator(
+    string mb_string, 
+    string name/*=""*/, 
+    bool external/*=false*/
+    ) : 
+        name(name), is_external(external) 
+{ 
+    BuildFromMbString(mb_string, external); 
+    GetCreationAndAnnihilationOperators();
+}
+
+
+MbOperator::MbOperator(string mb_string, shared_ptr<Vertex> vertex) :
+    vertex(vertex),
+    name(vertex->GetLatexSymbol()),
+    is_external(vertex->IsVirtual()),
+    has_fixed_signature(vertex->HasMbSignature()) {
+    BuildFromMbString(mb_string, is_external);
+    GetCreationAndAnnihilationOperators();
+}
+
+
+bool MbOperator::HasMatchingSignature() const {
+    bool match = true;
+    if (!has_fixed_signature) return true;
+
+    // Find the signature of the underlying vertex
+    int np_out, nh_out, np_in, nh_in;
+    vertex->GetSignature(np_out, nh_out, np_in, nh_in);
+
+    // Counter the actual number of creation and annihilation operators in this MbOperator
+    int np_out_actual = 0, nh_out_actual = 0, np_in_actual = 0, nh_in_actual = 0;
+    for (const auto& op : ops) {
+        if (op->IsCreation() ) {
+            if (op->GetIndexType() == "p") np_out_actual++;
+            else if (op->GetIndexType() == "h") nh_out_actual++;
+        } else if (!op->IsCreation() ) {
+            if (op->GetIndexType() == "p") np_in_actual++;
+            else if (op->GetIndexType() == "h") nh_in_actual++;
+        }
+    }
+
+    if (np_out != np_out_actual || nh_out != nh_out_actual || np_in != np_in_actual || nh_in != nh_in_actual) {
+        match = false;
+    }
+
+    // cout << "MbOperator: " << name << ", has matching signature? " << (match ? "Yes" : "No") << endl;
+
+    return match;
+}
+
+
+
+void MbOperator::BuildFromMbString(
+    const string& mb_string, 
+    bool external
+    ) {
+    // The many-body string is something like
+    // "ac,ik" to denote the operator
+    // T = t^{ac}_{ik} c_{a}^{\dagger} c_{c}^{\dagger} c_{k}^{} c_{i}^{}
+    // So first we separate between the bra and ket parts (left and right  of the comma), then we add the operators to the list.
+    // Those on the ket side are annihilation operators and their order must be reversed when added to the list.
+
+    string bra_part="", ket_part="";
+    size_t comma_pos = mb_string.find(",");
+    if (comma_pos>0)            bra_part = mb_string.substr(0, comma_pos);
+    if (comma_pos<string::npos) ket_part = mb_string.substr(comma_pos + 1);
+    // Particle-removed. Eg, ",i".
+    //if (0==comma_pos)           { bra_part = ""; ket_part = mb_string; }
+
+    // cout << "Building MbOperator from string: " << mb_string << " -- bra = " << bra_part << " --  ket = " << ket_part << endl;
+
+    if ( !external) {
+        // Add bra operators (creation operators)
+        for (char c : bra_part) {
+            string op_name(1, c);
+            AddOperator(op_name, true, true);  // Assuming creation and fermionic
+        }
+        // Add ket operators (annihilation operators) in reverse order
+        for (auto it = ket_part.rbegin(); it != ket_part.rend(); ++it) {
+            string op_name(1, *it);
+            AddOperator(op_name, false, true);  // Assuming annihilation and fermionic
+        }
+    }
+    else {
+        // External clusters are e.g. <\Phi^{ab}_{ij}, which means
+        // {i^\dagger j^\dagger ba } 
+        // Here, the ket part is already sorted in the correct order but is interpreted as creation operators.
+        // The bra part is added in reverse order to the list and as annihilation operators.
+        for (char c : ket_part) {
+            string op_name(1, c);
+            AddOperator(op_name, true, true);  // Assuming creation and fermionic
+        }
+        for (auto it = bra_part.rbegin(); it != bra_part.rend(); ++it) {
+            string op_name(1, *it);
+            AddOperator(op_name, false, true);  // Assuming annihilation and fermionic
+        }
+    }
+
+    // Mark the operators as external if the external flag is set
+    for (auto& op : ops) {
+        op->SetExternal(external);
+    }
+
+    return;
+}
+
+void MbOperator::CountOperatorTypes(
+    int &creation_count, 
+    int &annihilation_count) const {
+
+    creation_count = 0;
+    annihilation_count = 0;
+
+    for (const auto& op : ops) {
+        if (op->IsCreation()) {
+            ++creation_count;
+        } else {
+            ++annihilation_count;
+        }
+    }
+    return;
+}
+
+
+void MbOperator::AddOperator(FieldOp& op) { 
+    op.SetPosInCluster(ops.size());  // Set the position of the operator within the cluster
+    ops.push_back( make_shared<FieldOp>(op) ); 
+}
+
+void MbOperator::AddOperator(
+    const string& name, 
+    bool is_creation, 
+    bool is_fermionic 
+) {    
+    FieldOp op(name, is_creation, is_fermionic);
+    op.SetPosInCluster(ops.size());  
+    ops.push_back(make_shared<FieldOp>(op));
+}
+
+
+string MbOperator::GetTensorString(
+    bool include_field_ops/*=false*/
+    ) const {
+
+    int creation_count = 0, annihilation_count = 0;
+    CountOperatorTypes(creation_count, annihilation_count);
+    
+    std::ostringstream oss;
+    string ann_str;
+    string cre_str;
+
+    oss << name;
+
+    if (creation_count>0) {
+        for (const auto& op : ops) {
+            if (op->IsCreation()) {
+                cre_str += op->GetName();
+            }
+        }
+        cre_str = "{" + cre_str + "}";
+    }
+
+    if (annihilation_count>0) {
+        for (const auto& op : ops) {
+            if (!op->IsCreation()) {
+                ann_str += op->GetName();
+            }
+        }
+        std::reverse(ann_str.begin(), ann_str.end());
+        ann_str = "{" + ann_str + "}";
+    }
+
+    if (IsExternal()) {
+        std::swap(cre_str, ann_str);  // For external clusters, swap the order of creation and annihilation strings
+    }
+
+    if ( !cre_str.empty() ) oss << "^" << cre_str;
+    if ( !ann_str.empty() ) oss << "_" << ann_str;
+
+    if ( cre_str.empty() && ann_str.empty() ) {
+        oss << this->GetString();
+    }
+
+    if (include_field_ops) {
+        oss << this->GetString();
+    }
+
+    return oss.str();
+}
+
+
+void MbOperator::GetCreationAndAnnihilationOperators() {
+    
+    creation_ops.clear();
+    creation_indices.clear();
+    for (auto& op : ops) {
+        if (op->IsCreation()) {
+            creation_ops.push_back(op);
+            creation_indices.push_back(op->GetPosInCluster());
+        }
+    }
+
+    annihilation_ops.clear();
+    annihilation_indices.clear();
+    for (auto& op : ops) {
+        if (!op->IsCreation()) {
+            annihilation_ops.push_back(op);
+            annihilation_indices.push_back(op->GetPosInCluster());
+        }
+    }
+    
+    return;
+}
+
+
+int MbOperator::FindPermutationSign(const vector<int>& indices) const {
+    // Hard-coded algorithm for finding the permutation sign of a small number of indices (up to 3).
+    // Assume indices are number between 0 and n-1, where n is the size of the vector.
+    
+    int n = indices.size();
+    int sign;
+    if (1==n) return 1;  // A single element has a permutation sign of 1
+
+    if (2==n) {
+        if ( indices==vector<int>{0,1} ) return 1;
+        if ( indices==vector<int>{1,0} ) return -1;
+    }
+    else if (3==n) {
+        if ( indices==vector<int>{0,1,2} ) return 1;
+        if ( indices==vector<int>{0,2,1} ) return -1;
+        if ( indices==vector<int>{1,0,2} ) return -1;
+        if ( indices==vector<int>{1,2,0} ) return 1;
+        if ( indices==vector<int>{2,0,1} ) return 1;
+        if ( indices==vector<int>{2,1,0} ) return -1;
+    }
+
+    return 0;
+}
+
+
+
+void MbOperator::SortOperatorsByName(
+    bool are_creation,
+    int &sign)
+{
+
+    vector<shared_ptr<FieldOp>>& operators =
+        (are_creation) ? creation_ops : annihilation_ops;
+
+    if (operators.size() <= 1) {
+        sign = 1;
+        return;
+    }
+
+    // Assume that the operators are all creation or all annihilation operators. 
+    // Sort them by name and compute the sign of the permutation.
+
+    vector<int> indices(operators.size());
+    for (int i=0; i<operators.size(); ++i) { indices[i] = i; }
+
+    std::sort(indices.begin(), indices.end(), [&](int i, int j) {
+        if (are_creation) {
+            return operators[i]->GetName() < operators[j]->GetName();
+        } else {    // Annihilation operators are sorted in reverse order
+            return operators[i]->GetName() > operators[j]->GetName();
+        }
+    });
+
+    // Compute the sign of the permutation
+    sign = FindPermutationSign(indices);
+
+    vector<shared_ptr<FieldOp>> sorted = ops;  // Copy the original operators
+
+    for (int i=0; i<indices.size(); ++i) {
+        // Map from the indices in bra/ket to the original positions in the ops vector
+        int ind_orig = operators[ i ]->GetPosInCluster();
+        int ind_new  = operators[ indices[i] ]->GetPosInCluster();
+        sorted[ind_orig] = ops[ ind_new ];  
+    }
+    ops = sorted;  // Update the original ops vector with the sorted operators
+
+    return;
+}
+
+
+string Wick::GetString() const {
+    std::ostringstream oss;
+    for (const auto& cluster : clusters) {
+        oss << cluster->GetString() << " ";
+    }
+    oss << endl;
+    return oss.str();
+}
+
+void Wick::PrepareForContraction() {
+
+    int op_num = 0;
+    flattened_ops.clear();
+
+    // If there is an external cluster, move it as first.
+    for (int ic=0; ic<clusters.size(); ++ic) {
+        if (clusters[ic]->IsExternal()) {
+            std::swap(clusters[0], clusters[ic]);
+            break;
+        }
+    }
+
+    for (int ic=0; ic<clusters.size(); ++ic) {
+        auto &ops = clusters[ic]->GetOperators();
+        for (auto& op : ops) {
+            op->SetClusterNum(ic);       // Assign cluster number to the operator
+            op->SetContracted(false);    // Reset contracted status
+            op->SetOpNum(op_num++);      // Assign operator number for debugging
+            flattened_ops.push_back(op);
+        }
+    }
+
+    return;
+}
+
+
+void Wick::Contract(const IntMat& adj_matrix) {
+
+    int sign = 1;  // Initialize the sign of the contraction
+    bool debug = false;
+
+    if ( adj_matrix.n_cols!=clusters.size()) return;
+    if ( !this->CheckAdjacencyMatrix(adj_matrix) ) return;
+
+    this->PrepareForContraction();  
+
+    CountVertices();  // Count the number of vertices in each cluster for debugging
+
+    // Print cluster names
+    if (debug) {
+        for (int ic=0; ic<clusters.size(); ++ic) {
+            cout << "Cluster " << ic << ": " << clusters[ic]->GetString() << endl;
+        }
+    }
+
+    for (int ic1=0; ic1<clusters.size(); ++ic1) {
+        for (int ic2=0; ic2<clusters.size(); ++ic2) {
+            
+            if (ic1==ic2) continue;  // Skip self-contraction
+            if (adj_matrix(ic1, ic2) == 0) continue;  // No contraction between these clusters
+
+            auto& ops1 = clusters[ic1]->GetOperators();
+            auto& ops2 = clusters[ic2]->GetOperators();
+
+            int conns = adj_matrix(ic1, ic2);
+
+            if (debug) { cout << "Contracting clusters " << ic1 << " and " << ic2 << " with adjacency matrix value: " << adj_matrix(ic1, ic2) << endl; }
+            
+            // We look pairs of operators going from the first cluster to the second cluster. 
+            // The first operator must be a creation operator and the second an annihilation operator.
+            while (conns > 0) {
+
+                for (auto& op1 : ops1) {
+                    if ( op1->IsContracted() ) continue;  
+                    if ( !op1->IsCreation()) continue;  // Only consider creation operators from cluster 1
+
+                    // cout << "1: " << op1->GetString() << " (cluster " << ic1 << ")" << endl;
+                    
+                    int flip_sign = 1;
+                    bool can_match = false;
+
+                    for (auto& op2 : ops2) {
+                        if ( op2->IsContracted() ) continue; 
+                        if ( op2->IsCreation()) continue; 
+                        if (0==conns) break;  // If no more connections are needed, break 
+
+                        // cout << "2: " << op2->GetString() << " (cluster " << ic2 << ")" << endl;
+
+                        can_match = this->CanMatch(*op1, *op2);
+                        if (!can_match) continue;  // If they cannot match, continue to the next operator in ops2
+                        
+                        if (can_match & debug) {
+                            cout <<  "Contract: " << op1->GetString() << " and " << op2->GetString() << endl;
+                        }
+
+                        //cout << "Contracted pair: " << op1->GetString() << " and " << op2->GetString() ;
+                        ContractPair(*op1, *op2, flip_sign, can_match);
+                        sign *= flip_sign;
+                        --conns;
+                        //cout << GetString() << endl;
+                        if (can_match) break;  // Move to the next operator in ops1 after a successful match
+
+                    }
+                }
+
+            }
+
+        }
+    }
+
+    this->sign = sign;  // Store the final sign of the contraction
+
+    this->SortIndices();  // Sort the operators within each cluster after contraction
+
+
+    if (debug) {
+        cout << "Fully contracted? : " << (IsFullyContracted() ? "Yes" : "No") << endl;
+        cout << "Final sign of the contraction: " << sign << endl;
+        cout << "String representation: " << GetString() << endl;
+
+        for (auto &mbop: clusters) {
+            cout << "Tensor string: " << mbop->GetTensorString(true) << endl;
+        }
+        cout << GetString() << endl;
+    }
+
+    return;
+}
+
+
+bool Wick::CheckAdjacencyMatrix(const IntMat& adj_matrix) const {
+    bool valid = true;
+    // Check if any column or row sums to zero
+    for (int i=0; i<adj_matrix.n_rows; ++i) {
+        int row_sum = arma::sum(adj_matrix.row(i));
+        int col_sum = arma::sum(adj_matrix.col(i));
+        if (row_sum == 0 && col_sum == 0) {
+            return false;  // Row i has no connections
+        }
+    }
+    return true;
+}
+
+
+bool Wick::CanMatch(const FieldOp& op1, const FieldOp& op2) const {
+
+    if (op1.GetClusterNum() == op2.GetClusterNum()) return false;  // Skip if they belong to the same cluster
+    if (op1.IsContracted() || op2.IsContracted())   return false;
+    if (op1.IsCreation() == op2.IsCreation()) return false;  // Both are creation or both are annihilation
+
+    string name1 = op1.GetName();
+    string name2 = op2.GetName();
+
+    string type1 = op1.GetIndexType();
+    string type2 = op2.GetIndexType();
+
+    if ( type1=="p" && type2=="h" ) return false;  
+    if ( type1=="h" && type2=="p" ) return false;
+
+    return true;
+}
+
+
+void Wick::SortIndices() {
+
+    // int swaps = 0;
+    int sign  = 1;
+    int sign_cre=1, sign_ann=1;
+
+    for (auto &cluster : clusters) {
+        auto& ops = cluster->GetOperators();
+
+        cluster->SortOperatorsByName(true, sign_cre);        
+        cluster->SortOperatorsByName(false, sign_ann);
+
+        sign *= sign_cre * sign_ann;
+    }
+
+    this->sign *= sign;  // Update the overall sign of the Wick contraction
+
+    return;
+}
+
+
+void Wick::ContractPair(
+    FieldOp& op1, 
+    FieldOp& op2,
+    int &sign,
+    bool &can_match
+    ) {
+
+    bool debug = false;
+
+    string name1 = op1.GetName();
+    string name2 = op2.GetName();
+    string name_first = (name1 < name2) ? name1 : name2;
+
+    string type1 = op1.GetIndexType();
+    string type2 = op2.GetIndexType();
+
+    int p1 = op1.GetOpNum();
+    int p2 = op2.GetOpNum();
+
+    can_match = this->CanMatch(op1, op2);
+    if (!can_match) return;
+
+    if (op1.IsExternal()) {
+        op2.SetName(name1);
+    }
+    else if (op2.IsExternal()) {
+        op1.SetName(name2);
+    }
+    else if ("g"!=type1 && "g"!=type2 && type1==type2 ) {
+        op1.SetName(name_first);
+        op2.SetName(name_first);
+    }
+    else if ("g"==type1 && "g"!=type2) {
+        op1.SetName(name2);
+    }
+    else if ("g"!=type1 && "g"==type2) {
+        op2.SetName(name1);
+    }
+
+    op1.SetContracted(true);
+    op2.SetContracted(true);
+
+    op1.SetContractionPartner(p2);
+    op2.SetContractionPartner(p1);
+
+    int distance = 0;
+    if (p1 > p2) std::swap(p1, p2);  // Ensure p1 < p2 for distance calculation
+    for (int i = p1 + 1; i < p2; ++i) {
+        if (!flattened_ops[i]->IsContracted()) {
+            ++distance;
+        }
+    }
+    // cout << "Distance between operators: " << distance << endl;
+    sign = (distance % 2 == 0) ? 1 : -1;  // No operator between them: no flip, 1 operator between them: 1 flip, etc.
+
+}
+
+
+bool Wick::IsFullyContracted() const {
+    for (const auto& op : flattened_ops) {
+        if (!op->IsContracted()) {
+            cout << "Operator not contracted: " << op->GetString() << endl;
+            return false;  // Found an operator that is not contracted
+        }
+    }
+    return true;  // All operators are contracted
+}
+    
+
+bool Wick::HasMatchingSignature() const {
+    for (const auto& cluster : clusters) {
+        if (!cluster->HasMatchingSignature()) {
+            return false;
+        }
+    }
+    return true;
+}
+
+string Wick::GetContractionString(
+    bool show_external/*=false*/
+    ) const {
+
+    std::ostringstream oss;
+
+    if (clusters.empty()) return "";  // No clusters, return empty string
+    
+    if (show_external) {
+        for (const auto& cluster : clusters) {
+            if (!cluster->IsExternal()) continue;
+            oss << cluster->GetTensorString(false) << " = ";
+        }
+    }
+
+    for (const auto& cluster : clusters) {
+        if (cluster->IsExternal()) continue;
+        oss << cluster->GetTensorString(false) << " ";
+    }
+
+    return oss.str();
+}
+
+
+string Wick::GetSumIndicesString() const {
+    std::ostringstream oss;
+    for (const auto& op : flattened_ops) {
+        if (!op->IsContracted()) continue;
+        if (op->IsExternal()) continue;  // Skip external operators
+        if (op->GetContractionPartner() < op->GetOpNum()) continue;  // Only include one of the pair
+        oss << op->GetName();
+    }
+    return oss.str();
+}
+
+
+string Wick::GetPermutationString() const {
+
+    // Strategy: look at the bra and ket of the external vertex (if present).
+    // For each index within bra/ket, detect the corresponding contracted indices.
+    // If the contracted operators are equivalent between each other (ie, they belong to the same cluster), continue.
+    // Otherwise, need to include a permutation operator to swap the indices to the correct order.
+
+    bool debug = false;
+
+    std::ostringstream oss;
+    if (clusters.empty()) return "";  // No clusters, no permutation
+
+    auto &external_cluster = clusters[0];
+    if (!external_cluster->IsExternal()) return "";  // No external cluster, no permutation
+
+    vector<string> permutation_pairs;
+
+    auto &external_ops = external_cluster->GetOperators();
+    for (int i1=0; i1<external_ops.size(); ++i1) {
+        
+        auto &op1 = external_ops[i1];
+        if (!op1->IsContracted()) continue;  // Skip if not contracted
+        int p1 = op1->GetContractionPartner();
+        auto &partner1 = flattened_ops[p1];
+
+        for (int i2=i1+1; i2<external_ops.size(); ++i2) {
+            
+            auto &op2 = external_ops[i2];
+            if (op1->IsCreation() != op2->IsCreation()) continue;  // Only consider pairs of the same type
+            if (!op2->IsContracted()) continue;
+
+            int p2 = op2->GetContractionPartner();
+            auto &partner2 = flattened_ops[p2];
+
+            // The contracted partners are in the same cluster, so they are equivalent and do not require a permutation operator.
+            if (partner1->GetClusterNum() == partner2->GetClusterNum()) continue;  
+
+            // FM: This actually not fully correct when there are 3 or more indices. Think about it (TODO)
+            string tmp = partner1->GetName() + partner2->GetName();
+            permutation_pairs.push_back(tmp);
+            
+        }
+    }
+
+    if (debug) {
+        cout << "Permutation pairs: "; for (const auto& pair : permutation_pairs) { cout << pair << " "; } cout << endl;
+    }
+
+    vector<string> merged = MergePermutationPairs(permutation_pairs);
+
+    if (debug) {
+        cout << "Merged permutation pairs: "; for (const auto& pair : merged) { cout << pair << " ";} cout << endl;
+    }
+    
+
+    for (const auto& pair : merged) {
+        oss << "P(" << pair << ") ";
+    }
+
+    return oss.str();
+}
+
+
+vector<string> Wick::MergePermutationPairs(const vector<string>& pairs) const {
+
+    // Iterate over the permutation pairs. If they have a shared character, say ba and bc,
+    // replace the two with the single "b,ac" string.
+    
+    vector<string> intersections;
+    vector<string> not_intersections;
+    vector<string> results;
+
+    if (pairs.empty()) return {};
+    if (pairs.size() == 1) return {pairs[0]};
+
+    for (int i=0; i<pairs.size(); ++i) {
+        for (int j=i+1; j<pairs.size(); ++j) {
+
+            auto &pair1 = pairs[i];
+            auto &pair2 = pairs[j];
+
+            // Find intersection of characters in pair1 and pair2
+            string intersection = "";
+            for (char c1 : pair1) {
+                if (pair2.find(c1) != string::npos) {
+                    intersection += c1;
+                }
+            }
+            if (!intersection.empty()) {
+                intersections.push_back(intersection);
+            }
+        }
+    }
+
+    if (intersections.empty()) return pairs;  // No intersections, return original pairs
+
+    // We iterate over intersecting strings (and each string in the group, which
+    // probably contains just one element).
+    // Then we iterate over pairs, and if we the pair contains the character, 
+    // we add the other elements to not_intersection. 
+    not_intersections = vector<string>(intersections.size(), "");
+    for (int i=0; i<intersections.size(); ++i) {
+        const auto& inter = intersections[i];
+        for (const auto& ch_int : inter) {
+            for (const auto& pair : pairs) {
+                if (pair.find(ch_int) == string::npos) continue;  // If the character is not in the pair, skip
+                for (const auto& ch_pair : pair) {
+                    if (ch_int != ch_pair) {
+                        not_intersections[i] += ch_pair;
+                    }
+                }
+            }
+        }
+    }
+
+    results.clear();
+    for (int i=0; i<intersections.size(); ++i) {
+        std::sort(not_intersections[i].begin(), not_intersections[i].end());
+        std::sort(intersections[i].begin(), intersections[i].end());
+        string merged = intersections[i] + "," + not_intersections[i];
+        results.push_back(merged);
+    }
+
+    return results;
+
+}
+
+string Wick::GetSignString() const {
+    string res = (sign==1) ? "" : "-";
+    return res;
+}
+
+vector<int> Wick::CountVertices() const {
+    // Iterate over internal clusters and count the number of creation and annihilation operators in each cluster.
+    vector<int> vertex_counts;
+    bool debug = false;
+    for (const auto& cluster : clusters) {
+        if (cluster->IsExternal()) continue;
+        int nlegs=0, tmp=0;
+        cluster->CountOperatorTypes(nlegs, tmp);
+        if (nlegs<vertex_counts.size()) {
+            vertex_counts[nlegs] += 1;
+        }
+        else {
+            vertex_counts.resize(nlegs+1, 0);
+            vertex_counts[nlegs] = 1;
+        }
+    }
+
+    if (debug) {
+        // Print the vertex counts for debugging
+        cout << "Vertex counts: ";
+        for (int i=0; i<vertex_counts.size(); ++i) {
+            cout << "n=" << i << ": " << vertex_counts[i] << " ";
+        }
+        cout << std::endl;
+    }
+    return vertex_counts;
+}
+
+void Wick::GetDiagramStrings(
+       string &contraction_string,
+       string &permutation_string,
+       string &sign_string,
+       string &ext_string,
+       string &sum_indices_string,
+       bool show_external
+   ) {
+
+    contraction_string  = this->GetContractionString(show_external);
+    permutation_string  = this->GetPermutationString();
+    sign_string         = this->GetSignString();
+    sum_indices_string  = this->GetSumIndicesString();
+    ext_string          = "";  // Placeholder for external string
+
+   }
+
+
+void ExampleWick() {
+    
+    Wick wick;
+
+    // Another example
+    MbOperator Pext("ab,cd", "O", true);
+    MbOperator V("pq,rs", "V");
+    MbOperator T1("e,i", "T1");
+    IntMat adj_matrix(3,3,arma::fill::zeros);
+    adj_matrix(0,1) = 2;  // Pext -> V
+    adj_matrix(1,0) = 1;  // V -> Pext
+    adj_matrix(1,2) = 1;  // V -> T1
+    adj_matrix(2,0) = 1;  // T1 -> V
+
+    wick.Reset();
+    wick.AddOperatorString(Pext);
+    wick.AddOperatorString(V);
+    wick.AddOperatorString(T1);
+    wick.Contract(adj_matrix);
+    cout << wick.GetContractionString(true) << endl;
+
+
+}

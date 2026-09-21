@@ -58,6 +58,9 @@ class Vertex {
         bool HasMbSignature() const { return (mb_string.size()>0); }
         void GetSignature(vector<string> &In, vector<string> &Out) const;
 
+        void GetSignature(int &na_out, int &na_in) const;
+        void GetSignature(int &np_out, int &nh_out, int &np_in, int &nh_in) const;
+
         int GetExcitationLevel() const { return excitation_level; }
         
 

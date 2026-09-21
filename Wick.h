@@ -1,0 +1,225 @@
+#pragma once
+
+#include <armadillo>
+#include <memory>
+#include <string>
+#include <vector>
+
+using std::make_shared;
+using std::shared_ptr;
+using std::string;
+using std::vector;
+
+typedef arma::Mat<int> IntMat;
+
+class Vertex;
+
+const vector<string> Particle_inds = {"a", "b", "c", "d", "e", "f", "g"};
+const vector<string> Hole_inds = {"i", "j", "k", "l", "m", "n" };
+const vector<string> Generic_inds = {"p", "q", "r", "s", "t", "u" };
+
+
+// This module implements Wick's theorem. It is structured in a "hierarchic" way:
+// - FieldOp describes a field operator (c/c^dagger).
+// - MbOperator embeds field operators to form a "cluster" or many-body operator.
+// - Wick takes an adjacency matrix and performs the contractions.
+    
+
+class FieldOp {
+    
+    public:
+        FieldOp(
+            const string& name_in="x", 
+            bool is_creation_in=true, 
+            bool is_fermionic_in=true
+            ) 
+        {
+            Init(name_in, is_creation_in, is_fermionic_in);
+        }
+
+        string GetString() const;
+        string GetName() const { return name; }
+        void SetName(const string& name_in) { name = name_in; }
+        
+        string GetIndexType() const;
+
+        bool IsCreation() const { return is_creation; }
+        bool IsFermionic() const { return is_fermionic; }
+        bool IsContracted() const { return is_contracted; }
+
+        void SetClusterNum(int num) { cluster_num = num; }
+        int GetClusterNum() const { return cluster_num; }
+
+        void SetOpNum(int num) { op_num = num; }
+        int GetOpNum() const { return op_num; }
+
+        void SetPosInCluster(int pos) { pos_in_cluster = pos; }
+        int GetPosInCluster() const { return pos_in_cluster; }
+
+        void SetEquivNum(int num) { equiv_num = num; }
+        int GetEquivNum() const { return equiv_num; }
+
+        void SetExternal(bool flag) { is_external = flag; }
+        bool IsExternal() const { return is_external; }
+
+        void ContractedWith(const FieldOp& other);
+        void SetContracted(bool flag) { is_contracted = flag; }
+
+        void SetContractionPartner(int index) { contraction_partner = index; }
+        int GetContractionPartner() const { return contraction_partner; }
+        
+    private:
+        string name;
+        bool is_creation;
+        bool is_fermionic;
+
+        int cluster_num;     // Number of the cluster to which the operator belongs
+        int op_num;          // A number assigned to the operator for easy access in a list of operators
+        int pos_in_cluster;  // Position of the operator within its cluster
+        int equiv_num;       // Group in equivalence classes for permutation operators
+        int contraction_partner;  // Index of the operator this one is contracted with
+
+        bool is_contracted;
+        bool is_external;
+
+        void Init(const string& name_in="x", bool is_creation_in=true, bool is_fermionic_in=true) {
+            name = name_in;
+            is_creation = is_creation_in;
+            is_fermionic = is_fermionic_in;
+            cluster_num = -1;
+            op_num = -1;
+            pos_in_cluster = -1;
+            equiv_num = -1;
+            contraction_partner = -2;
+            is_contracted = false;
+            is_external = false;
+        }
+
+};
+
+
+
+class MbOperator {
+
+    public:
+        MbOperator(string name="") : name(name) {}
+
+        MbOperator(string mb_string, string name="", bool external=false);
+        MbOperator(string mb_string, shared_ptr<Vertex> vertex);
+
+        ~MbOperator() {}
+
+        bool HasMatchingSignature() const;
+
+        string GetString() const;
+        vector< shared_ptr<FieldOp> >& GetOperators() { return ops; }
+
+        vector< shared_ptr<FieldOp> > GetCreationOperators() const      { return creation_ops; };
+        vector< shared_ptr<FieldOp> > GetAnnihilationOperators() const  { return annihilation_ops; };
+
+        void SortOperatorsByName(bool are_creation, int &sign);
+
+        string GetTensorString(bool include_field_ops=false) const;
+
+        void SetName(const string& name_in) { name = name_in; }
+
+        bool IsExternal() const { return is_external; }
+
+        void AddOperator(FieldOp& op);
+        void AddOperator(const string& name, bool is_creation=true, bool is_fermionic=true);
+
+    private:
+
+        friend class Wick;
+
+        vector< shared_ptr<FieldOp> > ops;
+        string name;
+        bool is_external;
+        bool has_fixed_signature;  
+
+        vector< shared_ptr<FieldOp> > creation_ops;
+        vector< shared_ptr<FieldOp> > annihilation_ops;
+        vector<int> creation_indices;
+        vector<int> annihilation_indices;
+
+        shared_ptr<Vertex> vertex; 
+
+        void BuildFromMbString(const string& mb_string, bool external=false);
+
+        int FindPermutationSign(const vector<int>& indices) const;
+        void GetCreationAndAnnihilationOperators();
+
+        void CountOperatorTypes(int &creation_count, int &annihilation_count) const;
+
+};
+
+
+class Wick {
+    // Represents a Wick contraction of operators in a diagram
+    // We specify a string of already labeled operators.
+    // For example, 
+    // <\Phi^{a}_{i} | t^{a}_{j} c_a^{\dagger} c_{j} f^{j}_{i} c_{j}^{} |0>
+
+    public:
+        Wick()  { Init();  }
+        ~Wick() { Reset(); }
+
+        void Contract(const IntMat& adj_matrix);
+
+        void AddOperatorString(MbOperator& op_string) { clusters.push_back(make_shared<MbOperator>(op_string)); }
+        void AddOperatorString(shared_ptr<MbOperator> op_string_ptr) { clusters.push_back(op_string_ptr); }
+
+        string GetContractionString(bool show_external=false) const;
+        void GetDiagramStrings(
+            string &contraction_string,
+            string &permutation_string,
+            string &sign_string,
+            string &ext_string,
+            string &sum_indices_string,
+            bool show_external=false
+        );
+
+        bool IsFullyContracted() const;
+        int GetSign() const { return sign; }
+
+        bool HasMatchingSignature() const;
+
+        void Reset() { Init(); }
+    
+    protected:
+        vector< shared_ptr<MbOperator> > clusters;
+        vector< shared_ptr<FieldOp> > flattened_ops;  // Flattened list of all operators for easy access
+        int sign;
+
+        void PrepareForContraction();
+
+        void Init() {
+            sign = 1;
+            clusters.clear();
+            flattened_ops.clear();
+        }
+
+        void ContractPair(
+            FieldOp& op1, 
+            FieldOp& op2, 
+            int &sign,
+            bool &can_match
+        );
+
+        bool CanMatch(const FieldOp& op1, const FieldOp& op2) const;
+        void SortIndices();
+        vector<string> MergePermutationPairs(const vector<string>& pairs) const;
+        bool CheckAdjacencyMatrix(const IntMat& adj_matrix) const;
+
+        string GetString() const;
+        string GetPermutationString() const;
+        string GetSignString() const;
+        string GetSumIndicesString() const;
+        
+        vector<int> CountVertices() const;
+
+    private:
+        
+};
+
+void ExampleWick();

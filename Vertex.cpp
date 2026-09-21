@@ -113,6 +113,22 @@ void Vertex::GetSignature(vector<string> &In, vector<string> &Out) const {
     In  = this->in_sign;
 }
 
+void Vertex::GetSignature(
+    int &np_out, int &nh_out, 
+    int &np_in, int &nh_in
+    ) const {
+
+    np_out = this->np_out;
+    nh_out = this->nh_out;
+    np_in  = this->np_in;
+    nh_in  = this->nh_in;
+}
+
+void Vertex::GetSignature(int &na_out, int &na_in) const {
+    na_out = this->na_out;
+    na_in = this->na_in;
+}
+
 
 void TestVertices() {
 
