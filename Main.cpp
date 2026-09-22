@@ -24,7 +24,7 @@ int main(int argc, char** argv) {
         ConfigReader config_reader(config_filename);
         config_reader.Read();
 
-        vector< vector<Vertex> > diagram_structs = config_reader.GetDiagramStructs();
+        vector<DiagramSpecification> diagram_structs = config_reader.GetDiagramStructs();
         cout << "Number of diagram structures read from config: " << diagram_structs.size() << endl;
         CoupledClusterDiagramManager cc_manager;
         
@@ -32,23 +32,24 @@ int main(int argc, char** argv) {
         int n_diags_total = 0;
 
         // Options
-        bool include_disconnected = false;
         bool include_3n = false;    // Include contributions from 3-body interactions in the diagrams. 
         
         const bool time_diags = true;
         double time_start = GetTime();
 
         
-        config_reader.GetOptions(include_disconnected, include_3n);
+        config_reader.GetOptions(include_3n);
        
         for (const auto& diag_struct : diagram_structs) {
             
-            if (!include_3n && Includes3BodyVertex(diag_struct)) {
+            if (!include_3n && Includes3BodyVertex(diag_struct.vertices)) {
                 continue;
             }
 
             cc_manager.Reset();
-            cc_manager.Build(diag_struct, !include_disconnected);
+            cc_manager.Build(
+                diag_struct.vertices, !diag_struct.include_disconnected
+            );
             n_diags = cc_manager.GetNumberOfDiagrams() ;
             if (0==n_diags) continue;
 
@@ -72,5 +73,4 @@ int main(int argc, char** argv) {
     FinalizeMpi();
     return 0;
 }
-
 

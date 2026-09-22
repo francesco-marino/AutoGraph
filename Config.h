@@ -8,6 +8,11 @@
 
 using std::string;
 
+struct DiagramSpecification {
+    vector<Vertex> vertices;
+    bool include_disconnected = false;
+};
+
 class ConfigReader {
 
     public:
@@ -18,10 +23,9 @@ class ConfigReader {
 
         void Read();
         vector<Vertex> GetVertices() const { return vertices; }
-        vector< vector<Vertex> > GetDiagramStructs() const { return diagram_structs; }
+        vector<DiagramSpecification> GetDiagramStructs() const { return diagram_structs; }
 
-        void GetOptions(bool &include_disconnected, bool &include_3n) const { 
-            include_disconnected = this->include_disconnected; 
+        void GetOptions(bool &include_3n) const {
             include_3n = this->include_3n;
         }
 
@@ -29,11 +33,10 @@ class ConfigReader {
         string filename;
         string file_content;
         vector<Vertex> vertices;
-        vector< vector<Vertex> > diagram_structs;
+        vector<DiagramSpecification> diagram_structs;
         std::unordered_map<string, vector<string>> vertex_groups;
         std::unordered_map<string, ExponentialOperator> exponential_operators;
 
-        bool include_disconnected = false;
         bool include_3n = false;
 
         void SetFilename(const string& filename_in="Config.in") { filename = filename_in; }
@@ -46,7 +49,7 @@ class ConfigReader {
         void ReadExponentialOperators();
         
         vector<string> ReadDiagrams();
-        vector< vector<Vertex> > ReadDiagramString(const string& diagram_string) const;
+        vector<DiagramSpecification> ReadDiagramString(const string& diagram_string) const;
         vector<string> ResolveVertexChoices(const vector<string>& raw_choices) const;
         void ReadOptions();
 };

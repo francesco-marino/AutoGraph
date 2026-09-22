@@ -114,6 +114,23 @@ string ReadRawValue(const string& input, const string& key, bool isoptional=fals
     return TrimCopy(value);
 }
 
+bool ReadOptionalBool(const string& input, const string& key, bool default_value) {
+    const string value = ReadRawValue(input, key, true);
+    if (value.empty()) {
+        if (input.find(key) != string::npos) {
+            throw std::runtime_error("Malformed boolean value for '" + key + "'.");
+        }
+        return default_value;
+    }
+    if (value == "true") {
+        return true;
+    }
+    if (value == "false") {
+        return false;
+    }
+    throw std::runtime_error("Boolean value for '" + key + "' must be true or false.");
+}
+
 int ReadPositiveInt(const string& input, const string& key, int default_value) {
     string value = ReadRawValue(input, key, true);
     if (value.empty()) {
@@ -258,14 +275,6 @@ vector<string> ConfigReader::ReadDiagrams() {
 
 
 void ConfigReader::ReadOptions() {
-    // Iterate over the file as in other "read methods".
-    // If a Block like Options { ... } is found, then parse the content inside the block and set the corresponding options in the ConfigReader class.
-    // Options should be "include_disconnected", 
-
-    string disconnected_string = "";
-    string include_3n_string = "";
-
-    this->include_disconnected = false;
     this->include_3n = false;
 
     string content = ReadFullFile();
@@ -283,22 +292,7 @@ void ConfigReader::ReadOptions() {
     sub.erase(0, sub.find_first_not_of(" \t"));
     sub.erase(sub.find_last_not_of(" \t") + 1);
 
-    if ( sub.find("include_disconnected") != string::npos ) {
-        disconnected_string = ReadKeyValue<string>(sub, "include_disconnected", true);
-        if (disconnected_string == "true") {
-            this->include_disconnected = true;
-        }
-    }
-
-    if ( sub.find("include_3n") != string::npos ) {
-        include_3n_string = ReadKeyValue<string>(sub, "include_3n", true);
-        if (include_3n_string == "true") {
-            this->include_3n = true;
-        }
-    }
-    
-    
-    return;
+    this->include_3n = ReadOptionalBool(sub, "include_3n", false);
 }
 
 void ConfigReader::Read() {
@@ -324,7 +318,7 @@ void ConfigReader::Read() {
 
     vector<string> diagram_blocks = ReadDiagrams();
     for (const auto& block : diagram_blocks) {
-        vector< vector<Vertex> > expanded_diags = ReadDiagramString(block);
+        vector<DiagramSpecification> expanded_diags = ReadDiagramString(block);
         diagram_structs.insert(diagram_structs.end(), expanded_diags.begin(), expanded_diags.end());
     }
 
@@ -372,22 +366,9 @@ void ConfigReader::ReadExponentialOperators() {
             }
         }
 
-        const string include_3n_value =
-            ReadRawValue(block, "include_3n", true);
-        bool include_3n = this->include_3n;
-        if (!include_3n_value.empty()) {
-            if (include_3n_value == "true") {
-                include_3n = true;
-            }
-            else if (include_3n_value == "false") {
-                include_3n = false;
-            }
-            else {
-                throw std::runtime_error(
-                    "ExponentialOperator include_3n must be true or false."
-                );
-            }
-        }
+        const bool include_3n = ReadOptionalBool(
+            block, "include_3n", this->include_3n
+        );
 
         ExponentialOperator exponential(operator_vertices);
         exponential.SetMaxNumber(
@@ -514,7 +495,10 @@ vector<string> ConfigReader::ResolveVertexChoices(const vector<string>& raw_choi
 }
 
 
-vector< vector<Vertex> > ConfigReader::ReadDiagramString(const string& diagram_string) const {
+vector<DiagramSpecification> ConfigReader::ReadDiagramString(const string& diagram_string) const {
+    const bool include_disconnected = ReadOptionalBool(
+        diagram_string, "include_disconnected", false
+    );
     vector<string> H_choices = ResolveVertexChoices(ParseVertexChoices(ReadRawValue(diagram_string, "H", false)));
     vector<string> out_choices = ResolveVertexChoices(ParseVertexChoices(ReadRawValue(diagram_string, "out", false)));
     string ampl_raw = ReadRawValue(diagram_string, "ampl", false);
@@ -583,7 +567,7 @@ vector< vector<Vertex> > ConfigReader::ReadDiagramString(const string& diagram_s
         amplitude_sequences = std::move(updated_sequences);
     }
 
-    vector< vector<Vertex> > expanded_diagrams;
+    vector<DiagramSpecification> expanded_diagrams;
 
     for (const auto& out_choice : out_choices) {
         for (const auto& H_choice : H_choices) {
@@ -620,7 +604,7 @@ vector< vector<Vertex> > ConfigReader::ReadDiagramString(const string& diagram_s
                 }
             }
 
-            expanded_diagrams.push_back(diag_str);
+            expanded_diagrams.push_back({std::move(diag_str), include_disconnected});
             }
         }
     }
