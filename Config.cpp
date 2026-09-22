@@ -301,10 +301,6 @@ void ConfigReader::ReadOptions() {
     return;
 }
 
-
-
-
-
 void ConfigReader::Read() {
 
     diagram_structs.clear();
@@ -323,6 +319,7 @@ void ConfigReader::Read() {
         vertices.push_back(vertex);
     }
 
+    ReadOptions();
     ReadExponentialOperators();
 
     vector<string> diagram_blocks = ReadDiagrams();
@@ -331,10 +328,9 @@ void ConfigReader::Read() {
         diagram_structs.insert(diagram_structs.end(), expanded_diags.begin(), expanded_diags.end());
     }
 
-    ReadOptions();
-
     return;
 }
+
 
 void ConfigReader::ReadExponentialOperators() {
     exponential_operators.clear();
@@ -376,13 +372,30 @@ void ConfigReader::ReadExponentialOperators() {
             }
         }
 
+        const string include_3n_value =
+            ReadRawValue(block, "include_3n", true);
+        bool include_3n = this->include_3n;
+        if (!include_3n_value.empty()) {
+            if (include_3n_value == "true") {
+                include_3n = true;
+            }
+            else if (include_3n_value == "false") {
+                include_3n = false;
+            }
+            else {
+                throw std::runtime_error(
+                    "ExponentialOperator include_3n must be true or false."
+                );
+            }
+        }
+
         ExponentialOperator exponential(operator_vertices);
-        exponential.SetMaxLevel(ReadPositiveInt(block, "max_level", static_cast<int>(operator_vertices.size())));
-        exponential.SetMaxOrder(ReadPositiveInt(block, "max_order", exponential.GetMaxLevel()));
-        exponential.SetMaxNumber(ReadPositiveInt(block, "max_number", exponential.GetMaxOrder()));
+        exponential.SetMaxNumber(
+            ReadPositiveInt(block, "max_number", exponential.GetMaxNumber())
+        );
 
         vector<string> products;
-        for (const auto& product : exponential.GetVertexProducts()) {
+        for (const auto& product : exponential.GetVertexProducts(include_3n)) {
             if (product.empty()) {
                 products.push_back("0");
                 continue;

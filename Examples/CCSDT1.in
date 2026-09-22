@@ -1,0 +1,91 @@
+// CCSDT-1 with a normal-ordered two-body Hamiltonian.
+
+Vertex {
+    name = F
+    type = (1,1)
+    symbol = f
+    Hvertex = true
+    external = false
+}
+
+Vertex {
+    name = V
+    type = (2,2)
+    symbol = v
+    Hvertex = true
+    external = false
+}
+
+Vertex {
+    name = T1
+    type = p,h
+    symbol = t
+    Hvertex = false
+    external = false
+}
+
+Vertex {
+    name = T2
+    type = pp,hh
+    symbol = t
+    Hvertex = false
+    external = false
+}
+
+Vertex {
+    name = T3
+    type = ppp,hhh
+    symbol = t
+    Hvertex = false
+    external = false
+}
+
+Vertex {
+    name = E
+    type = ,
+    symbol = E
+    Hvertex = false
+    external = false
+}
+
+Vertex {
+    name = S
+    type = p,h
+    symbol = S
+    Hvertex = false
+    external = true
+}
+
+Vertex {
+    name = D
+    type = pp,hh
+    symbol = D
+    Hvertex = false
+    external = true
+}
+
+Vertex {
+    name = T
+    type = ppp,hhh
+    symbol = T
+    Hvertex = false
+    external = true
+}
+
+// CCSDT-1: retain at most one copy of the highest-level cluster vertex T3.
+ExponentialOperator {
+    name = Cluster
+    vertices = [T1, T2, T3]
+    include_3n = false
+    max_number = 1
+}
+
+Diagram {
+    out = [0, S, D, T]
+    H = [F, V]
+    ampl = Cluster
+}
+
+Options {
+    include_3n = false
+}

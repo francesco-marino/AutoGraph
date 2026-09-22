@@ -21,22 +21,6 @@ ExponentialOperator::ExponentialOperator(const vector<Vertex>& vertices_in) {
 void ExponentialOperator::SetVertices(const vector<Vertex>& vertices_in) {
     vertices = vertices_in;
     max_level = static_cast<int>(vertices.size());
-    max_order = max_level;
-    max_number = max_order;
-}
-
-void ExponentialOperator::SetMaxLevel(int max_level_in) {
-    if (max_level_in <= 0 || max_level_in > static_cast<int>(vertices.size())) {
-        throw std::runtime_error("ExponentialOperator max_level is outside the supplied vertex range.");
-    }
-    max_level = max_level_in;
-}
-
-void ExponentialOperator::SetMaxOrder(int max_order_in) {
-    if (max_order_in < 0) {
-        throw std::runtime_error("ExponentialOperator max_order must be non-negative.");
-    }
-    max_order = max_order_in;
 }
 
 void ExponentialOperator::SetMaxNumber(int max_number_in) {
@@ -46,12 +30,15 @@ void ExponentialOperator::SetMaxNumber(int max_number_in) {
     max_number = max_number_in;
 }
 
-vector< vector<Vertex> > ExponentialOperator::GetVertexProducts() const {
+vector< vector<Vertex> > ExponentialOperator::GetVertexProducts(bool include_3n) const {
     if (max_level == 0) {
         return {};
     }
 
+    // The max. number of terms in the exponential is determined by the number of legs of the Hamiltonian.
+    const int max_order = include_3n ? 6 : 4;
     vector< vector<Vertex> > products;
+
     for (int order = 0; order <= max_order; ++order) {
         vector< vector<int> > sequences = generate_sequences(max_level, order);
         for (const auto& sequence : sequences) {
@@ -211,10 +198,12 @@ string CoupledClusterDiagram::GetExpressionFromWick() const {
     vector< shared_ptr<Vertex> > vertices = this->GetVertices();
 
     queue<string> p_names, h_names, g_names;
-    p_names.push("a"); p_names.push("b"); p_names.push("c"); p_names.push("d"); p_names.push("e"); p_names.push("f"); p_names.push("g"); 
-    h_names.push("i"); h_names.push("j"); h_names.push("k"); h_names.push("l"); h_names.push("m"); h_names.push("n"); h_names.push("o");         
-    g_names.push("p"); g_names.push("q"); g_names.push("r"); g_names.push("s"); g_names.push("t"); g_names.push("u"); g_names.push("v"); g_names.push("w"); 
-        
+    for (string pp : Particle_inds) p_names.push(pp);
+    for (string hh : Hole_inds)     h_names.push(hh);
+
+    for (string gg : Generic_inds)  g_names.push(gg);
+    for (string pp : Particle_inds) g_names.push(pp);
+
     wick.Reset();
 
     // cout << "Diagram : " << this->GetIdentifier() << "\n";
@@ -286,6 +275,12 @@ string CoupledClusterDiagram::GetExpressionFromWick() const {
                     vertex_string += h_names.front();
                     h_names.pop();
                 }    
+                else if (type == "a") {
+                    if (g_names.empty()) { cout << "Error: ran out of generic names." << endl; return ""; }
+                    vertex_string += g_names.front();
+                    g_names.pop();
+                } 
+                
             }
 
             if (counter==Nout-1 &&!vertex->IsVirtual() ) vertex_string += ",";
@@ -366,4 +361,44 @@ int CoupledClusterDiagram::FindEquivalentAmplitudesFactor() const {
 shared_ptr<Diagram> CoupledClusterDiagramManager::CreateDiagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in) const { 
     return make_shared<CoupledClusterDiagram>(mat, vertices_in); 
 }
-        
+ 
+// TODO HERE To implement
+bool CoupledClusterDiagramManager::CanVerticesConnect(int i, int j) const {
+    return true;
+}
+
+bool CoupledClusterDiagramManager::CheckVertices() const {
+    
+    const Vertex* hamiltonian = nullptr;
+    const Vertex* external = nullptr;
+
+    int n_hamiltonian = 0;
+    int n_external = 0;
+    int amplitude_excitation = 0;
+
+    for (const auto& vertex : vertices) {
+        if (vertex->IsHVertex()) {
+            hamiltonian = vertex.get();
+            ++n_hamiltonian;
+        }
+        else if (vertex->IsVirtual()) {
+            external = vertex.get();
+            ++n_external;
+        }
+        else if (vertex->IsAmplitude()) {
+            amplitude_excitation += vertex->GetExcitationLevel();
+        }
+    }
+
+    if (n_hamiltonian!=1 || n_external>1) return false;
+
+    // The max. excitation level of the Hamiltonian is given by the number of legs divided by 2
+    const int hamiltonian_excitation = (hamiltonian->GetNin() + hamiltonian->GetNout()) / 2;
+    const int external_excitation = (1==n_external) ? std::abs(external->GetExcitationLevel()) : 0;
+
+
+    // Example: T2^2 does not contribute to the energy as e(T2)=4, |max e(v)|=-2, and e(ext)=0. So, 4-2>0, and we skip this configuration. 
+    bool cond = amplitude_excitation - hamiltonian_excitation <= external_excitation;
+
+    return cond;
+}

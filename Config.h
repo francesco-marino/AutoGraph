@@ -33,8 +33,8 @@ class ConfigReader {
         std::unordered_map<string, vector<string>> vertex_groups;
         std::unordered_map<string, ExponentialOperator> exponential_operators;
 
-        bool include_disconnected;
-        bool include_3n;
+        bool include_disconnected = false;
+        bool include_3n = false;
 
         void SetFilename(const string& filename_in="Config.in") { filename = filename_in; }
     

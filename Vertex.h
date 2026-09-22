@@ -67,6 +67,7 @@ class Vertex {
 
         void GetSignature(int &na_out, int &na_in) const;
         void GetSignature(int &np_out, int &nh_out, int &np_in, int &nh_in) const;
+        void GetSignature(int &np_out, int &nh_out, int &na_out, int &np_in, int &nh_in, int &na_in) const;
 
         int GetExcitationLevel() const { return excitation_level; }
         

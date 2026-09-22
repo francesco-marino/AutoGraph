@@ -25,18 +25,23 @@ Vertex {
     external = false
 }
 
-// vertices are ordered by cluster level. max_number limits copies of the
-// highest retained cluster vertex; it is analogous to CCSDT-1/CCSDT-3.
+Vertex {
+    name = O40
+    type = (4,0)
+    symbol = O
+    Hvertex = false
+    external = true
+}
+
+// max_number limits copies of the highest-level cluster vertex.
 ExponentialOperator {
     name = Cluster
     vertices = [T4]
-    max_level = 1
-    max_order = 2
     max_number = 2
 }
 
 Diagram {
-    out = 0
+    out = [0, O40]
     H = [H04, H22]
-    ampl = Cluster
+    ampl = T4
 }

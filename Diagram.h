@@ -119,7 +119,7 @@ class Diagram {
 
         virtual int FindInternalLinesFactor() const;
         virtual int FindEquivalentAmplitudesFactor() const;
-        string GetSymmetryFactorString() const { return (symmetry_factor>1) ? "\\frac{1}{" + std::to_string(symmetry_factor) + "} " : ""; }
+        string GetSymmetryFactorString() const;
 
         void FindSkeletonStructure() { skeleton_structure = FindSkeletonStructure(adjacency_matrix);  }
         virtual vector<int> FindSkeletonStructure(const IntMat& mat) const { return {13,12}; }; // Placeholder for skeleton structure extraction

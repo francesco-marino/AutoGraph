@@ -72,6 +72,7 @@ void Diagram::Process() {
     if (!built) return;
     FindSkeletonStructure();
     this->equivalent_vertices = FindEquivalentAmplitudes();
+    this->symmetry_factor  = this->FindInternalLinesFactor() * this->FindEquivalentAmplitudesFactor();
 }
 
 int Diagram::FindEquivalentAmplitudesFactor() const {
@@ -82,6 +83,11 @@ int Diagram::FindEquivalentAmplitudesFactor() const {
 
 string Diagram::GetDiagramExpression(bool show_ext) const { 
     return this->FindDiagramLatexExpression(show_ext);
+}
+
+
+string Diagram::GetSymmetryFactorString() const { 
+    return (symmetry_factor>1) ? "\\frac{1}{" + std::to_string(symmetry_factor) + "} " : ""; 
 }
 
 

@@ -21,8 +21,10 @@ ifeq ($(DEBUG),true)
     DEBUG_FF=-g -O0 -fcheck=all -fbacktrace -Wall
     DEBUG_CXX=-g -O0 -Wall -Wextra
 endif
+
+coupled_cluster_objs = CoupledClusterDiagram.o
  
-cpp_objects = Main.o Vertex.o Parser.o DataStructures.o Wick.o DiagramManager.o Diagram.o Parallel.o
+cpp_objects = Main.o Vertex.o Parser.o DataStructures.o Wick.o Config.o DiagramManager.o Diagram.o Parallel.o $(coupled_cluster_objs)
 
 %.o: %.f
 	$(FC) $(FFLAGS_ALL) -c $<
@@ -39,11 +41,14 @@ all: Exe
 Exe: $(cpp_objects)
 	$(CXX) $(CXXFLAGS_ALL) -o $(EXE).exe $(cpp_objects) $(LINK)
 
-Main.o: Main.cpp Vertex.o 
+Main.o: Main.cpp DiagramManager.o 
 
 DiagramManager.o: DiagramManager.cpp DiagramManager.h
 
+CoupledClusterDiagram.o: CoupledClusterDiagram.cpp CoupledClusterDiagram.h Diagram.o
+
 Wick.o: Wick.cpp Wick.h Vertex.o
+Config.o: Config.cpp Config.h Vertex.o
 Vertex.o: Vertex.cpp Vertex.h Parser.o
 
 Parser.o: Parser.cpp Parser.h
@@ -53,6 +58,6 @@ Diagram.o: Diagram.cpp Diagram.h
 DataStructures.o: DataStructures.cpp DataStructures.h
 
 Parallel.o: Parallel.cpp
-
+ 
 clean:
 	rm -f *\.mod *\.o *~

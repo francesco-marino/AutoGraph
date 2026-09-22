@@ -14,9 +14,9 @@ typedef arma::Mat<int> IntMat;
 
 class Vertex;
 
-const vector<string> Particle_inds = {"a", "b", "c", "d", "e", "f", "g"};
-const vector<string> Hole_inds = {"i", "j", "k", "l", "m", "n" };
-const vector<string> Generic_inds = {"p", "q", "r", "s", "t", "u" };
+const vector<string> Particle_inds = {"a", "b", "c", "d", "e", "f", "g", "h", "A", "B", "C", "D"};
+const vector<string> Hole_inds     = {"i", "j", "k", "l", "m", "n", "o", "p", "I", "J", "K", "L"};
+const vector<string> Generic_inds  = {"q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"};
 
 
 // This module implements Wick's theorem. It is structured in a "hierarchic" way:

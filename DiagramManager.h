@@ -9,10 +9,11 @@
 #include "Parallel.h"
 #include "Vertex.h"
 
-using std::vector; 
-using std::string;
-using std::shared_ptr;
 using std::make_shared;
+using std::shared_ptr;
+using std::string;
+using std::vector; 
+
 
 class DiagramManager {
 
@@ -45,21 +46,26 @@ class DiagramManager {
     protected:
 
         int rank, ntasks;
-        
+        double elapsed_time;
+
         vector< shared_ptr<Vertex> > vertices;
         vector< shared_ptr<Diagram> > diagrams;
         vector<IntMat> adjacency_matrices;
-        double elapsed_time;
 
+        vector< vector<bool> > connection_allowed;
 
         void AssignVertices(const vector< shared_ptr<Vertex> >& vertices_in);
         void AssignVertices(const vector<Vertex>& vertices_in);
 
+        vector<vector<int>> GeneratePossibleColumns(int col_num);
         void PushDiagram(const IntMat& mat, bool only_connected);
 
         // Factory method to create Diagram instances
         virtual shared_ptr<Diagram> CreateDiagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in) const = 0;
 
+        void BuildAllowedConnections(bool allow_self_loop);
+        virtual bool CanVerticesConnect(int i, int j) const = 0;
+        virtual bool CheckVertices() const = 0;
         virtual void PostProcessDiagrams() = 0; // TODO HERE Change name
 
         virtual void Cleanup();

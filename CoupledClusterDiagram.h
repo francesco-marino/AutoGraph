@@ -18,25 +18,20 @@ class ExponentialOperator {
         explicit ExponentialOperator(const vector<Vertex>& vertices);
 
         void SetVertices(const vector<Vertex>& vertices);
-        void SetMaxLevel(int max_level);
-        void SetMaxOrder(int max_order);
         void SetMaxNumber(int max_number);
 
-        int GetMaxLevel() const { return max_level; }
-        int GetMaxOrder() const { return max_order; }
         int GetMaxNumber() const { return max_number; }
         const vector<Vertex>& GetVertices() const { return vertices; }
 
-        // Includes the empty product. max_number limits copies of Tmax,
-        // e.g. max_level=3 and max_number=1 gives CCSDT-1 terms.
-        vector< vector<Vertex> > GetVertexProducts() const;
+        // Includes the empty product. max_number limits copies of the
+        // highest-level supplied cluster vertex.
+        vector< vector<Vertex> > GetVertexProducts(bool include_3n) const;
 
     private:
 
         vector<Vertex> vertices;
         int max_level = 0;
-        int max_order = 0;
-        int max_number = 0;
+        int max_number = 50;
 };
 
 
@@ -78,4 +73,7 @@ class CoupledClusterDiagramManager : public DiagramManager {
 
         shared_ptr<Diagram> CreateDiagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in) const override;
         void PostProcessDiagrams() override {};
+
+        bool CanVerticesConnect(int i, int j) const override;
+        bool CheckVertices() const override;
 };

@@ -7,6 +7,7 @@
 using std::cout;
 using std::endl;
 using std::make_shared;
+using std::sort, std::find;
 using std::vector;
 
 #include "Vertex.h"
@@ -27,9 +28,9 @@ string FieldOp::GetIndexType() const {
     // Particle_inds -> return "p"
     // Hole_inds -> "h"
     // Generic_inds -> "g"
-    if ( Particle_inds.end() != std::find(Particle_inds.begin(), Particle_inds.end(), name) ) return "p";
-    if ( Hole_inds.end() != std::find(Hole_inds.begin(), Hole_inds.end(), name) ) return "h";
-    if ( Generic_inds.end() != std::find(Generic_inds.begin(), Generic_inds.end(), name) ) return "g";
+    if ( Particle_inds.end() != find(Particle_inds.begin(), Particle_inds.end(), name) ) return "p";
+    if ( Hole_inds.end() != find(Hole_inds.begin(), Hole_inds.end(), name) ) return "h";
+    if ( Generic_inds.end() != find(Generic_inds.begin(), Generic_inds.end(), name) ) return "g";
     return "x"; // Unknown type
 }
 
@@ -71,22 +72,31 @@ bool MbOperator::HasMatchingSignature() const {
     if (!has_fixed_signature) return true;
 
     // Find the signature of the underlying vertex
-    int np_out, nh_out, np_in, nh_in;
-    vertex->GetSignature(np_out, nh_out, np_in, nh_in);
+    int np_out, nh_out, np_in, nh_in, na_out, na_in;
+    vertex->GetSignature(np_out, nh_out, na_out, np_in, nh_in, na_in);
 
     // Counter the actual number of creation and annihilation operators in this MbOperator
-    int np_out_actual = 0, nh_out_actual = 0, np_in_actual = 0, nh_in_actual = 0;
+    int np_out_actual = 0, nh_out_actual = 0;
+    int np_in_actual = 0, nh_in_actual = 0;
+    int na_out_actual = 0, na_in_actual = 0;
+
     for (const auto& op : ops) {
+        string index_type = op->GetIndexType();
         if (op->IsCreation() ) {
-            if (op->GetIndexType() == "p") np_out_actual++;
-            else if (op->GetIndexType() == "h") nh_out_actual++;
+            if (index_type == "p") np_out_actual++;
+            else if (index_type == "h") nh_out_actual++;
+            else if (index_type == "g") na_out_actual++;
         } else if (!op->IsCreation() ) {
-            if (op->GetIndexType() == "p") np_in_actual++;
-            else if (op->GetIndexType() == "h") nh_in_actual++;
+            if (index_type == "p") np_in_actual++;
+            else if (index_type == "h") nh_in_actual++;
+            else if (index_type == "g") na_in_actual++;
         }
     }
 
-    if (np_out != np_out_actual || nh_out != nh_out_actual || np_in != np_in_actual || nh_in != nh_in_actual) {
+    if (np_out != np_out_actual || np_in != np_in_actual ||
+        nh_out != nh_out_actual || nh_in != nh_in_actual ||
+        na_out != na_out_actual || na_in != na_in_actual
+    ) {
         match = false;
     }
 
@@ -261,7 +271,7 @@ void MbOperator::GetCreationAndAnnihilationOperators() {
 
 
 int MbOperator::FindPermutationSign(const vector<int>& indices) const {
-    // Hard-coded algorithm for finding the permutation sign of a small number of indices (up to 3).
+    // Hard-coded algorithm for finding the permutation sign of a small number of indices (up to 4).
     // Assume indices are number between 0 and n-1, where n is the size of the vector.
     
     int n = indices.size();
@@ -279,6 +289,32 @@ int MbOperator::FindPermutationSign(const vector<int>& indices) const {
         if ( indices==vector<int>{1,2,0} ) return 1;
         if ( indices==vector<int>{2,0,1} ) return 1;
         if ( indices==vector<int>{2,1,0} ) return -1;
+    }
+    else if (4==n) {
+        if ( indices==vector<int>{0,1,2,3} ) return 1;
+        if ( indices==vector<int>{0,1,3,2} ) return -1;
+        if ( indices==vector<int>{0,2,1,3} ) return -1;
+        if ( indices==vector<int>{0,2,3,1} ) return 1;
+        if ( indices==vector<int>{0,3,1,2} ) return 1;
+        if ( indices==vector<int>{0,3,2,1} ) return -1;
+        if ( indices==vector<int>{1,0,2,3} ) return -1;
+        if ( indices==vector<int>{1,0,3,2} ) return 1;
+        if ( indices==vector<int>{1,2,0,3} ) return 1;
+        if ( indices==vector<int>{1,2,3,0} ) return -1;
+        if ( indices==vector<int>{1,3,0,2} ) return -1;
+        if ( indices==vector<int>{1,3,2,0} ) return 1;
+        if ( indices==vector<int>{2,0,1,3} ) return 1;
+        if ( indices==vector<int>{2,0,3,1} ) return -1;
+        if ( indices==vector<int>{2,1,0,3} ) return -1;
+        if ( indices==vector<int>{2,1,3,0} ) return 1;
+        if ( indices==vector<int>{2,3,0,1} ) return 1;
+        if ( indices==vector<int>{2,3,1,0} ) return -1;
+        if ( indices==vector<int>{3,0,1,2} ) return -1;
+        if ( indices==vector<int>{3,0,2,1} ) return 1;
+        if ( indices==vector<int>{3,1,0,2} ) return 1;
+        if ( indices==vector<int>{3,1,2,0} ) return -1;
+        if ( indices==vector<int>{3,2,0,1} ) return -1;
+        if ( indices==vector<int>{3,2,1,0} ) return 1;
     }
 
     return 0;
@@ -305,7 +341,7 @@ void MbOperator::SortOperatorsByName(
     vector<int> indices(operators.size());
     for (int i=0; i<operators.size(); ++i) { indices[i] = i; }
 
-    std::sort(indices.begin(), indices.end(), [&](int i, int j) {
+    sort(indices.begin(), indices.end(), [&](int i, int j) {
         if (are_creation) {
             return operators[i]->GetName() < operators[j]->GetName();
         } else {    // Annihilation operators are sorted in reverse order
@@ -555,6 +591,10 @@ void Wick::ContractPair(
     else if ("g"!=type1 && "g"==type2) {
         op2.SetName(name1);
     }
+    else if ("g"==type1 && "g"==type2) {
+        op1.SetName(name_first);
+        op2.SetName(name_first);
+    }
 
     op1.SetContracted(true);
     op2.SetContracted(true);
@@ -620,13 +660,16 @@ string Wick::GetContractionString(
 
 
 string Wick::GetSumIndicesString() const {
+    vector<string> vec;
     std::ostringstream oss;
     for (const auto& op : flattened_ops) {
         if (!op->IsContracted()) continue;
         if (op->IsExternal()) continue;  // Skip external operators
         if (op->GetContractionPartner() < op->GetOpNum()) continue;  // Only include one of the pair
-        oss << op->GetName();
+        vec.push_back(op->GetName());
     }
+    sort(vec.begin(), vec.end());
+    for (string st: vec) oss << st;
     return oss.str();
 }
 
@@ -638,6 +681,9 @@ string Wick::GetPermutationString() const {
     // If the contracted operators are equivalent between each other (ie, they belong to the same cluster), continue.
     // Otherwise, need to include a permutation operator to swap the indices to the correct order.
 
+    // Example: D^{ab}_{ij} = v^{ab}_{cd} t^{cd}_{ij}
+    // The indices (ab) are in the same cluster (v). Same for (ij) in t. Thus no permutation operator is required.
+
     bool debug = false;
 
     std::ostringstream oss;
@@ -648,6 +694,7 @@ string Wick::GetPermutationString() const {
 
     vector<string> permutation_pairs;
 
+    // We iterate over external indices i1, i2 and detect their contraction partners.
     auto &external_ops = external_cluster->GetOperators();
     for (int i1=0; i1<external_ops.size(); ++i1) {
         
@@ -748,8 +795,8 @@ vector<string> Wick::MergePermutationPairs(const vector<string>& pairs) const {
 
     results.clear();
     for (int i=0; i<intersections.size(); ++i) {
-        std::sort(not_intersections[i].begin(), not_intersections[i].end());
-        std::sort(intersections[i].begin(), intersections[i].end());
+        sort(not_intersections[i].begin(), not_intersections[i].end());
+        sort(intersections[i].begin(), intersections[i].end());
         string merged = intersections[i] + "," + not_intersections[i];
         results.push_back(merged);
     }
@@ -829,6 +876,4 @@ void ExampleWick() {
     wick.AddOperatorString(T1);
     wick.Contract(adj_matrix);
     cout << wick.GetContractionString(true) << endl;
-
-
 }

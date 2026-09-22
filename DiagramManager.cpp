@@ -27,6 +27,8 @@ void DiagramManager::Build(
 
     double tstart = GetTime();
 
+    if (!CheckVertices()) { return; }
+    this->BuildAllowedConnections(allow_self_loop);
     this->EnumerateDiagrams(only_connected, allow_self_loop);
     this->PostProcessDiagrams();
 
@@ -65,8 +67,7 @@ void DiagramManager::EnumerateDiagrams(
     // Generate possible sequences for each column
     vector< vector< vector<int> > > all_columns_sequences;
     for (int j=0; j<n; ++j) {
-        vector< vector<int> > col_seq = generate_sequences(n, vertices[j]->GetNin());
-        all_columns_sequences.push_back(col_seq);
+        all_columns_sequences.push_back( GeneratePossibleColumns(j) );
     }
 
 
@@ -149,6 +150,23 @@ void DiagramManager::EnumerateDiagrams(
     return;
 }
 
+// Constructs a table of vertices that may be connected to each other
+void DiagramManager::BuildAllowedConnections(bool allow_self_loop) {
+
+    int n = vertices.size();
+    for (int i=0; i<n; ++i) {
+        vector<bool> row;
+        for (int j=0; j<n; ++j) {
+            bool tmp = this->CanVerticesConnect(i, j);
+            if (!allow_self_loop && i==j) tmp = false;
+            row.push_back(tmp);
+        }
+        connection_allowed.push_back(row);
+    }
+
+    return;
+}
+
 
 void DiagramManager::PushDiagram(const IntMat& mat, bool only_connected) {
     
@@ -167,6 +185,34 @@ void DiagramManager::PushDiagram(const IntMat& mat, bool only_connected) {
     // Add to internal storage
     this->diagrams.push_back( move(diag) );
     
+}
+
+
+// Return a list of possible values for a given column.
+// (The constraint imposed by the pivot row is implemented later.)
+vector< vector<int> > DiagramManager::GeneratePossibleColumns(int col_num) {
+    int n = vertices.size();
+    vector< vector<int> > col_seq = generate_sequences(n, vertices[col_num]->GetNin());
+
+    vector<int> condition_indices;
+    vector<int> condition_values;
+    for (int i=0; i<n; ++i) {
+        if (!connection_allowed[i][col_num]) {
+            condition_indices.push_back(i);
+            condition_values.push_back(0);
+        }
+    }
+
+    if (!condition_indices.empty()) {
+        vector<int> col_indices = select_by_condition(
+            col_seq, condition_indices, condition_values
+        );
+        vector<vector<int>> res;
+        for (auto ind : col_indices) res.push_back( col_seq[ind] );
+        col_seq = res;
+    }
+
+    return col_seq;
 }
 
 
@@ -255,7 +301,8 @@ string DiagramManager::GetLatexExpressions(bool show_ext) const {
 
 void DiagramManager::Cleanup() {
     vertices.clear();
-   
+    connection_allowed.clear();
+
     for (auto& mat : adjacency_matrices) { mat.clear(); }
     adjacency_matrices.clear();
 
