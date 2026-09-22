@@ -120,13 +120,24 @@ ExponentialOperator {
     vertices = [T1, T2, T3, T4]
 }
 
-
-Diagram {
-    out = [0, S, D, T]
-    H = [F, V]
-    ampl = Ccsdt
+Vertex {
+    name = Ham
+    vertices = [F, V]
 }
 
-Options {
-    include_3n = true
+
+Vertex {
+    name = OutCcsd
+    vertices = [0, S, D]
+}
+
+Vertex {
+    name = OutCcsdt
+    vertices = [0, S, D, T]
+}
+
+Diagram {
+    out = OutCcsdt
+    H = Ham
+    ampl = Ccsdt
 }

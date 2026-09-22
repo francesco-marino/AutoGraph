@@ -1,0 +1,136 @@
+Vertex {
+    name = F
+    type = (1,1)
+    symbol = f
+    Hvertex = true
+    external = false
+}
+
+Vertex {
+    name = V
+    type = (2,2)
+    symbol = v
+    Hvertex = true
+    external = false
+}
+
+Vertex {
+    name = T1
+    type = p,h
+    symbol = t
+    Hvertex = false
+    external = false
+}
+
+Vertex {
+    name = T2
+    type = pp,hh
+    symbol = t
+    Hvertex = false
+    external = false
+}
+
+Vertex {
+    name = Opp
+    type = p,p
+    symbol = H
+    Hvertex = false
+    external = true
+}
+
+Vertex {
+    name = Ohh
+    type = h,h
+    symbol = H
+    Hvertex = false
+    external = true
+}
+
+Vertex {
+    name = Oph
+    type = p,h
+    symbol = H
+    Hvertex = false
+    external = true
+}
+
+Vertex {
+    name = Ohp
+    type = h,p
+    symbol = H
+    Hvertex = false
+    external = true
+}
+
+Vertex {
+    name = Opppp
+    type = pp,pp
+    symbol = H
+    Hvertex = false
+    external = true
+}
+
+
+Vertex {
+    name = Oppph
+    type = pp,ph
+    symbol = H
+    Hvertex = false
+    external = true
+}
+
+Vertex {
+    name = Opphh
+    type = pp,hh
+    symbol = H
+    Hvertex = false
+    external = true
+}
+
+Vertex {
+    name = Ophph
+    type = ph,ph
+    symbol = H
+    Hvertex = false
+    external = true
+}
+
+
+Vertex {
+    name = Ophhh
+    type = ph,hh
+    symbol = H
+    Hvertex = false
+    external = true
+}
+
+Vertex {
+    name = Ohhhh
+    type = hh,hh
+    symbol = H
+    Hvertex = false
+    external = true
+}
+
+
+Vertex {
+    name = Ham
+    vertices = [F, V]
+}
+
+ExponentialOperator {
+    name = Ccsd
+    vertices = [T1, T2]
+}
+
+Diagram {
+    out  = [Opp, Ohh, Oph, Ohp]
+    H    = Ham
+    ampl = Ccsd
+}
+
+Diagram {
+    out  = [Opppp, Oppph, Opphh, Ophph, Ophhh, Ohhhh]
+    H    = Ham
+    ampl = Ccsd
+}
