@@ -19,6 +19,7 @@ Diagram::Diagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices
 
 void Diagram::InitNull() {
     Cleanup();
+    wick = std::make_shared<Wick>();
     GetMpiRank(ntasks, rank);
     type = "Generic";
 }
@@ -93,6 +94,7 @@ string Diagram::GetSymmetryFactorString() const {
 
 void Diagram::Cleanup() {
     vertices.clear();
+    wick.reset();
     adjacency_matrix.clear();
     is_connected = false;
     is_valid = true;

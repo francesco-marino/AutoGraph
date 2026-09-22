@@ -179,6 +179,8 @@ class Wick {
             bool show_external=false
         );
 
+        bool Ready() const { return contracted; }
+
         bool IsFullyContracted() const;
         int GetSign() const { return sign; }
 
@@ -192,6 +194,7 @@ class Wick {
         vector< shared_ptr<MbOperator> > clusters;
         vector< shared_ptr<FieldOp> > flattened_ops;  // Flattened list of all operators for easy access
         int sign;
+        bool contracted;
 
         void PrepareForContraction();
 
@@ -199,6 +202,7 @@ class Wick {
             sign = 1;
             clusters.clear();
             flattened_ops.clear();
+            contracted = false;
         }
 
         void ContractPair(

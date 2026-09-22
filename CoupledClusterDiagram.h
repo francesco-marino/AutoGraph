@@ -60,6 +60,8 @@ class CoupledClusterDiagram : public Diagram {
     
         int FindEquivalentAmplitudesFactor() const override;
         string GetExpressionFromWick() const;
+        bool ComputeWickContraction() const;
+        string AssembleWickExpression() const;
         virtual string FindDiagramLatexExpression(bool show_ext=true) const override;
 
         void InitNull() override;

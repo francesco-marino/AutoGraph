@@ -192,8 +192,16 @@ std::string CoupledClusterDiagram::GetVertexString() const {
 // Determine the expression of the diagram using Wick's theorem.
 // The contraction pattern is determined by the adjacency matrix.
 string CoupledClusterDiagram::GetExpressionFromWick() const {
+    if (!ComputeWickContraction()) { return "";}
+    return AssembleWickExpression();
+}
+
+bool CoupledClusterDiagram::ComputeWickContraction() const {
     
-    Wick wick;
+    if (!wick) {
+        return false;
+    }
+
     IntMat adj_matrix = this->GetAdjacencyMatrix();
     vector< shared_ptr<Vertex> > vertices = this->GetVertices();
 
@@ -204,7 +212,7 @@ string CoupledClusterDiagram::GetExpressionFromWick() const {
     for (string gg : Generic_inds)  g_names.push(gg);
     for (string pp : Particle_inds) g_names.push(pp);
 
-    wick.Reset();
+    wick->Reset();
 
     // cout << "Diagram : " << this->GetIdentifier() << "\n";
 
@@ -250,7 +258,7 @@ string CoupledClusterDiagram::GetExpressionFromWick() const {
                 g_names.pop();
             }
             else if (!vertex->HasMbSignature()) {
-                if (g_names.empty()) { cout << "Error: ran out of generic names." << endl; return ""; }
+                if (g_names.empty()) { cout << "Error: ran out of generic names." << endl; return false; }
                 vertex_string += g_names.front();
                 g_names.pop();
             }
@@ -266,17 +274,17 @@ string CoupledClusterDiagram::GetExpressionFromWick() const {
                 }
 
                 if (type == "p") {
-                    if (p_names.empty()) { cout << "Error: ran out of particle names." << endl; return ""; }
+                    if (p_names.empty()) { cout << "Error: ran out of particle names." << endl; return false; }
                     vertex_string += p_names.front();
                     p_names.pop();
                 }
                 else if (type == "h") {
-                    if (h_names.empty()) { cout << "Error: ran out of hole names." << endl; return ""; }
+                    if (h_names.empty()) { cout << "Error: ran out of hole names." << endl; return false; }
                     vertex_string += h_names.front();
                     h_names.pop();
                 }    
                 else if (type == "a") {
-                    if (g_names.empty()) { cout << "Error: ran out of generic names." << endl; return ""; }
+                    if (g_names.empty()) { cout << "Error: ran out of generic names." << endl; return false; }
                     vertex_string += g_names.front();
                     g_names.pop();
                 } 
@@ -295,29 +303,39 @@ string CoupledClusterDiagram::GetExpressionFromWick() const {
         // cout << "Vertex : " << vertex->GetName() << ", vertex_string = " << vertex_string << endl;
 
         MbOp = make_shared<MbOperator>(vertex_string, vertex);
-        wick.AddOperatorString(MbOp);
+        wick->AddOperatorString(MbOp);
             
     }
 
     // Perform contraction based on adjacency matrix
-    if (!wick.Contract(permuted_adj_matrix)) {
-        return "";
+    if (!wick->Contract(permuted_adj_matrix)) {
+        return false;
     }
 
     // An ex-post check on the diagram signature. If it does not match, we return an empty string and print a warning.
-    if (!wick.HasMatchingSignature()) {
+    if (!wick->HasMatchingSignature()) {
         //cout << "Warning: Diagram " << this->GetIdentifier() << " has no matching signature" << endl;
+        return false;
+    }
+
+    return true;
+}
+
+
+string CoupledClusterDiagram::AssembleWickExpression() const {
+
+    if (!wick->Ready()) {
         return "";
     }
 
     bool show_external = true;
     string sign_expr, diag_expr, perm_str, symm_str, sum_indices_str;
 
-    wick.GetDiagramStrings(diag_expr, perm_str, sign_expr, symm_str, sum_indices_str, show_external);
+    wick->GetDiagramStrings(diag_expr, perm_str, sign_expr, symm_str, sum_indices_str, show_external);
     symm_str  = this->GetSymmetryFactorString();
     
     size_t eq_pos = diag_expr.find('=');
-     if (eq_pos == string::npos) eq_pos == 0;
+    if (eq_pos == string::npos) eq_pos == 0;
     
     
     if (sum_indices_str.size()>0) diag_expr.insert(eq_pos + 1, "\\sum_{" + sum_indices_str + "} "); 

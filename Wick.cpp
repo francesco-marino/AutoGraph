@@ -495,6 +495,7 @@ bool Wick::Contract(const IntMat& adj_matrix) {
         cout << GetString() << endl;
     }
 
+    this->contracted = true;
     return true;
 }
 
