@@ -1,0 +1,94 @@
+// Two-particle-attached EOM.
+// Checked with Jansen et al., Phys. Rev. C 83, 054306 (2011), Table VI.
+
+
+Vertex {
+    name = F
+    type = (1,1)
+    symbol = f
+    Hvertex = true
+    external = false
+}
+
+Vertex {
+    name = V
+    type = (2,2)
+    symbol = v
+    Hvertex = true
+    external = false
+}
+
+Vertex {
+    name = W
+    type = (3,3)
+    symbol = w
+    Hvertex = true
+    external = false
+}
+
+Vertex {
+    name = R1
+    type = pp,
+    symbol = r
+    Hvertex = false
+    external = false
+}
+
+Vertex {
+    name = R2
+    type = ppp,h
+    symbol = r
+    Hvertex = false
+    external = false
+}
+
+
+// External 
+Vertex {
+    name = D1
+    type = pp,
+    symbol = D
+    Hvertex = false
+    external = true
+}
+
+Vertex {
+    name = D2
+    type = ppp,h
+    symbol = D
+    Hvertex = false
+    external = true
+}
+
+Vertex {
+    name = Out
+    vertices = [D1, D2]
+}
+
+Vertex {
+    name = Hset
+    vertices = [F, V]
+}
+
+Vertex {
+    name = Rset
+    vertices = [R1, R2]
+}
+
+Diagram {
+    out  = Out
+    H    = Hset
+    ampl = Rset
+    include_disconnected = false
+}
+
+Diagram {
+    out  = D2
+    H    = W
+    ampl = Rset
+    include_disconnected = false
+}
+
+Options {
+    include_3n = false
+}
