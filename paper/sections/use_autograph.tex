@@ -1,0 +1,33 @@
+% Preamble requirement (once in the main manuscript):
+% \usepackage{listings}
+% \lstset{basicstyle=\ttfamily\small,columns=fullflexible,
+%         frame=single,breaklines=true}
+
+\section{Use of the AutoGraph program}
+\label{sec:use-software}
+
+AutoGraph is a C++ program for the automated generation of connected
+coupled-cluster diagrams and their \LaTeX{} expressions.  It reads a compact
+input file that defines Hamiltonian, cluster-amplitude, and external vertices,
+then enumerates the allowed contractions and evaluates them with Wick's
+theorem.
+
+\subsection{Installation}
+\label{sec:installation}
+
+AutoGraph uses the Armadillo C++ linear-algebra library.  After installing the
+Armadillo development package (e.g., \texttt{libarmadillo-dev} on Debian or
+Ubuntu) and obtaining the source files, the supplied Linux makefile can be
+used to compile and run the CCSD example as follows.
+
+\begin{lstlisting}[language={},caption={Compilation and execution of the
+CCSD example on Linux.},label={lst:autograph-install}]
+cd AutoGraph
+make -f Makefile_WSL
+./Main.exe Examples/CCSD.in
+\end{lstlisting}
+
+The final command prints the generated \LaTeX{} expressions and the total
+number of diagrams.  The versioned input \texttt{Examples/CCSD.in} and its
+corresponding output \texttt{Examples/CCSD.out} provide a reproducible
+reference calculation.
