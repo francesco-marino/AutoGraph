@@ -171,10 +171,8 @@ The block named \texttt{Ham} is a vertex group that selects either $F$ or
 $V$ as the Hamiltonian vertex. The \texttt{ExponentialOperator} named
 \texttt{Ccsd} generates products of the ordered cluster-vertex list
 \texttt{[T1, T2]}, including the empty product. Thus, the CCSD truncation is
-defined by the presence of $T_1$ and $T_2$ only. The option
-\texttt{Options.include\_3n} is false by default, so no additional setting
-is required for this two-body-Hamiltonian example; it does not define the
-CCSD truncation.
+defined by the presence of $T_1$ and $T_2$ only. The product limit is selected
+from the requested Hamiltonian vertex and does not define the CCSD truncation.
 
 Finally, the \texttt{Diagram} block combines the output, Hamiltonian, and
 amplitude choices. AutoGraph expands these choices, enumerates valid

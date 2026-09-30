@@ -1,6 +1,5 @@
-// Connected CCSD singles and doubles projections with a normal-ordered
-// one- and two-body Hamiltonian. The defaults are Hvertex = false,
-// external = false, and Options.include_3n = false.
+// Connected CCSD energy, singles, and doubles projections with a
+// normal-ordered one- and two-body Hamiltonian.
 
 Vertex {
     name = F
@@ -53,7 +52,7 @@ ExponentialOperator {
 }
 
 Diagram {
-    out = [S, D]
+    out = [0, S, D]
     H = Ham
     ampl = Ccsd
 }

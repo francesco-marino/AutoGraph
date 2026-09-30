@@ -15,7 +15,9 @@ singles and doubles projections of
 Here, $F$ and $V$ denote the one- and two-body components of the
 normal-ordered Hamiltonian. AutoGraph represents each operator factor by a
 \texttt{Vertex} input block. Listing~\ref{lst:ccsd-vertices} defines the
-Hamiltonian and cluster-amplitude vertices used below.
+Hamiltonian and cluster-amplitude vertices used below. The complete input is
+available in \texttt{Examples/CCSD.in}; its generated expressions are listed
+in \texttt{Examples/CCSD.out}.
 
 \begin{lstlisting}[language={},caption={Hamiltonian and cluster vertices for
 the CCSD example.},label={lst:ccsd-vertices}]
@@ -76,9 +78,7 @@ Vertex {
 The vertex \texttt{S} has the singles signature and \texttt{D} the doubles
 signature. Setting \texttt{external = true} marks these factors as external
 vertices rather than cluster amplitudes. The special output choice
-\texttt{0}, used without an external vertex, requests the energy projection;
-it can therefore be added to the output list when the energy equation is
-required.
+\texttt{0}, used without an external vertex, requests the energy projection.
 
 The final input block assembles the Hamiltonian choices, the CCSD exponential,
 and the requested projections.
@@ -96,7 +96,7 @@ ExponentialOperator {
 }
 
 Diagram {
-    out = [S, D]
+    out = [0, S, D]
     H = Ham
     ampl = Ccsd
 }
@@ -106,13 +106,49 @@ The block named \texttt{Ham} is a vertex group that selects either $F$ or
 $V$ as the Hamiltonian vertex. The \texttt{ExponentialOperator} named
 \texttt{Ccsd} generates products of the ordered cluster-vertex list
 \texttt{[T1, T2]}, including the empty product. Thus, the CCSD truncation is
-defined by the presence of $T_1$ and $T_2$ only. The option
-\texttt{Options.include\_3n} is false by default, so no additional setting
-is required for this two-body-Hamiltonian example; it does not define the
-CCSD truncation.
+defined by the presence of $T_1$ and $T_2$ only. The product limit is selected
+from the requested Hamiltonian vertex and does not define the CCSD truncation.
 
 Finally, the \texttt{Diagram} block combines the output, Hamiltonian, and
 amplitude choices. AutoGraph expands these choices, enumerates valid
 connected contractions as directed adjacency matrices, and evaluates their
 Wick contractions. The program prints the resulting \LaTeX{} expressions
 and writes an \texttt{opt\_einsum} representation beside the input file.
+
+A three-body Hamiltonian contribution is selected by defining the vertex $W$
+and adding it to the Hamiltonian group, as shown in
+Listing~\ref{lst:ccsd-3n}. The corresponding complete input and output are
+available in \texttt{Examples/CCSD\_3N.in} and
+\texttt{Examples/CCSD\_3N.out}, respectively.
+
+\begin{lstlisting}[language={},caption={Three-body extension of the CCSD
+Hamiltonian group.},label={lst:ccsd-3n}]
+Vertex {
+    name = W
+    type = (3,3)
+    symbol = w
+    Hvertex = true
+}
+
+Vertex {
+    name = Ham
+    vertices = [F, V, W]
+}
+\end{lstlisting}
+
+Table~\ref{tab:ccsd-diagram-counts} summarizes the generated connected
+energy, singles, and doubles diagrams for the two Hamiltonian choices.
+
+\begin{table}[t]
+\caption{Connected CCSD diagram counts from the versioned example outputs.}
+\label{tab:ccsd-diagram-counts}
+\centering
+\begin{tabular}{lrrr}
+\hline
+Hamiltonian & Energy & Singles & Doubles \\
+\hline
+$F+V$   & 3 & 14 & 31 \\
+$F+V+W$ & 5 & 29 & 82 \\
+\hline
+\end{tabular}
+\end{table}

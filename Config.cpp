@@ -274,9 +274,9 @@ vector<string> ConfigReader::ReadDiagrams() {
 }
 
 
-void ConfigReader::ReadOptions() {
-    this->include_3n = false;
-
+void ConfigReader::ReadLegacyOptions() {
+    // Legacy CC input compatibility: Options.include_3n is parsed but has no
+    // effect. Hamiltonian membership now selects the product expansion limit.
     string content = ReadFullFile();
     size_t pos = 0;
 
@@ -292,7 +292,7 @@ void ConfigReader::ReadOptions() {
     sub.erase(0, sub.find_first_not_of(" \t"));
     sub.erase(sub.find_last_not_of(" \t") + 1);
 
-    this->include_3n = ReadOptionalBool(sub, "include_3n", false);
+    (void) ReadOptionalBool(sub, "include_3n", false);
 }
 
 void ConfigReader::Read() {
@@ -313,7 +313,7 @@ void ConfigReader::Read() {
         vertices.push_back(vertex);
     }
 
-    ReadOptions();
+    ReadLegacyOptions();
     ReadExponentialOperators();
 
     vector<string> diagram_blocks = ReadDiagrams();
@@ -371,25 +371,7 @@ void ConfigReader::ReadExponentialOperators() {
             ReadPositiveInt(block, "max_number", exponential.GetMaxNumber())
         );
 
-        const int max_product_order = this->include_3n ? 6 : 4;
-        vector<string> products;
-        for (const auto& product : exponential.GetVertexProducts(max_product_order)) {
-            if (product.empty()) {
-                products.push_back("0");
-                continue;
-            }
-            string product_name;
-            for (const auto& vertex : product) {
-                if (!product_name.empty()) {
-                    product_name += "*";
-                }
-                product_name += vertex.GetName();
-            }
-            products.push_back(product_name);
-        }
-
         exponential_operators[name] = exponential;
-        vertex_groups[name] = products;
         pos = end_pos + 1;
     }
 }
@@ -504,7 +486,16 @@ vector<DiagramSpecification> ConfigReader::ReadDiagramString(const string& diagr
         throw std::runtime_error("Malformed diagram string: missing required keys 'ampl', 'H', or 'out'.");
     }
 
-    auto ParseAmplitudeAlternatives = [&](const string& raw_value) {
+    const auto FindVertex = [&](const string& name) -> const Vertex& {
+        for (const auto& vertex : vertices) {
+            if (vertex.GetName() == name) {
+                return vertex;
+            }
+        }
+        throw std::runtime_error("Unknown vertex in diagram definition: '" + name + "'.");
+    };
+
+    auto ParseAmplitudeAlternatives = [&](const string& raw_value, int max_product_order) {
         vector<string> raw_choices = ParseVertexChoices(raw_value);
         if (raw_choices.empty()) {
             return vector< vector<string> >{};
@@ -518,56 +509,84 @@ vector<DiagramSpecification> ConfigReader::ReadDiagramString(const string& diagr
 
             for (const auto& resolved_choice : resolved_choices) {
                 vector<string> product_factors = SplitProductFactors(resolved_choice);
-
-                vector< vector<string> > factor_options;
+                vector< vector<string> > expanded_products = { {} };
                 for (const auto& factor : product_factors) {
-                    vector<string> resolved_factor = ResolveVertexChoices({factor});
-                    if (resolved_factor.empty()) {
-                        throw std::runtime_error("Malformed product expression: unresolved factor '" + factor + "'.");
+                    vector< vector<string> > factor_options;
+                    const auto exponential_it = exponential_operators.find(factor);
+                    if (exponential_it != exponential_operators.end()) {
+                        for (const auto& product : exponential_it->second.GetVertexProducts(max_product_order)) {
+                            vector<string> product_names;
+                            for (const auto& vertex : product) {
+                                product_names.push_back(vertex.GetName());
+                            }
+                            factor_options.push_back(std::move(product_names));
+                        }
                     }
-                    factor_options.push_back(resolved_factor);
-                }
+                    else {
+                        vector<string> resolved_factor = ResolveVertexChoices({factor});
+                        if (resolved_factor.empty()) {
+                            throw std::runtime_error("Malformed product expression: unresolved factor '" + factor + "'.");
+                        }
+                        for (const auto& name : resolved_factor) {
+                            factor_options.push_back({name});
+                        }
+                    }
 
-                vector< vector<string> > expanded_products = CartesianProduct(factor_options);
+                    vector< vector<string> > updated_products;
+                    for (const auto& product : expanded_products) {
+                        for (const auto& factor_option : factor_options) {
+                            vector<string> combined = product;
+                            combined.insert(combined.end(), factor_option.begin(), factor_option.end());
+                            updated_products.push_back(std::move(combined));
+                        }
+                    }
+                    expanded_products = std::move(updated_products);
+                }
                 alternatives.insert(alternatives.end(), expanded_products.begin(), expanded_products.end());
             }
         }
         return alternatives;
     };
 
-    vector< vector< vector<string> > > amplitude_fields;
-
-    vector< vector<string> > ampl_alternatives = ParseAmplitudeAlternatives(ampl_raw);
-    if (ampl_alternatives.empty()) {
-        throw std::runtime_error("Malformed diagram string: key 'ampl' is empty.");
-    }
-    amplitude_fields.push_back(ampl_alternatives);
-
-    if (diagram_string.find("ampl_left") != string::npos) {
-        vector< vector<string> > ampl_left_alternatives = ParseAmplitudeAlternatives(ReadRawValue(diagram_string, "ampl_left", false));
-        if (ampl_left_alternatives.empty()) {
-            throw std::runtime_error("Malformed diagram string: key 'ampl_left' is empty.");
-        }
-        amplitude_fields.push_back(ampl_left_alternatives);
-    }
-
-    vector< vector<string> > amplitude_sequences = { {} };
-    for (const auto& field_alternatives : amplitude_fields) {
-        vector< vector<string> > updated_sequences;
-        for (const auto& base_seq : amplitude_sequences) {
-            for (const auto& alternative : field_alternatives) {
-                vector<string> combined = base_seq;
-                combined.insert(combined.end(), alternative.begin(), alternative.end());
-                updated_sequences.push_back(combined);
-            }
-        }
-        amplitude_sequences = std::move(updated_sequences);
-    }
-
     vector<DiagramSpecification> expanded_diagrams;
 
     for (const auto& out_choice : out_choices) {
         for (const auto& H_choice : H_choices) {
+            const auto& hamiltonian = FindVertex(H_choice);
+            const int max_product_order =
+                (hamiltonian.IsHVertex() && hamiltonian.GetNin() == 3 && hamiltonian.GetNout() == 3)
+                ? 6 : 4;
+
+            vector< vector< vector<string> > > amplitude_fields;
+            vector< vector<string> > ampl_alternatives = ParseAmplitudeAlternatives(ampl_raw, max_product_order);
+            if (ampl_alternatives.empty()) {
+                throw std::runtime_error("Malformed diagram string: key 'ampl' is empty.");
+            }
+            amplitude_fields.push_back(ampl_alternatives);
+
+            if (diagram_string.find("ampl_left") != string::npos) {
+                vector< vector<string> > ampl_left_alternatives = ParseAmplitudeAlternatives(
+                    ReadRawValue(diagram_string, "ampl_left", false), max_product_order
+                );
+                if (ampl_left_alternatives.empty()) {
+                    throw std::runtime_error("Malformed diagram string: key 'ampl_left' is empty.");
+                }
+                amplitude_fields.push_back(ampl_left_alternatives);
+            }
+
+            vector< vector<string> > amplitude_sequences = { {} };
+            for (const auto& field_alternatives : amplitude_fields) {
+                vector< vector<string> > updated_sequences;
+                for (const auto& base_seq : amplitude_sequences) {
+                    for (const auto& alternative : field_alternatives) {
+                        vector<string> combined = base_seq;
+                        combined.insert(combined.end(), alternative.begin(), alternative.end());
+                        updated_sequences.push_back(std::move(combined));
+                    }
+                }
+                amplitude_sequences = std::move(updated_sequences);
+            }
+
             for (const auto& amplitude_seq : amplitude_sequences) {
                 vector<string> combination;
                 combination.push_back(out_choice);
@@ -608,14 +627,4 @@ vector<DiagramSpecification> ConfigReader::ReadDiagramString(const string& diagr
 
     return expanded_diagrams;
 
-}
-
-
-bool Includes3BodyVertex(const vector<Vertex>& vertices) {
-    for (const auto& v : vertices) {
-        if (v.GetNin() == 3 && v.GetNout() == 3 && v.IsHVertex() ) {
-            return true;
-        }
-    }
-    return false;
 }

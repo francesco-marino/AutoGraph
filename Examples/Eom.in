@@ -210,10 +210,3 @@ Diagram {
     H    = [F, V, W1, W2]
     ampl = [R1, R2, R3]
 }
-
-
-Options {
-    include_3n = true
-}
-
-

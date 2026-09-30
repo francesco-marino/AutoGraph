@@ -62,20 +62,14 @@ Diagram {
 ## Exponential Operators
 
 `ExponentialOperator` expands products of the listed cluster vertices. The
-global `Options.include_3n` setting selects terms through fourth order
-(`false`) or sixth order (`true`) and defaults to `false`. It is deliberately
-not an `ExponentialOperator` field, so one input file uses one consistent
-Hamiltonian truncation.
+product limit is selected automatically from the requested Hamiltonian vertex:
+AutoGraph uses the two-body limit for one- and two-body vertices and the
+three-body limit when a three-body Hamiltonian vertex is selected.
 
 `max_number` optionally limits copies of the highest-level listed cluster
 vertex. Its default is 50, so the fourth- or sixth-order limit normally
 controls the expansion.
 
-`Diagram.include_disconnected` is optional and defaults to `false`. Global
-options control whether three-body Hamiltonian vertices are included.
-
-```text
-Options {
-    include_3n = false
-}
-```
+`Diagram.include_disconnected` is optional and defaults to `false`. To include
+three-body forces, define a three-body Hamiltonian vertex and add it to the
+Hamiltonian group, as shown in [`Examples/CCSD_3N.in`](Examples/CCSD_3N.in).

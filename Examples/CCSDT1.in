@@ -84,7 +84,3 @@ Diagram {
     H = [F, V]
     ampl = Cluster
 }
-
-Options {
-    include_3n = false
-}

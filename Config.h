@@ -25,10 +25,6 @@ class ConfigReader {
         vector<Vertex> GetVertices() const { return vertices; }
         vector<DiagramSpecification> GetDiagramStructs() const { return diagram_structs; }
 
-        void GetOptions(bool &include_3n) const {
-            include_3n = this->include_3n;
-        }
-
     protected:
         string filename;
         string file_content;
@@ -36,8 +32,6 @@ class ConfigReader {
         vector<DiagramSpecification> diagram_structs;
         std::unordered_map<string, vector<string>> vertex_groups;
         std::unordered_map<string, ExponentialOperator> exponential_operators;
-
-        bool include_3n = false;
 
         void SetFilename(const string& filename_in="Config.in") { filename = filename_in; }
     
@@ -51,8 +45,5 @@ class ConfigReader {
         vector<string> ReadDiagrams();
         vector<DiagramSpecification> ReadDiagramString(const string& diagram_string) const;
         vector<string> ResolveVertexChoices(const vector<string>& raw_choices) const;
-        void ReadOptions();
+        void ReadLegacyOptions();
 };
-
-
-bool Includes3BodyVertex(const vector<Vertex>& vertices);

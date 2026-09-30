@@ -88,7 +88,3 @@ Diagram {
     ampl = Rset
     include_disconnected = false
 }
-
-Options {
-    include_3n = false
-}

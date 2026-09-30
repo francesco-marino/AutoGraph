@@ -31,21 +31,10 @@ int main(int argc, char** argv) {
         int n_diags = 0;
         int n_diags_total = 0;
 
-        // Options
-        bool include_3n = false;    // Include contributions from 3-body interactions in the diagrams. 
-        
         const bool time_diags = true;
         double time_start = GetTime();
-
-        
-        config_reader.GetOptions(include_3n);
        
         for (const auto& diag_struct : diagram_structs) {
-            
-            if (!include_3n && Includes3BodyVertex(diag_struct.vertices)) {
-                continue;
-            }
-
             cc_manager.Reset();
             cc_manager.Build(
                 diag_struct.vertices, !diag_struct.include_disconnected
@@ -73,4 +62,3 @@ int main(int argc, char** argv) {
     FinalizeMpi();
     return 0;
 }
-
