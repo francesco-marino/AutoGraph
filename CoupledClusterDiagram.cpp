@@ -30,13 +30,16 @@ void ExponentialOperator::SetMaxNumber(int max_number_in) {
     max_number = max_number_in;
 }
 
-vector< vector<Vertex> > ExponentialOperator::GetVertexProducts(bool include_3n) const {
+vector< vector<Vertex> > ExponentialOperator::GetVertexProducts(int max_order) const {
     if (max_level == 0) {
         return {};
     }
 
-    // The max. number of terms in the exponential is determined by the number of legs of the Hamiltonian.
-    const int max_order = include_3n ? 6 : 4;
+    if (max_order < 0) {
+        throw std::runtime_error("ExponentialOperator maximum product order must be non-negative.");
+    }
+
+    // The maximum product order is determined by the Hamiltonian truncation.
     vector< vector<Vertex> > products;
 
     for (int order = 0; order <= max_order; ++order) {

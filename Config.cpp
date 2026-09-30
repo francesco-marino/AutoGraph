@@ -366,17 +366,14 @@ void ConfigReader::ReadExponentialOperators() {
             }
         }
 
-        const bool include_3n = ReadOptionalBool(
-            block, "include_3n", this->include_3n
-        );
-
         ExponentialOperator exponential(operator_vertices);
         exponential.SetMaxNumber(
             ReadPositiveInt(block, "max_number", exponential.GetMaxNumber())
         );
 
+        const int max_product_order = this->include_3n ? 6 : 4;
         vector<string> products;
-        for (const auto& product : exponential.GetVertexProducts(include_3n)) {
+        for (const auto& product : exponential.GetVertexProducts(max_product_order)) {
             if (product.empty()) {
                 products.push_back("0");
                 continue;

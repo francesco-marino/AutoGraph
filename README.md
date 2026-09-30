@@ -62,18 +62,17 @@ Diagram {
 ## Exponential Operators
 
 `ExponentialOperator` expands products of the listed cluster vertices. The
-optional `include_3n` setting selects terms through fourth order (`false`) or
-sixth order (`true`). When omitted, it inherits `Options.include_3n`, which
-defaults to `false`.
+global `Options.include_3n` setting selects terms through fourth order
+(`false`) or sixth order (`true`) and defaults to `false`. It is deliberately
+not an `ExponentialOperator` field, so one input file uses one consistent
+Hamiltonian truncation.
 
 `max_number` optionally limits copies of the highest-level listed cluster
 vertex. Its default is 50, so the fourth- or sixth-order limit normally
 controls the expansion.
 
 `Diagram.include_disconnected` is optional and defaults to `false`. Global
-options control whether three-body Hamiltonian vertices are included. A
-per-exponential `include_3n` value overrides the global setting for that
-exponential's product expansion only.
+options control whether three-body Hamiltonian vertices are included.
 
 ```text
 Options {

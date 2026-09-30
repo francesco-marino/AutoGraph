@@ -25,7 +25,8 @@ class ExponentialOperator {
 
         // Includes the empty product. max_number limits copies of the
         // highest-level supplied cluster vertex.
-        vector< vector<Vertex> > GetVertexProducts(bool include_3n) const;
+        // The default maximum product order is the two-body case.
+        vector< vector<Vertex> > GetVertexProducts(int max_order=4) const;
 
     private:
 

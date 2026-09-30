@@ -154,7 +154,6 @@ Vertex {
 ExponentialOperator {
     name = Ccsd
     vertices = [T1, T2]
-    include_3n = false
 }
 
 Diagram {
@@ -173,8 +172,9 @@ $V$ as the Hamiltonian vertex. The \texttt{ExponentialOperator} named
 \texttt{Ccsd} generates products of the ordered cluster-vertex list
 \texttt{[T1, T2]}, including the empty product. Thus, the CCSD truncation is
 defined by the presence of $T_1$ and $T_2$ only. The option
-\texttt{include\_3n = false} selects the two-body-Hamiltonian product limit
-implemented by AutoGraph; it does not itself define the CCSD truncation.
+\texttt{Options.include\_3n} is false by default, so no additional setting
+is required for this two-body-Hamiltonian example; it does not define the
+CCSD truncation.
 
 Finally, the \texttt{Diagram} block combines the output, Hamiltonian, and
 amplitude choices. AutoGraph expands these choices, enumerates valid

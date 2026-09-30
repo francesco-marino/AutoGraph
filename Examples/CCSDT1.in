@@ -76,7 +76,6 @@ Vertex {
 ExponentialOperator {
     name = Cluster
     vertices = [T1, T2, T3]
-    include_3n = false
     max_number = 1
 }
 
