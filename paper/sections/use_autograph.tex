@@ -17,22 +17,29 @@ theorem.
 \label{sec:installation}
 
 AutoGraph uses the \href{https://arma.sourceforge.net/}{Armadillo} C++
-linear-algebra library.  The program has been tested on Linux; after obtaining
-the source, install the Armadillo development package (e.g.,
-\texttt{libarmadillo-dev} on Debian or Ubuntu) and use the supplied
-\texttt{Makefile\_WSL} to compile and run the CCSD example as follows.
+linear-algebra library and an MPI C++ compiler wrapper.  The program has been
+tested on Linux.  After obtaining the source, install the Armadillo development
+package (e.g., \texttt{libarmadillo-dev} on Debian or Ubuntu) together with
+the MPI and linear-algebra dependencies selected by the GNU makefile.  The
+directory \texttt{Makefiles} contains two build profiles:
+\texttt{makefile\_GNU} for GNU/OpenMPI Linux systems and
+\texttt{makefile\_g100} for the Intel/MKL environment on CINECA Galileo 100.
+The former can be used to compile and run the CCSD example as follows.
 
 \begin{lstlisting}[language={},caption={Compilation and execution of the
 CCSD example on Linux.},label={lst:autograph-install}]
 cd AutoGraph
-make -f Makefile_WSL
+make -f Makefiles/makefile_GNU
 ./Main.exe Examples/CCSD.in
 \end{lstlisting}
 
-The makefile records the compiler and linker settings used for the tested
-Linux build (via the \texttt{mpicxx} compiler wrapper); these settings may
-need a small local adjustment for a different compiler or library
-installation.  The final command prints the generated \LaTeX{} expressions
-and the total number of diagrams.  The versioned input
-\texttt{Examples/CCSD.in} and its corresponding output
+For Galileo 100, the required compiler and Armadillo modules are recorded as
+comments in \texttt{Makefiles/makefile\_g100}; after loading them, compile
+with \texttt{make -f Makefiles/makefile\_g100}.  The root-level
+\texttt{Makefile\_WSL} remains as a compatibility entry point for the GNU
+profile.  The makefiles record the compiler and linker settings used for the
+tested configurations and may need a small local adjustment for a different
+compiler, MPI installation, or library module.  The final command prints the
+generated \LaTeX{} expressions and the total number of diagrams.  The
+versioned input \texttt{Examples/CCSD.in} and its corresponding output
 \texttt{Examples/CCSD.out} provide a reproducible reference calculation.
