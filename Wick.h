@@ -120,6 +120,9 @@ class MbOperator {
         void SortOperatorsByName(bool are_creation, int &sign);
 
         string GetTensorString(bool include_field_ops=false) const;
+        string GetIndicesString() const;
+        string GetEinsumIndicesString(const string& storage_convention="NuLattice") const;
+        string GetEinsumTensorString(const string& storage_convention="NuLattice") const;
 
         void SetName(const string& name_in) { name = name_in; }
 
@@ -179,6 +182,17 @@ class Wick {
             bool show_external=false
         );
 
+        void GetEinsumString(
+            string &contraction_string,
+            string &tensor_arguments,
+            string &output_name,
+            string &permutation_string,
+            string &sign_string,
+            string &sum_indices_string,
+            bool show_external=false,
+            const string& storage_convention="NuLattice"
+        );
+
         bool Ready() const { return contracted; }
 
         bool IsFullyContracted() const;
@@ -195,13 +209,16 @@ class Wick {
         vector< shared_ptr<FieldOp> > flattened_ops;  // Flattened list of all operators for easy access
         int sign;
         bool contracted;
+        shared_ptr<MbOperator> external_cluster;
 
         void PrepareForContraction();
+        void FindExternalCluster();
 
         void Init() {
             sign = 1;
             clusters.clear();
             flattened_ops.clear();
+            external_cluster.reset();
             contracted = false;
         }
 

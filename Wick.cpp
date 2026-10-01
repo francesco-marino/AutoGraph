@@ -1,7 +1,9 @@
 #include <algorithm>
+#include <cctype>
 #include <memory>
 #include <iostream>
 #include <sstream>
+#include <stdexcept>
 #include <vector>
 
 using std::cout;
@@ -194,6 +196,142 @@ void MbOperator::AddOperator(
     ops.push_back(make_shared<FieldOp>(op));
 }
 
+// List indices of the operator.
+string MbOperator::GetIndicesString() const {
+
+    string tmp;
+    string cre, ann;
+
+    for (const auto& op : ops) {
+        if (op->IsCreation()) {
+            cre += op->GetName();
+        }
+    }
+    for (const auto& op : ops) {
+        if (!op->IsCreation()) {
+            ann += op->GetName();
+        }
+    }
+
+    reverse(ann.begin(), ann.end());
+    if (IsExternal()) {
+        swap(cre, ann);  // For external clusters, swap the order of creation and annihilation strings
+    }
+    tmp = cre + ann;
+
+    return tmp;
+}
+
+string MbOperator::GetEinsumIndicesString(const string& storage_convention) const {
+
+    (void)storage_convention;
+
+    string cre, ann;
+    for (const auto& op : ops) {
+        if (op->IsCreation()) {
+            cre += op->GetName();
+        }
+        else {
+            ann += op->GetName();
+        }
+    }
+
+    reverse(ann.begin(), ann.end());
+    if (IsExternal()) {
+        swap(cre, ann);
+    }
+
+    const string signature = cre + ann;
+    if (!vertex || !vertex->IsHVertex()) {
+        return signature;
+    }
+
+    const string conjugate_signature = ann + cre;
+    string signature_types;
+    string conjugate_types;
+    for (const auto& op : ops) {
+        if (op->IsCreation()) {
+            signature_types += op->GetIndexType();
+        }
+    }
+    for (auto it = ops.rbegin(); it != ops.rend(); ++it) {
+        if (!(*it)->IsCreation()) {
+            signature_types += (*it)->GetIndexType();
+        }
+    }
+    const size_t creation_size = cre.size();
+    conjugate_types = signature_types.substr(creation_size) +
+        signature_types.substr(0, creation_size);
+
+    const bool has_particle_hole_signature =
+        signature_types.find_first_not_of("ph") == string::npos;
+    return has_particle_hole_signature && signature_types < conjugate_types
+        ? conjugate_signature : signature;
+}
+
+// Return the Python tensor operand encoded in the selected storage convention.
+string MbOperator::GetEinsumTensorString(const string& storage_convention) const {
+
+    (void)storage_convention;
+
+    string signature;
+    string cre, ann;
+    for (const auto& op : ops) {
+        if (op->IsCreation()) {
+            cre += op->GetIndexType();
+        }
+        else {
+            ann += op->GetIndexType();
+        }
+    }
+
+    reverse(ann.begin(), ann.end());
+    if (IsExternal()) {
+        swap(cre, ann);
+    }
+    signature = cre + ann;
+
+    if (IsExternal()) {
+        return "O_" + signature;
+    }
+
+    if (!vertex) {
+        return name + "_" + signature;
+    }
+
+    if (vertex->IsAmplitude()) {
+        const string mb_string = vertex->GetMbString();
+        if (mb_string == "p,h") return "t1";
+        if (mb_string == "pp,hh") return "t2";
+        if (mb_string == "ppp,hhh") return "t3";
+        return vertex->GetLatexSymbol() + "_" + signature;
+    }
+
+    if (!vertex->IsHVertex()) {
+        return vertex->GetLatexSymbol() + "_" + signature;
+    }
+
+    const bool has_particle_hole_signature =
+        signature.find_first_not_of("ph") == string::npos;
+    string canonical_signature = signature;
+    const string conjugate_types = ann + cre;
+    // NuLattice stores the particle-leading orientation.  Conjugate when the
+    // creation/annihilation-group-swapped p/h signature is canonical instead.
+    const bool conjugate = has_particle_hole_signature &&
+        signature < conjugate_types;
+    if (conjugate) {
+        canonical_signature = conjugate_types;
+    }
+
+    string hamiltonian_name;
+    if (vertex->GetNout() == 1) hamiltonian_name = "f";
+    else if (vertex->GetNout() == 2) hamiltonian_name = "v";
+    else if (vertex->GetNout() == 3) hamiltonian_name = "w";
+    else hamiltonian_name = vertex->GetLatexSymbol();
+
+    hamiltonian_name += "_" + canonical_signature;
+    return conjugate ? "np.conj(" + hamiltonian_name + ")" : hamiltonian_name;
+}
 
 string MbOperator::GetTensorString(
     bool include_field_ops/*=false*/
@@ -806,6 +944,15 @@ vector<string> Wick::MergePermutationPairs(const vector<string>& pairs) const {
 
 }
 
+void Wick::FindExternalCluster() {
+    for (auto &cl: clusters) {
+        if (cl->IsExternal()) {
+            external_cluster = cl;
+            return;
+        }
+    }
+}
+
 string Wick::GetSignString() const {
     string res = (sign==1) ? "" : "-";
     return res;
@@ -854,7 +1001,68 @@ void Wick::GetDiagramStrings(
     sum_indices_string  = this->GetSumIndicesString();
     ext_string          = "";  // Placeholder for external string
 
-   }
+}
+
+void Wick::GetEinsumString(
+    string &contraction_string,
+    string &tensor_arguments,
+    string &output_name,
+    string &permutation_string,
+    string &sign_string,
+    string &sum_indices_string,
+    bool show_external,
+    const string& storage_convention
+) {
+
+    string normalized_convention = storage_convention;
+    transform(
+        normalized_convention.begin(), normalized_convention.end(),
+        normalized_convention.begin(),
+        [](unsigned char character) { return std::tolower(character); }
+    );
+    if (normalized_convention != "nulattice") {
+        throw std::invalid_argument("Unsupported einsum storage convention: " + storage_convention);
+    }
+
+    this->FindExternalCluster();
+
+    vector<string> contr_strings;
+    vector<string> tensors;
+    for (const auto cl: clusters) {
+        if (cl->IsExternal()) continue;
+        contr_strings.push_back( cl->GetEinsumIndicesString(normalized_convention) );
+        tensors.push_back(cl->GetEinsumTensorString(normalized_convention));
+    }
+    if (external_cluster != nullptr) {
+        contr_strings.push_back(external_cluster->GetIndicesString());
+    }
+    else {
+        contr_strings.push_back("");
+    }
+
+    contraction_string  = "";
+    for (int i=0; i<contr_strings.size()-1; ++i) {
+        contraction_string += contr_strings[i];
+        if (i!=contr_strings.size()-2) contraction_string += ", ";
+    }
+
+    string tmp = contr_strings.back();
+    if (tmp.size()>0) {
+        contraction_string += " -> " + tmp;
+    }
+
+    tensor_arguments = "";
+    for (int i=0; i<tensors.size(); ++i) {
+        tensor_arguments += tensors[i];
+        if (i!=tensors.size()-1) tensor_arguments += ", ";
+    }
+    output_name = (external_cluster != nullptr)
+        ? external_cluster->GetEinsumTensorString(normalized_convention) : "";
+
+    permutation_string  = this->GetPermutationString();
+    sign_string         = this->GetSignString();
+    sum_indices_string  = this->GetSumIndicesString();
+}
 
 
 void ExampleWick() {

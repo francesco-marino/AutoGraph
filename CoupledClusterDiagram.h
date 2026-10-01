@@ -64,6 +64,7 @@ class CoupledClusterDiagram : public Diagram {
         bool ComputeWickContraction() const;
         string AssembleWickExpression() const;
         virtual string FindDiagramLatexExpression(bool show_ext=true) const override;
+        string FindOptEinsumExpression(const string& storage_convention) const override;
 
         void InitNull() override;
         

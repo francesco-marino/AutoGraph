@@ -20,6 +20,9 @@ int main(int argc, char** argv) {
     if (argc > 1) {
 
         string config_filename = string(argv[1]);
+        string format = "latex";
+        if (argc > 2) format = string(argv[2]);
+
         cout << "Reading input from file: " << config_filename << endl;
         ConfigReader config_reader(config_filename);
         config_reader.Read();
@@ -34,6 +37,7 @@ int main(int argc, char** argv) {
         double time_start = GetTime();
        
         for (const auto& diag_struct : diagram_structs) {
+
             cc_manager.Reset();
             cc_manager.Build(
                 diag_struct.vertices, !diag_struct.include_disconnected
@@ -43,9 +47,15 @@ int main(int argc, char** argv) {
 
             n_diags_total += n_diags;
 
-            const auto& expr = cc_manager.GetLatexExpressions(true);
+            string expr;
+            if (format != "einsum") {
+                expr = cc_manager.GetLatexExpressions(true);
+            }
+            else if (format == "einsum") {
+                expr = cc_manager.GetEinsumExpressions();
+            }
             if (expr.size()==0) continue;
-            cout << expr << endl;
+            cout << expr;
         }
         if (0==rank) {
             cout << "Total number of diagrams generated: " << n_diags_total << endl << endl;
@@ -54,7 +64,7 @@ int main(int argc, char** argv) {
 
 
     } else if (rank == 0) {
-        cout << "Usage: ./Main.exe <input-file>" << endl;
+        cout << "Usage: ./Main.exe <input-file> [latex|einsum]" << endl;
     }
 
     

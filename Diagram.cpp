@@ -86,6 +86,10 @@ string Diagram::GetDiagramExpression(bool show_ext) const {
     return this->FindDiagramLatexExpression(show_ext);
 }
 
+string Diagram::GetEinsumExpression(const string& storage_convention) const {
+    return this->FindOptEinsumExpression(storage_convention);
+}
+
 
 string Diagram::GetSymmetryFactorString() const { 
     return (symmetry_factor>1) ? "\\frac{1}{" + std::to_string(symmetry_factor) + "} " : ""; 

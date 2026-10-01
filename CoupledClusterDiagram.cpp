@@ -364,6 +364,44 @@ string CoupledClusterDiagram::FindDiagramLatexExpression(
     return this->GetExpressionFromWick();
 }
 
+
+
+string CoupledClusterDiagram::FindOptEinsumExpression(
+    const string& storage_convention
+    ) const {
+
+    if (!wick->Ready()) {
+        return "";
+    }
+
+    bool show_external = true;
+    string sign_expr, contraction_string, tensor_arguments;
+    string output_name, perm_str, sum_indices_str;
+
+    wick->GetEinsumString(
+        contraction_string, tensor_arguments, output_name, perm_str,
+        sign_expr, sum_indices_str, show_external, storage_convention
+    );
+    if (output_name.empty() || contraction_string.empty()) {
+        return "";
+    }
+
+    string tmp = output_name + " += " + sign_expr;
+    if (symmetry_factor > 1) {
+        std::ostringstream coefficient;
+        coefficient << 1.0 / static_cast<double>(symmetry_factor);
+        tmp += coefficient.str() + " * ";
+    }
+    tmp += "contract('" + contraction_string + "'";
+    if (!tensor_arguments.empty()) {
+        tmp += ", " + tensor_arguments;
+    }
+    tmp += ")";
+    return tmp;
+}
+
+
+
 // FM: One can cancel some equivalent amplitudes in the symmetry factor by removing permutation opetaors
 // See Bartlett, 10.2, Fig. 10.1, Rule 10.
 int CoupledClusterDiagram::FindEquivalentAmplitudesFactor() const {
