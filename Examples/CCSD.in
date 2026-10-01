@@ -16,6 +16,13 @@ Vertex {
 }
 
 Vertex {
+    name = W
+    type = (3,3)
+    symbol = w
+    Hvertex = true
+}
+
+Vertex {
     name = T1
     type = p,h
     symbol = t

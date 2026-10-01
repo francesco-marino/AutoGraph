@@ -388,6 +388,8 @@ bool CoupledClusterDiagramManager::CanVerticesConnect(int i, int j) const {
     return true;
 }
 
+// Check whether the present configuration of vertices is admissible
+// and may produce a non-zero number of diagrams.
 bool CoupledClusterDiagramManager::CheckVertices() const {
     
     const Vertex* hamiltonian = nullptr;

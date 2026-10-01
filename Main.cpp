@@ -25,7 +25,6 @@ int main(int argc, char** argv) {
         config_reader.Read();
 
         vector<DiagramSpecification> diagram_structs = config_reader.GetDiagramStructs();
-        cout << "Number of diagram structures read from config: " << diagram_structs.size() << endl;
         CoupledClusterDiagramManager cc_manager;
         
         int n_diags = 0;

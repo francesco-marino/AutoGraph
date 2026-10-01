@@ -14,8 +14,8 @@ typedef arma::Mat<int> IntMat;
 
 class Vertex;
 
-const vector<string> Particle_inds = {"a", "b", "c", "d", "e", "f", "g", "h", "A", "B", "C", "D"};
-const vector<string> Hole_inds     = {"i", "j", "k", "l", "m", "n", "o", "p", "I", "J", "K", "L"};
+const vector<string> Particle_inds = {"a", "b", "c", "d", "e", "f", "g", "h", "A", "B", "C", "D", "E", "F", "G"};
+const vector<string> Hole_inds     = {"i", "j", "k", "l", "m", "n", "o", "p", "I", "J", "K", "L", "M", "N", "O"};
 const vector<string> Generic_inds  = {"q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"};
 
 

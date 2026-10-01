@@ -1,11 +1,12 @@
-// CCSDT-1 with a normal-ordered two-body Hamiltonian.
+//
+// Hamiltonian
+//
 
 Vertex {
     name = F
     type = (1,1)
     symbol = f
     Hvertex = true
-    external = false
 }
 
 Vertex {
@@ -13,7 +14,6 @@ Vertex {
     type = (2,2)
     symbol = v
     Hvertex = true
-    external = false
 }
 
 Vertex {
@@ -21,55 +21,69 @@ Vertex {
     type = (3,3)
     symbol = w
     Hvertex = true
-    external = false
 }
 
+Vertex {
+    name = Ham2b
+    vertices = [F, V]
+}
+
+Vertex {
+    name = Ham3b
+    vertices = [F, V, W]
+}
+
+
+
+//
+// Cluster amplitudes 
+//
 
 Vertex {
     name = T1
     type = p,h
     symbol = t
-    Hvertex = false
-    external = false
 }
 
 Vertex {
     name = T2
     type = pp,hh
     symbol = t
-    Hvertex = false
-    external = false
 }
 
 Vertex {
     name = T3
     type = ppp,hhh
     symbol = t
-    Hvertex = false
-    external = false
 }
 
 Vertex {
     name = T4
     type = pppp,hhhh
     symbol = t
-    Hvertex = false
-    external = false
 }
 
 Vertex {
-    name = E
-    type = ,
-    symbol = E
-    Hvertex = false
-    external = false
+    name = T5
+    type = ppppp,hhhhh
+    symbol = t
 }
+
+Vertex {
+    name = T6
+    type = pppppp,hhhhhh
+    symbol = t
+}
+
+
+//
+// External vertices
+//
 
 Vertex {
     name = S
     type = p,h
     symbol = S
-    Hvertex = false
     external = true
 }
 
@@ -77,7 +91,6 @@ Vertex {
     name = D
     type = pp,hh
     symbol = D
-    Hvertex = false
     external = true
 }
 
@@ -85,46 +98,35 @@ Vertex {
     name = T
     type = ppp,hhh
     symbol = T
-    Hvertex = false
     external = true
 }
 
 Vertex {
     name = Q
     type = pppp,hhhh
-    symbol = T
-    Hvertex = false
+    symbol = Q
     external = true
 }
 
-ExponentialOperator {
-    name = Ccsd
-    vertices = [T1, T2]
-}
-
-// CCSDT-1: retain at most one copy of the highest-level cluster vertex T3.
-ExponentialOperator {
-    name = Ccsdt1
-    vertices = [T1, T2, T3]
-    max_number = 1
-}
-
-// Full CCSDT
-ExponentialOperator {
-    name = Ccsdt
-    vertices = [T1, T2, T3]
-}
-
-ExponentialOperator {
-    name = Ccsdtq
-    vertices = [T1, T2, T3, T4]
+Vertex {
+    name = P
+    type = ppppp,hhhhh
+    symbol = P
+    external = true
 }
 
 Vertex {
-    name = Ham
-    vertices = [F, V]
+    name = H
+    type = pppppp,hhhhhh
+    symbol = H
+    external = true
 }
 
+// Assembling external vertices
+Vertex {
+    name = OutCcd
+    vertices = [0, D]
+}
 
 Vertex {
     name = OutCcsd
@@ -136,8 +138,69 @@ Vertex {
     vertices = [0, S, D, T]
 }
 
+Vertex {
+    name = OutCcsdtq
+    vertices = [0, S, D, T, Q]
+}
+
+Vertex {
+    name = OutCcsdtqp
+    vertices = [0, S, D, T, Q, P]
+}
+
+Vertex {
+    name = OutCcsdtqph
+    vertices = [0, S, D, T, Q, P, H]
+}
+
+//
+// Exponential operators
+//
+
+ExponentialOperator {
+    name = Ccd
+    vertices = T2
+}
+
+ExponentialOperator {
+    name = Ccsd
+    vertices = [T1, T2]
+}
+
+ExponentialOperator {
+    name = Ccsdt
+    vertices = [T1, T2, T3]
+}
+
+Vertex {
+    name = Ccsdt1
+    vertices = [Ccsd, T3]
+}
+
+
+ExponentialOperator {
+    name = Ccsdtq
+    vertices = [T1, T2, T3, T4]
+}
+
+ExponentialOperator {
+    name = Ccsdtqp
+    vertices = [T1, T2, T3, T4, T5]
+}
+
+ExponentialOperator {
+    name = Ccsdtqph
+    vertices = [T1, T2, T3, T4, T5, T6]
+}
+
+
+// 
+// Coupled-cluster equations: vary H between Ham2b and Ham3b and choose truncation level,
+// up to 5p5h contributions (CCSDTQ) 
+//
+
 Diagram {
-    out = OutCcsdt
-    H = Ham
+    out  = OutCcsdt
+    H    = Ham2b
     ampl = Ccsdt
 }
