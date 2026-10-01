@@ -23,7 +23,7 @@ package (e.g., \texttt{libarmadillo-dev} on Debian or Ubuntu) together with
 the MPI and linear-algebra dependencies selected by the GNU makefile.  The
 directory \texttt{Makefiles} contains two build profiles:
 \texttt{makefile\_GNU} for GNU/OpenMPI Linux systems and
-\texttt{makefile\_g100} for the Intel/MKL environment on CINECA Galileo 100.
+\texttt{makefile\_dial3} for the Intel/MKL environment on DIRAC DiAL3.
 The former can be used to compile and run the CCSD example as follows.
 
 \begin{lstlisting}[language={},caption={Compilation and execution of the
@@ -33,13 +33,14 @@ make -f Makefiles/makefile_GNU
 ./Main.exe Examples/CCSD.in
 \end{lstlisting}
 
-For Galileo 100, the required compiler and Armadillo modules are recorded as
-comments in \texttt{Makefiles/makefile\_g100}; after loading them, compile
-with \texttt{make -f Makefiles/makefile\_g100}.  The root-level
-\texttt{Makefile\_WSL} remains as a compatibility entry point for the GNU
-profile.  The makefiles record the compiler and linker settings used for the
-tested configurations and may need a small local adjustment for a different
-compiler, MPI installation, or library module.  The final command prints the
-generated \LaTeX{} expressions and the total number of diagrams.  The
-versioned input \texttt{Examples/CCSD.in} and its corresponding output
-\texttt{Examples/CCSD.out} provide a reproducible reference calculation.
+For DiAL3, load \texttt{intel-oneapi/2022.1.2}, set
+\texttt{ARMADILLO\_HOME} to a local Armadillo installation, and compile with
+\texttt{make -f Makefiles/makefile\_dial3
+ARMADILLO\_HOME=/path/to/armadillo}.  The root-level \texttt{Makefile\_WSL}
+remains as a compatibility entry point for the GNU profile.  The makefiles
+record compiler and linker settings for their respective configurations and may
+need a small local adjustment for a different compiler, MPI installation, or
+library module.  The final command prints the generated \LaTeX{} expressions
+and the total number of diagrams.  The versioned input \texttt{Examples/CCSD.in}
+and its corresponding output \texttt{Examples/CCSD.out} provide a reproducible
+reference calculation.
