@@ -1057,7 +1057,7 @@ void Wick::GetEinsumString(
         if (i!=tensors.size()-1) tensor_arguments += ", ";
     }
     output_name = (external_cluster != nullptr)
-        ? external_cluster->GetEinsumTensorString(normalized_convention) : "";
+        ? external_cluster->GetEinsumTensorString(normalized_convention) : "E";
 
     permutation_string  = this->GetPermutationString();
     sign_string         = this->GetSignString();
