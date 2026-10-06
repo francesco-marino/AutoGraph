@@ -1,0 +1,17 @@
+# GNU toolchain build for Ubuntu/WSL.
+# Dependencies: OpenMPI, Armadillo, OpenBLAS, and LAPACK development packages.
+
+ARMADILLO_INC ?= /usr/include
+ARMADILLO_LINK ?= -larmadillo -lopenblas -llapack
+ARMA_FLAGS ?=
+
+EXE ?= Main
+OLEVEL ?= -O3
+ARCH ?= -march=native
+
+CXX = mpicxx
+CXXFLAGS = -std=c++20 -fopenmp -DUSE_CBLAS
+LINK = $(OLEVEL) -fopenmp -pthread -lgfortran $(ARMADILLO_LINK)
+
+DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
+include $(DIR)makefile.common

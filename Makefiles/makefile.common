@@ -1,0 +1,35 @@
+CXXFLAGS_ALL = $(CXXFLAGS) $(OLEVEL) $(ARCH) $(ARMA_FLAGS) $(if $(ARMADILLO_INC),-I$(ARMADILLO_INC))
+DEPFLAGS = -MMD -MP
+
+coupled_cluster_objs = CoupledClusterDiagram.o
+cpp_objects = Main.o Vertex.o Parser.o DataStructures.o Wick.o Config.o \
+	DiagramManager.o Diagram.o Parallel.o $(coupled_cluster_objs)
+dependency_files = $(cpp_objects:.o=.d)
+
+.PHONY: all clean
+
+all: $(EXE).exe
+
+$(EXE).exe: $(cpp_objects)
+	$(CXX) $(CXXFLAGS_ALL) -o $@ $(cpp_objects) $(LINK)
+
+%.o: %.cpp
+	$(CXX) $(CXXFLAGS_ALL) $(DEPFLAGS) -c $< -o $@
+
+Main.o: Main.cpp CoupledClusterDiagram.h Config.h DiagramManager.h Parallel.h Vertex.h
+CoupledClusterDiagram.o: CoupledClusterDiagram.cpp CoupledClusterDiagram.h Diagram.h DiagramManager.h
+Config.o: Config.cpp Config.h CoupledClusterDiagram.h Vertex.h
+DataStructures.o: DataStructures.cpp DataStructures.h
+Diagram.o: Diagram.cpp Diagram.h Vertex.h Wick.h
+DiagramManager.o: DiagramManager.cpp DiagramManager.h DataStructures.h Diagram.h Parallel.h Vertex.h
+Parallel.o: Parallel.cpp Parallel.h
+Parser.o: Parser.cpp Parser.h
+Vertex.o: Vertex.cpp Vertex.h Parser.h
+Wick.o: Wick.cpp Wick.h Vertex.h
+
+clean:
+	rm -f *.o *.d *.mod *~ $(EXE).exe
+
+ifneq ($(filter clean,$(MAKECMDGOALS)),clean)
+-include $(dependency_files)
+endif
