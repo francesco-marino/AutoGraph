@@ -1,0 +1,94 @@
+//
+// Lambda equations
+// <\Phi_0|(1+\Lambda) \bar{H} = 0
+// They are expressed in terms of \bar{H}.
+// 
+
+Vertex {
+    name = F
+    type = (1,1)
+    symbol = f
+    Hvertex = true
+}
+
+Vertex {
+    name = V
+    type = (2,2)
+    symbol = v
+    Hvertex = true
+}
+
+Vertex {
+    name = W
+    type = (3,3)
+    symbol = w
+    Hvertex = true
+}
+
+Vertex {
+    name = L1
+    type = h,p
+    symbol = l
+}
+
+Vertex {
+    name = L2
+    type = hh,pp
+    symbol = l
+}
+
+Vertex {
+    name = L3
+    type = hhh,ppp
+    symbol = l
+}
+
+
+Vertex {
+    name = S
+    type = h,p
+    symbol = S
+    external = true
+}
+
+Vertex {
+    name = D
+    type = hh,pp
+    symbol = D
+    external = true
+}
+
+Vertex {
+    name = T
+    type = hhh,ppp
+    symbol = T
+    external = true
+}
+
+
+Vertex {
+    name = Ham2b
+    vertices = [F, V]
+}
+
+Vertex {
+    name = Ham3b
+    vertices = [F, V, W]
+}
+
+Vertex {
+    name = OutSd
+    vertices = [S, D]
+}
+
+Vertex {
+    name = LambdaSd
+    vertices = [0, L1, L2]
+}
+
+
+Diagram {
+    out = OutSd
+    H = Ham2b
+    ampl = LambdaSd
+}

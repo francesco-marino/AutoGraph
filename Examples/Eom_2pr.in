@@ -7,7 +7,6 @@ Vertex {
     type = (1,1)
     symbol = f
     Hvertex = true
-    external = false
 }
 
 Vertex {
@@ -15,7 +14,6 @@ Vertex {
     type = (2,2)
     symbol = v
     Hvertex = true
-    external = false
 }
 
 Vertex {
@@ -26,65 +24,100 @@ Vertex {
     external = false
 }
 
+
+// Amplitudes 
+
 Vertex {
     name = R1
     type = ,hh
     symbol = r
-    Hvertex = false
-    external = false
 }
 
 Vertex {
     name = R2
     type = p,hhh
     symbol = r
-    Hvertex = false
-    external = false
+}
+
+Vertex {
+    name = L1
+    type = hh,
+    symbol = l
+}
+
+Vertex {
+    name = L2
+    type = hhh,p
+    symbol = l
 }
 
 
-// External 
+
+// External lines
+
 Vertex {
-    name = D1
+    name = OutR1
     type = ,hh
-    symbol = D
-    Hvertex = false
+    symbol = OutR
     external = true
 }
 
 Vertex {
-    name = D2
+    name = OutR2
     type = p,hhh
-    symbol = D
-    Hvertex = false
+    symbol = OutR
     external = true
 }
 
 Vertex {
-    name = Out
-    vertices = [D1, D2]
+    name = OutL1
+    type = hh,
+    symbol = OutL
+    external = true
 }
 
 Vertex {
-    name = Hset
+    name = OutL2
+    type = hhh,p
+    symbol = OutL
+    external = true
+}
+
+Vertex {
+    name = Ham2b
     vertices = [F, V]
 }
 
 Vertex {
-    name = Rset
+    name = Out1p3h
+    vertices = [OutR1, OutR2]
+}
+
+Vertex {
+    name = Out3h1p
+    vertices = [OutL1, OutL2]
+}
+
+Vertex {
+    name = Rampls1p3h
     vertices = [R1, R2]
 }
 
+Vertex {
+    name = Lampls3h1h
+    vertices = [L1, L2]
+}
+
 Diagram {
-    out  = Out
-    H    = Hset
-    ampl = Rset
+    out  = Out1p3h
+    H    = Ham2b
+    ampl = Rampls1p3h
     include_disconnected = false
 }
 
 Diagram {
-    out  = D2
-    H    = W
-    ampl = Rset
-    include_disconnected = false
+    out  = Out3h1p
+    H    = Ham2b
+    ampl = Lampls3h1h
+    include_disconnected = true
 }
