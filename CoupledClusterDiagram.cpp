@@ -1,7 +1,10 @@
+#include <algorithm>
 #include <iostream>
 #include <queue>
+#include <sstream>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 #include "CoupledClusterDiagram.h"
 #include "Diagram.h"
@@ -30,13 +33,16 @@ void ExponentialOperator::SetMaxNumber(int max_number_in) {
     max_number = max_number_in;
 }
 
-vector< vector<Vertex> > ExponentialOperator::GetVertexProducts(bool include_3n) const {
+vector< vector<Vertex> > ExponentialOperator::GetVertexProducts(int max_order) const {
     if (max_level == 0) {
         return {};
     }
 
-    // The max. number of terms in the exponential is determined by the number of legs of the Hamiltonian.
-    const int max_order = include_3n ? 6 : 4;
+    if (max_order < 0) {
+        throw std::runtime_error("ExponentialOperator maximum product order must be non-negative.");
+    }
+
+    // The maximum product order is determined by the Hamiltonian truncation.
     vector< vector<Vertex> > products;
 
     for (int order = 0; order <= max_order; ++order) {
@@ -192,8 +198,16 @@ std::string CoupledClusterDiagram::GetVertexString() const {
 // Determine the expression of the diagram using Wick's theorem.
 // The contraction pattern is determined by the adjacency matrix.
 string CoupledClusterDiagram::GetExpressionFromWick() const {
+    if (!ComputeWickContraction()) { return "";}
+    return AssembleWickExpression();
+}
+
+bool CoupledClusterDiagram::ComputeWickContraction() const {
     
-    Wick wick;
+    if (!wick) {
+        return false;
+    }
+
     IntMat adj_matrix = this->GetAdjacencyMatrix();
     vector< shared_ptr<Vertex> > vertices = this->GetVertices();
 
@@ -204,7 +218,7 @@ string CoupledClusterDiagram::GetExpressionFromWick() const {
     for (string gg : Generic_inds)  g_names.push(gg);
     for (string pp : Particle_inds) g_names.push(pp);
 
-    wick.Reset();
+    wick->Reset();
 
     // cout << "Diagram : " << this->GetIdentifier() << "\n";
 
@@ -250,7 +264,7 @@ string CoupledClusterDiagram::GetExpressionFromWick() const {
                 g_names.pop();
             }
             else if (!vertex->HasMbSignature()) {
-                if (g_names.empty()) { cout << "Error: ran out of generic names." << endl; return ""; }
+                if (g_names.empty()) { cout << "Error: ran out of generic names." << endl; return false; }
                 vertex_string += g_names.front();
                 g_names.pop();
             }
@@ -266,17 +280,17 @@ string CoupledClusterDiagram::GetExpressionFromWick() const {
                 }
 
                 if (type == "p") {
-                    if (p_names.empty()) { cout << "Error: ran out of particle names." << endl; return ""; }
+                    if (p_names.empty()) { cout << "Error: ran out of particle names." << endl; return false; }
                     vertex_string += p_names.front();
                     p_names.pop();
                 }
                 else if (type == "h") {
-                    if (h_names.empty()) { cout << "Error: ran out of hole names." << endl; return ""; }
+                    if (h_names.empty()) { cout << "Error: ran out of hole names." << endl; return false; }
                     vertex_string += h_names.front();
                     h_names.pop();
                 }    
                 else if (type == "a") {
-                    if (g_names.empty()) { cout << "Error: ran out of generic names." << endl; return ""; }
+                    if (g_names.empty()) { cout << "Error: ran out of generic names." << endl; return false; }
                     vertex_string += g_names.front();
                     g_names.pop();
                 } 
@@ -295,29 +309,39 @@ string CoupledClusterDiagram::GetExpressionFromWick() const {
         // cout << "Vertex : " << vertex->GetName() << ", vertex_string = " << vertex_string << endl;
 
         MbOp = make_shared<MbOperator>(vertex_string, vertex);
-        wick.AddOperatorString(MbOp);
+        wick->AddOperatorString(MbOp);
             
     }
 
     // Perform contraction based on adjacency matrix
-    if (!wick.Contract(permuted_adj_matrix)) {
-        return "";
+    if (!wick->Contract(permuted_adj_matrix)) {
+        return false;
     }
 
     // An ex-post check on the diagram signature. If it does not match, we return an empty string and print a warning.
-    if (!wick.HasMatchingSignature()) {
+    if (!wick->HasMatchingSignature()) {
         //cout << "Warning: Diagram " << this->GetIdentifier() << " has no matching signature" << endl;
+        return false;
+    }
+
+    return true;
+}
+
+
+string CoupledClusterDiagram::AssembleWickExpression() const {
+
+    if (!wick->Ready()) {
         return "";
     }
 
     bool show_external = true;
     string sign_expr, diag_expr, perm_str, symm_str, sum_indices_str;
 
-    wick.GetDiagramStrings(diag_expr, perm_str, sign_expr, symm_str, sum_indices_str, show_external);
+    wick->GetDiagramStrings(diag_expr, perm_str, sign_expr, symm_str, sum_indices_str, show_external);
     symm_str  = this->GetSymmetryFactorString();
     
     size_t eq_pos = diag_expr.find('=');
-     if (eq_pos == string::npos) eq_pos == 0;
+    if (eq_pos == string::npos) eq_pos == 0;
     
     
     if (sum_indices_str.size()>0) diag_expr.insert(eq_pos + 1, "\\sum_{" + sum_indices_str + "} "); 
@@ -343,6 +367,49 @@ string CoupledClusterDiagram::FindDiagramLatexExpression(
     return this->GetExpressionFromWick();
 }
 
+
+
+string CoupledClusterDiagram::FindOptEinsumExpression(
+    const string& storage_convention
+    ) const {
+
+    if (!wick->Ready()) {
+        return "";
+    }
+
+    bool show_external = true;
+    string sign_expr, contraction_string, tensor_arguments;
+    string output_name, sum_indices_str;
+    vector<string> bra_ket_perm;
+
+    wick->GetEinsumString(
+        contraction_string, tensor_arguments, output_name,
+        bra_ket_perm,
+        sign_expr, sum_indices_str, show_external, storage_convention
+    );
+    if (output_name.empty() || contraction_string.empty()) {
+        return "";
+    }
+
+    string rhs = sign_expr;
+    if (symmetry_factor > 1) {
+        std::ostringstream coefficient;
+        coefficient << 1.0 / static_cast<double>(symmetry_factor);
+        rhs += coefficient.str() + " * ";
+    }
+    rhs += "contract('" + contraction_string + "'";
+    if (!tensor_arguments.empty()) {
+        rhs += ", " + tensor_arguments;
+    }
+    rhs += ")";
+
+    rhs = wick->WrapEinsumPermutationOperators(rhs, bra_ket_perm);
+
+    return output_name + " += " + rhs;
+}
+
+
+
 // FM: One can cancel some equivalent amplitudes in the symmetry factor by removing permutation opetaors
 // See Bartlett, 10.2, Fig. 10.1, Rule 10.
 int CoupledClusterDiagram::FindEquivalentAmplitudesFactor() const {
@@ -367,6 +434,8 @@ bool CoupledClusterDiagramManager::CanVerticesConnect(int i, int j) const {
     return true;
 }
 
+// Check whether the present configuration of vertices is admissible
+// and may produce a non-zero number of diagrams.
 bool CoupledClusterDiagramManager::CheckVertices() const {
     
     const Vertex* hamiltonian = nullptr;

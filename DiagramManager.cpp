@@ -299,6 +299,18 @@ string DiagramManager::GetLatexExpressions(bool show_ext) const {
     return tmp;
 }
 
+
+string DiagramManager::GetEinsumExpressions(const string& storage_convention) const {
+    string tmp;
+    for (const auto& diag: diagrams) {
+        if (!diag->CanGenerateLatexExpr()) continue;
+        string tmp_expr = diag->GetEinsumExpression(storage_convention);
+        if (tmp_expr.empty()) continue;
+        tmp += tmp_expr + "\n";
+    }
+    return tmp;
+}
+
 void DiagramManager::Cleanup() {
     vertices.clear();
     connection_allowed.clear();

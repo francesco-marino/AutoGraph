@@ -19,6 +19,7 @@ Diagram::Diagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices
 
 void Diagram::InitNull() {
     Cleanup();
+    wick = std::make_shared<Wick>();
     GetMpiRank(ntasks, rank);
     type = "Generic";
 }
@@ -85,6 +86,10 @@ string Diagram::GetDiagramExpression(bool show_ext) const {
     return this->FindDiagramLatexExpression(show_ext);
 }
 
+string Diagram::GetEinsumExpression(const string& storage_convention) const {
+    return this->FindOptEinsumExpression(storage_convention);
+}
+
 
 string Diagram::GetSymmetryFactorString() const { 
     return (symmetry_factor>1) ? "\\frac{1}{" + std::to_string(symmetry_factor) + "} " : ""; 
@@ -93,6 +98,7 @@ string Diagram::GetSymmetryFactorString() const {
 
 void Diagram::Cleanup() {
     vertices.clear();
+    wick.reset();
     adjacency_matrix.clear();
     is_connected = false;
     is_valid = true;

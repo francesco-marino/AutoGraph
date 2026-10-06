@@ -1,0 +1,162 @@
+Reading input from file: Examples/CCSD_3N.in
+Number of diagram structures read from config: 174
+E =  \sum_{ai} f^{i}_{a} t^{a}_{i}   \\
+
+E =  \frac{1}{4} \sum_{abij} v^{ij}_{ab} t^{ab}_{ij}   \\
+
+E =  \frac{1}{2} \sum_{abij} v^{ij}_{ab} t^{a}_{i} t^{b}_{j}   \\
+
+E =  \frac{1}{4} \sum_{abcijk} w^{ijk}_{abc} t^{a}_{i} t^{bc}_{jk}   \\
+
+E =  \frac{1}{6} \sum_{abcijk} w^{ijk}_{abc} t^{a}_{i} t^{b}_{j} t^{c}_{k}   \\
+
+S^{a}_{i} =   f^{a}_{i}   \\
+
+S^{a}_{i} =  \sum_{cj}  f^{j}_{c} t^{ac}_{ij}   \\
+
+S^{a}_{i} =  \sum_{b}  f^{a}_{b} t^{b}_{i}   \\
+S^{a}_{i} = - \sum_{j}  f^{j}_{i} t^{a}_{j}   \\
+
+S^{a}_{i} = - \sum_{bk}  f^{k}_{b} t^{b}_{i} t^{a}_{k}   \\
+
+S^{a}_{i} =  \frac{1}{2} \sum_{bcj}  v^{aj}_{bc} t^{bc}_{ij}   \\
+S^{a}_{i} =  \frac{1}{2} \sum_{cjk}  v^{jk}_{ci} t^{ac}_{jk}   \\
+
+S^{a}_{i} = - \sum_{bj}  v^{aj}_{bi} t^{b}_{j}   \\
+
+S^{a}_{i} = - \frac{1}{2} \sum_{bdkl}  v^{kl}_{bd} t^{b}_{i} t^{ad}_{kl}   \\
+S^{a}_{i} = - \frac{1}{2} \sum_{cdjk}  v^{jk}_{cd} t^{a}_{j} t^{cd}_{ik}   \\
+S^{a}_{i} =  \sum_{bdjk}  v^{jk}_{bd} t^{b}_{j} t^{ad}_{ik}   \\
+
+S^{a}_{i} = - \sum_{bcj}  v^{aj}_{bc} t^{b}_{j} t^{c}_{i}   \\
+S^{a}_{i} = - \sum_{bjk}  v^{jk}_{bi} t^{b}_{j} t^{a}_{k}   \\
+
+S^{a}_{i} = - \sum_{bcjl}  v^{jl}_{bc} t^{b}_{j} t^{c}_{i} t^{a}_{l}   \\
+
+S^{a}_{i} =  \frac{1}{4} \sum_{bcjk}  w^{ajk}_{bci} t^{bc}_{jk}   \\
+
+S^{a}_{i} =  \frac{1}{4} \sum_{bcejlm}  w^{jlm}_{bce} t^{bc}_{ij} t^{ae}_{lm}   \\
+S^{a}_{i} =  \frac{1}{4} \sum_{bcejkl}  w^{jkl}_{bce} t^{bc}_{jk} t^{ae}_{il}   \\
+
+S^{a}_{i} =  \frac{1}{4} \sum_{bcdkl}  w^{akl}_{bcd} t^{b}_{i} t^{cd}_{kl}   \\
+S^{a}_{i} = - \frac{1}{2} \sum_{bcdjk}  w^{ajk}_{bcd} t^{b}_{j} t^{cd}_{ik}   \\
+S^{a}_{i} = - \frac{1}{4} \sum_{cdjkl}  w^{jkl}_{cdi} t^{a}_{j} t^{cd}_{kl}   \\
+S^{a}_{i} =  \frac{1}{2} \sum_{bdjkl}  w^{jkl}_{bdi} t^{b}_{j} t^{ad}_{kl}   \\
+
+S^{a}_{i} =  \frac{1}{2} \sum_{bcjk}  w^{ajk}_{bci} t^{b}_{j} t^{c}_{k}   \\
+
+S^{a}_{i} = - \frac{1}{4} \sum_{bdeklm}  w^{klm}_{bde} t^{b}_{i} t^{a}_{k} t^{de}_{lm}   \\
+S^{a}_{i} = - \frac{1}{2} \sum_{bcejlm}  w^{jlm}_{bce} t^{b}_{j} t^{c}_{i} t^{ae}_{lm}   \\
+S^{a}_{i} = - \frac{1}{2} \sum_{bdejkl}  w^{jkl}_{bde} t^{b}_{j} t^{a}_{k} t^{de}_{il}   \\
+S^{a}_{i} =  \frac{1}{2} \sum_{bcejkl}  w^{jkl}_{bce} t^{b}_{j} t^{c}_{k} t^{ae}_{il}   \\
+
+S^{a}_{i} =  \frac{1}{2} \sum_{bcdjk}  w^{ajk}_{bcd} t^{b}_{j} t^{c}_{k} t^{d}_{i}   \\
+S^{a}_{i} = - \frac{1}{2} \sum_{bcjkl}  w^{jkl}_{bci} t^{b}_{j} t^{c}_{k} t^{a}_{l}   \\
+
+S^{a}_{i} = - \frac{1}{2} \sum_{bcdjkm}  w^{jkm}_{bcd} t^{b}_{j} t^{c}_{k} t^{d}_{i} t^{a}_{m}   \\
+
+D^{ab}_{ij} =  P(ba) \sum_{d}  f^{b}_{d} t^{ad}_{ij}   \\
+D^{ab}_{ij} =  P(ij) \sum_{k}  f^{k}_{i} t^{ab}_{jk}   \\
+
+D^{ab}_{ij} =  P(ij) \sum_{cl}  f^{l}_{c} t^{c}_{i} t^{ab}_{jl}   \\
+D^{ab}_{ij} = - P(ba) \sum_{ek}  f^{k}_{e} t^{b}_{k} t^{ae}_{ij}   \\
+
+D^{ab}_{ij} =   v^{ab}_{ij}   \\
+
+D^{ab}_{ij} =  \frac{1}{2} \sum_{cd}  v^{ab}_{cd} t^{cd}_{ij}   \\
+D^{ab}_{ij} =  P(ij) P(ba) \sum_{dk}  v^{bk}_{di} t^{ad}_{jk}   \\
+D^{ab}_{ij} =  \frac{1}{2} \sum_{kl}  v^{kl}_{ij} t^{ab}_{kl}   \\
+
+D^{ab}_{ij} = - P(ij) \sum_{c}  v^{ab}_{ci} t^{c}_{j}   \\
+D^{ab}_{ij} =  P(ba) \sum_{k}  v^{bk}_{ij} t^{a}_{k}   \\
+
+D^{ab}_{ij} =  \frac{1}{4} \sum_{cdmn}  v^{mn}_{cd} t^{cd}_{ij} t^{ab}_{mn}   \\
+D^{ab}_{ij} = - \frac{1}{2} P(ij) P(ba) \sum_{dfkm}  v^{km}_{df} t^{bd}_{ik} t^{af}_{jm}   \\
+D^{ab}_{ij} = - \frac{1}{2} P(ij) \sum_{cdkm}  v^{km}_{cd} t^{cd}_{ik} t^{ab}_{jm}   \\
+D^{ab}_{ij} =  \frac{1}{2} P(ba) \sum_{dfkl}  v^{kl}_{df} t^{bd}_{kl} t^{af}_{ij}   \\
+
+D^{ab}_{ij} = - P(ij) P(ba) \sum_{cel}  v^{bl}_{ce} t^{c}_{i} t^{ae}_{jl}   \\
+D^{ab}_{ij} = - \frac{1}{2} P(ij) \sum_{clm}  v^{lm}_{ci} t^{c}_{j} t^{ab}_{lm}   \\
+D^{ab}_{ij} =  \frac{1}{2} P(ba) \sum_{dek}  v^{bk}_{de} t^{a}_{k} t^{de}_{ij}   \\
+D^{ab}_{ij} = - P(ba) \sum_{cek}  v^{bk}_{ce} t^{c}_{k} t^{ae}_{ij}   \\
+D^{ab}_{ij} = - P(ij) P(ba) \sum_{ekl}  v^{kl}_{ei} t^{b}_{k} t^{ae}_{jl}   \\
+D^{ab}_{ij} =  P(ij) \sum_{ckl}  v^{kl}_{ci} t^{c}_{k} t^{ab}_{jl}   \\
+
+D^{ab}_{ij} =  \frac{1}{2} P(ij) \sum_{cd}  v^{ab}_{cd} t^{c}_{i} t^{d}_{j}   \\
+D^{ab}_{ij} = - P(ij) P(ba) \sum_{cl}  v^{bl}_{ci} t^{c}_{j} t^{a}_{l}   \\
+D^{ab}_{ij} = - \frac{1}{2} P(ba) \sum_{kl}  v^{kl}_{ij} t^{b}_{k} t^{a}_{l}   \\
+
+D^{ab}_{ij} =  \frac{1}{4} P(ij) \sum_{cdmn}  v^{mn}_{cd} t^{c}_{i} t^{d}_{j} t^{ab}_{mn}   \\
+D^{ab}_{ij} =  P(ij) P(ba) \sum_{cflm}  v^{lm}_{cf} t^{c}_{i} t^{b}_{l} t^{af}_{jm}   \\
+D^{ab}_{ij} =  P(ij) \sum_{cdkm}  v^{km}_{cd} t^{c}_{k} t^{d}_{i} t^{ab}_{jm}   \\
+D^{ab}_{ij} = - \frac{1}{4} P(ba) \sum_{efkl}  v^{kl}_{ef} t^{b}_{k} t^{a}_{l} t^{ef}_{ij}   \\
+D^{ab}_{ij} = - P(ba) \sum_{cfkl}  v^{kl}_{cf} t^{c}_{k} t^{b}_{l} t^{af}_{ij}   \\
+
+D^{ab}_{ij} =  \frac{1}{2} P(ij) P(ba) \sum_{cdm}  v^{bm}_{cd} t^{c}_{i} t^{d}_{j} t^{a}_{m}   \\
+D^{ab}_{ij} =  \frac{1}{2} P(ij) P(ba) \sum_{clm}  v^{lm}_{ci} t^{c}_{j} t^{b}_{l} t^{a}_{m}   \\
+
+D^{ab}_{ij} = - \frac{1}{4} P(ij) P(ba) \sum_{cdmn}  v^{mn}_{cd} t^{c}_{i} t^{d}_{j} t^{b}_{m} t^{a}_{n}   \\
+
+D^{ab}_{ij} =  \frac{1}{2} P(ij) \sum_{cdk}  w^{abk}_{cdi} t^{cd}_{jk}   \\
+D^{ab}_{ij} =  \frac{1}{2} P(ba) \sum_{dkl}  w^{bkl}_{dij} t^{ad}_{kl}   \\
+
+D^{ab}_{ij} =  \sum_{ck}  w^{abk}_{cij} t^{c}_{k}   \\
+
+D^{ab}_{ij} = - \frac{1}{2} P(ij) P(ba) \sum_{cdfkm}  w^{bkm}_{cdf} t^{cd}_{ik} t^{af}_{jm}   \\
+D^{ab}_{ij} =  \frac{1}{4} P(ij) \sum_{cdkmn}  w^{kmn}_{cdi} t^{cd}_{jk} t^{ab}_{mn}   \\
+D^{ab}_{ij} =  \frac{1}{4} P(ba) \sum_{defkl}  w^{bkl}_{def} t^{ad}_{kl} t^{ef}_{ij}   \\
+D^{ab}_{ij} =  \frac{1}{4} P(ba) \sum_{cdfkl}  w^{bkl}_{cdf} t^{cd}_{kl} t^{af}_{ij}   \\
+D^{ab}_{ij} =  \frac{1}{2} P(ij) P(ba) \sum_{dfklm}  w^{klm}_{dfi} t^{bd}_{kl} t^{af}_{jm}   \\
+D^{ab}_{ij} =  \frac{1}{4} P(ij) \sum_{cdklm}  w^{klm}_{cdi} t^{cd}_{kl} t^{ab}_{jm}   \\
+
+D^{ab}_{ij} =  \frac{1}{2} P(ij) \sum_{cdel}  w^{abl}_{cde} t^{c}_{i} t^{de}_{jl}   \\
+D^{ab}_{ij} =  \frac{1}{2} P(ij) P(ba) \sum_{celm}  w^{blm}_{cei} t^{c}_{j} t^{ae}_{lm}   \\
+D^{ab}_{ij} =  \frac{1}{2} \sum_{cdek}  w^{abk}_{cde} t^{c}_{k} t^{de}_{ij}   \\
+D^{ab}_{ij} =  \frac{1}{2} P(ij) P(ba) \sum_{dekl}  w^{bkl}_{dei} t^{a}_{k} t^{de}_{jl}   \\
+D^{ab}_{ij} = - P(ij) P(ba) \sum_{cekl}  w^{bkl}_{cei} t^{c}_{k} t^{ae}_{jl}   \\
+D^{ab}_{ij} = - \frac{1}{2} P(ba) \sum_{eklm}  w^{klm}_{eij} t^{b}_{k} t^{ae}_{lm}   \\
+D^{ab}_{ij} =  \frac{1}{2} \sum_{cklm}  w^{klm}_{cij} t^{c}_{k} t^{ab}_{lm}   \\
+
+D^{ab}_{ij} = - P(ij) \sum_{cdk}  w^{abk}_{cdi} t^{c}_{k} t^{d}_{j}   \\
+D^{ab}_{ij} = - P(ba) \sum_{ckl}  w^{bkl}_{cij} t^{c}_{k} t^{a}_{l}   \\
+
+D^{ab}_{ij} =  \frac{1}{4} P(ij) \sum_{cdelno}  w^{lno}_{cde} t^{c}_{i} t^{de}_{jl} t^{ab}_{no}   \\
+D^{ab}_{ij} =  \frac{1}{2} P(ij) P(ba) \sum_{ceglmn}  w^{lmn}_{ceg} t^{c}_{i} t^{be}_{lm} t^{ag}_{jn}   \\
+D^{ab}_{ij} =  \frac{1}{4} P(ij) \sum_{cdelmn}  w^{lmn}_{cde} t^{c}_{i} t^{de}_{lm} t^{ab}_{jn}   \\
+D^{ab}_{ij} =  \frac{1}{4} \sum_{cdekno}  w^{kno}_{cde} t^{c}_{k} t^{de}_{ij} t^{ab}_{no}   \\
+D^{ab}_{ij} =  \frac{1}{2} P(ij) P(ba) \sum_{degkln}  w^{kln}_{deg} t^{b}_{k} t^{de}_{il} t^{ag}_{jn}   \\
+D^{ab}_{ij} = - \frac{1}{2} P(ij) P(ba) \sum_{cegkln}  w^{kln}_{ceg} t^{c}_{k} t^{be}_{il} t^{ag}_{jn}   \\
+D^{ab}_{ij} = - \frac{1}{2} P(ij) \sum_{cdekln}  w^{kln}_{cde} t^{c}_{k} t^{de}_{il} t^{ab}_{jn}   \\
+D^{ab}_{ij} = - \frac{1}{4} P(ba) \sum_{efgklm}  w^{klm}_{efg} t^{b}_{k} t^{ae}_{lm} t^{fg}_{ij}   \\
+D^{ab}_{ij} = - \frac{1}{4} P(ba) \sum_{degklm}  w^{klm}_{deg} t^{b}_{k} t^{de}_{lm} t^{ag}_{ij}   \\
+D^{ab}_{ij} =  \frac{1}{2} P(ba) \sum_{cegklm}  w^{klm}_{ceg} t^{c}_{k} t^{be}_{lm} t^{ag}_{ij}   \\
+
+D^{ab}_{ij} =  \frac{1}{4} P(ij) P(ba) \sum_{cdfmn}  w^{bmn}_{cdf} t^{c}_{i} t^{d}_{j} t^{af}_{mn}   \\
+D^{ab}_{ij} =  \frac{1}{2} P(ij) P(ba) \sum_{ceflm}  w^{blm}_{cef} t^{c}_{i} t^{a}_{l} t^{ef}_{jm}   \\
+D^{ab}_{ij} = - \frac{1}{2} P(ij) P(ba) \sum_{cflmn}  w^{lmn}_{cfi} t^{c}_{j} t^{b}_{l} t^{af}_{mn}   \\
+D^{ab}_{ij} =  P(ij) P(ba) \sum_{cdfkm}  w^{bkm}_{cdf} t^{c}_{k} t^{d}_{i} t^{af}_{jm}   \\
+D^{ab}_{ij} = - \frac{1}{2} P(ij) \sum_{cdkmn}  w^{kmn}_{cdi} t^{c}_{k} t^{d}_{j} t^{ab}_{mn}   \\
+D^{ab}_{ij} = - \frac{1}{2} P(ba) \sum_{cefkl}  w^{bkl}_{cef} t^{c}_{k} t^{a}_{l} t^{ef}_{ij}   \\
+D^{ab}_{ij} =  \frac{1}{2} P(ba) \sum_{cdfkl}  w^{bkl}_{cdf} t^{c}_{k} t^{d}_{l} t^{af}_{ij}   \\
+D^{ab}_{ij} = - \frac{1}{4} P(ij) P(ba) \sum_{efklm}  w^{klm}_{efi} t^{b}_{k} t^{a}_{l} t^{ef}_{jm}   \\
+D^{ab}_{ij} = - P(ij) P(ba) \sum_{cfklm}  w^{klm}_{cfi} t^{c}_{k} t^{b}_{l} t^{af}_{jm}   \\
+D^{ab}_{ij} =  \frac{1}{2} P(ij) \sum_{cdklm}  w^{klm}_{cdi} t^{c}_{k} t^{d}_{l} t^{ab}_{jm}   \\
+
+D^{ab}_{ij} =  \frac{1}{2} P(ij) \sum_{cdek}  w^{abk}_{cde} t^{c}_{k} t^{d}_{i} t^{e}_{j}   \\
+D^{ab}_{ij} =  P(ij) P(ba) \sum_{cdkm}  w^{bkm}_{cdi} t^{c}_{k} t^{d}_{j} t^{a}_{m}   \\
+D^{ab}_{ij} = - \frac{1}{2} P(ba) \sum_{cklm}  w^{klm}_{cij} t^{c}_{k} t^{b}_{l} t^{a}_{m}   \\
+
+D^{ab}_{ij} = - \frac{1}{4} P(ij) P(ba) \sum_{cdgmno}  w^{mno}_{cdg} t^{c}_{i} t^{d}_{j} t^{b}_{m} t^{ag}_{no}   \\
+D^{ab}_{ij} = - \frac{1}{4} P(ij) P(ba) \sum_{cfglmn}  w^{lmn}_{cfg} t^{c}_{i} t^{b}_{l} t^{a}_{m} t^{fg}_{jn}   \\
+D^{ab}_{ij} =  \frac{1}{4} P(ij) \sum_{cdekno}  w^{kno}_{cde} t^{c}_{k} t^{d}_{i} t^{e}_{j} t^{ab}_{no}   \\
+D^{ab}_{ij} =  P(ij) P(ba) \sum_{cdgkmn}  w^{kmn}_{cdg} t^{c}_{k} t^{d}_{i} t^{b}_{m} t^{ag}_{jn}   \\
+D^{ab}_{ij} =  \frac{1}{2} P(ij) \sum_{cdekln}  w^{kln}_{cde} t^{c}_{k} t^{d}_{l} t^{e}_{i} t^{ab}_{jn}   \\
+D^{ab}_{ij} = - \frac{1}{4} P(ba) \sum_{cfgklm}  w^{klm}_{cfg} t^{c}_{k} t^{b}_{l} t^{a}_{m} t^{fg}_{ij}   \\
+D^{ab}_{ij} = - \frac{1}{2} P(ba) \sum_{cdgklm}  w^{klm}_{cdg} t^{c}_{k} t^{d}_{l} t^{b}_{m} t^{ag}_{ij}   \\
+
+D^{ab}_{ij} = - \frac{1}{2} P(ij) P(ba) \sum_{cdekn}  w^{bkn}_{cde} t^{c}_{k} t^{d}_{i} t^{e}_{j} t^{a}_{n}   \\
+D^{ab}_{ij} =  \frac{1}{2} P(ij) P(ba) \sum_{cdkmn}  w^{kmn}_{cdi} t^{c}_{k} t^{d}_{j} t^{b}_{m} t^{a}_{n}   \\
+
+D^{ab}_{ij} = - \frac{1}{4} P(ij) P(ba) \sum_{cdekno}  w^{kno}_{cde} t^{c}_{k} t^{d}_{i} t^{e}_{j} t^{b}_{n} t^{a}_{o}   \\
+
+Total number of diagrams generated: 116

@@ -25,7 +25,8 @@ class ExponentialOperator {
 
         // Includes the empty product. max_number limits copies of the
         // highest-level supplied cluster vertex.
-        vector< vector<Vertex> > GetVertexProducts(bool include_3n) const;
+        // The default maximum product order is the two-body case.
+        vector< vector<Vertex> > GetVertexProducts(int max_order=4) const;
 
     private:
 
@@ -60,7 +61,10 @@ class CoupledClusterDiagram : public Diagram {
     
         int FindEquivalentAmplitudesFactor() const override;
         string GetExpressionFromWick() const;
+        bool ComputeWickContraction() const;
+        string AssembleWickExpression() const;
         virtual string FindDiagramLatexExpression(bool show_ext=true) const override;
+        string FindOptEinsumExpression(const string& storage_convention) const override;
 
         void InitNull() override;
         

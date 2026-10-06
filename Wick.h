@@ -14,8 +14,8 @@ typedef arma::Mat<int> IntMat;
 
 class Vertex;
 
-const vector<string> Particle_inds = {"a", "b", "c", "d", "e", "f", "g", "h", "A", "B", "C", "D"};
-const vector<string> Hole_inds     = {"i", "j", "k", "l", "m", "n", "o", "p", "I", "J", "K", "L"};
+const vector<string> Particle_inds = {"a", "b", "c", "d", "e", "f", "g", "h", "A", "B", "C", "D", "E", "F", "G"};
+const vector<string> Hole_inds     = {"i", "j", "k", "l", "m", "n", "o", "p", "I", "J", "K", "L", "M", "N", "O"};
 const vector<string> Generic_inds  = {"q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"};
 
 
@@ -120,6 +120,9 @@ class MbOperator {
         void SortOperatorsByName(bool are_creation, int &sign);
 
         string GetTensorString(bool include_field_ops=false) const;
+        string GetIndicesString() const;
+        string GetEinsumIndicesString(const string& storage_convention="NuLattice") const;
+        string GetEinsumTensorString(const string& storage_convention="NuLattice") const;
 
         void SetName(const string& name_in) { name = name_in; }
 
@@ -179,6 +182,24 @@ class Wick {
             bool show_external=false
         );
 
+        void GetEinsumString(
+            string &contraction_string,
+            string &tensor_arguments,
+            string &output_name,
+            vector<string> &bra_ket_perm,
+            string &sign_string,
+            string &sum_indices_string,
+            bool show_external=false,
+            const string& storage_convention="NuLattice"
+        );
+
+        string WrapEinsumPermutationOperators(
+            string rhs,
+            const vector<string>& bra_ket_perm
+        ) const;
+
+        bool Ready() const { return contracted; }
+
         bool IsFullyContracted() const;
         int GetSign() const { return sign; }
 
@@ -192,13 +213,18 @@ class Wick {
         vector< shared_ptr<MbOperator> > clusters;
         vector< shared_ptr<FieldOp> > flattened_ops;  // Flattened list of all operators for easy access
         int sign;
+        bool contracted;
+        shared_ptr<MbOperator> external_cluster;
 
         void PrepareForContraction();
+        void FindExternalCluster();
 
         void Init() {
             sign = 1;
             clusters.clear();
             flattened_ops.clear();
+            external_cluster.reset();
+            contracted = false;
         }
 
         void ContractPair(
@@ -210,13 +236,13 @@ class Wick {
 
         bool CanMatch(const FieldOp& op1, const FieldOp& op2) const;
         void SortIndices();
-        vector<string> MergePermutationPairs(const vector<string>& pairs) const;
         bool CheckAdjacencyMatrix(const IntMat& adj_matrix) const;
 
         string GetString() const;
-        string GetPermutationString() const;
         string GetSignString() const;
         string GetSumIndicesString() const;
+
+        vector<string> FindPermutationClasses();
         
         vector<int> CountVertices() const;
 

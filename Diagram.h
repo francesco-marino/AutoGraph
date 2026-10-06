@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-
+#include "Wick.h"
 #include "Vertex.h"
 
 using std::vector;
@@ -36,6 +36,7 @@ class Diagram {
         virtual bool CanGenerateLatexExpr() const { return false; }
         
         string GetDiagramExpression(bool show_ext=false) const;
+        string GetEinsumExpression(const string& storage_convention="NuLattice") const;
         
         IntMat GetAdjacencyMatrix() const { return adjacency_matrix; }
         string GetAdjacencyMatrixString() const;
@@ -91,6 +92,7 @@ class Diagram {
         vector< vector<int> > equivalent_vertices;
         bool want_connected;
         string diagram_expression;
+        shared_ptr<Wick> wick;
         
         string name;
         int identifier;
@@ -112,6 +114,7 @@ class Diagram {
         int ntasks, rank;
 
         virtual string FindDiagramLatexExpression(bool show_ext=false) const {return "";};
+        virtual string FindOptEinsumExpression(const string& storage_convention) const {return "";};
 
         // These two methods get overridden in derived classes.
         virtual bool CheckIsValidDiagram() { return true; } // Basic validity check
@@ -136,4 +139,3 @@ class Diagram {
         void BuildFromAdjacencyMatrix(const IntMat& mat);
         bool IsAdjacencyMatrixConnected(const IntMat &adj);
 };
-

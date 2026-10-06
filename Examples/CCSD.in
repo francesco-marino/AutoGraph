@@ -1,0 +1,73 @@
+// Connected CCSD energy, singles, and doubles projections with a
+// normal-ordered one- and two-body Hamiltonian.
+
+Vertex {
+    name = F
+    type = (1,1)
+    symbol = f
+    Hvertex = true
+}
+
+Vertex {
+    name = V
+    type = (2,2)
+    symbol = v
+    Hvertex = true
+}
+
+Vertex {
+    name = W
+    type = (3,3)
+    symbol = w
+    Hvertex = true
+}
+
+Vertex {
+    name = T1
+    type = p,h
+    symbol = t
+}
+
+Vertex {
+    name = T2
+    type = pp,hh
+    symbol = t
+}
+
+Vertex {
+    name = S
+    type = p,h
+    symbol = S
+    external = true
+}
+
+Vertex {
+    name = D
+    type = pp,hh
+    symbol = D
+    external = true
+}
+
+
+ExponentialOperator {
+    name = Ccsd
+    vertices = [T1, T2]
+}
+
+Vertex {
+    name = Ham2b
+    vertices = [F, V]
+}
+
+Vertex {
+    name = Ham3b
+    vertices = [F, V, W]
+}
+
+
+// To include three-body terms, use "H = Ham3b"
+Diagram {
+    out = [0, S, D]
+    H = Ham2b
+    ampl = Ccsd
+}

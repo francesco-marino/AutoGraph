@@ -1,0 +1,76 @@
+// One-particle-attached EOM.
+// Benchmarked with Gour et al., Phys. Rev, C 74, 024310 (2006), Eqs. (A5)-(A6).
+
+Vertex {
+    name = F
+    type = (1,1)
+    symbol = f
+    Hvertex = true
+    external = false
+}
+
+Vertex {
+    name = V
+    type = (2,2)
+    symbol = v
+    Hvertex = true
+    external = false
+}
+
+Vertex {
+    name = R1
+    type = p,
+    symbol = r
+    Hvertex = false
+    external = false
+}
+
+Vertex {
+    name = R2
+    type = pp,h
+    symbol = r
+    Hvertex = false
+    external = false
+}
+
+
+// External 
+Vertex {
+    name = D1
+    type = p,
+    symbol = D
+    Hvertex = false
+    external = true
+}
+
+Vertex {
+    name = D2
+    type = pp,h
+    symbol = D
+    Hvertex = false
+    external = true
+}
+
+Vertex {
+    name = Out
+    vertices = [D1, D2]
+}
+
+Vertex {
+    name = Hset
+    vertices = [F, V]
+}
+
+Vertex {
+    name = Rset
+    vertices = [R1, R2]
+}
+
+Diagram {
+    out  = Out
+    H    = Hset
+    ampl = Rset
+    include_disconnected = false
+}
+
+

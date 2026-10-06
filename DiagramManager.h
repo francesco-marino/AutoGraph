@@ -31,6 +31,7 @@ class DiagramManager {
         void Print() const;
         void SummarizeDiagrams() const;
         virtual string GetLatexExpressions(bool show_ext=false) const;
+        virtual string GetEinsumExpressions(const string& storage_convention="NuLattice") const;
 
         void Reset() { Cleanup(); }
 
