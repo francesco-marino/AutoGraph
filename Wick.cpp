@@ -813,7 +813,20 @@ string Wick::GetSumIndicesString() const {
 }
 
 
-string Wick::GetPermutationString() const {
+vector<string> Wick::FindPermutationClasses() {
+
+    bool debug = false;
+    vector<string> perm_strings_(2);
+
+    auto &external_cluster = clusters[0];
+    if (!external_cluster->IsExternal()) return perm_strings_;  // No external cluster, no permutation
+
+    // We iterate over external indices i1, i2 and detect their contraction partners.
+    auto &external_ops = external_cluster->GetOperators();
+    int nbra = external_cluster->GetCreationOperators().size();
+    int nket = external_cluster->GetAnnihilationOperators().size();
+
+    if (nket<=1 && nbra<=1) return perm_strings_;
 
     // Strategy: look at the bra and ket of the external vertex (if present).
     // For each index within bra/ket, detect the corresponding contracted indices.
@@ -823,126 +836,184 @@ string Wick::GetPermutationString() const {
     // Example: D^{ab}_{ij} = v^{ab}_{cd} t^{cd}_{ij}
     // The indices (ab) are in the same cluster (v). Same for (ij) in t. Thus no permutation operator is required.
 
-    bool debug = false;
+    int eq_count = -1;
 
-    std::ostringstream oss;
-    if (clusters.empty()) return "";  // No clusters, no permutation
+    for (const bool is_bra : {true, false} ) {
 
-    auto &external_cluster = clusters[0];
-    if (!external_cluster->IsExternal()) return "";  // No external cluster, no permutation
-
-    vector<string> permutation_pairs;
-
-    // We iterate over external indices i1, i2 and detect their contraction partners.
-    auto &external_ops = external_cluster->GetOperators();
-    for (int i1=0; i1<external_ops.size(); ++i1) {
+        eq_count += 1;
+        for (int i1=0; i1<external_ops.size(); ++i1) {
         
-        auto &op1 = external_ops[i1];
-        if (!op1->IsContracted()) continue;  // Skip if not contracted
-        int p1 = op1->GetContractionPartner();
-        auto &partner1 = flattened_ops[p1];
-
-        for (int i2=i1+1; i2<external_ops.size(); ++i2) {
+            auto &op1 = external_ops[i1];
+            if (op1->IsCreation()!=is_bra) continue;
+            if (!op1->IsContracted()) continue;  // Skip if not contracted
             
-            auto &op2 = external_ops[i2];
-            if (op1->IsCreation() != op2->IsCreation()) continue;  // Only consider pairs of the same type
-            if (!op2->IsContracted()) continue;
+            int p1 = op1->GetContractionPartner();
+            auto &partner1 = flattened_ops[p1];
 
-            int p2 = op2->GetContractionPartner();
-            auto &partner2 = flattened_ops[p2];
+            int class_1 = op1->GetEquivNum();
+            bool is_bra = op1->IsCreation();
 
-            // The contracted partners are in the same cluster, so they are equivalent and do not require a permutation operator.
-            if (partner1->GetClusterNum() == partner2->GetClusterNum()) continue;  
+            if ( -1==class_1 ) {
+                op1->SetEquivNum(eq_count);
+            }
 
-            // FM: This actually not fully correct when there are 3 or more indices. Think about it (TODO)
-            string tmp = partner1->GetName() + partner2->GetName();
-            permutation_pairs.push_back(tmp);
-            
-        }
-    }
+            for (int i2=i1+1; i2<external_ops.size(); ++i2) {
+                
+                auto &op2 = external_ops[i2];
+                if (op1->IsCreation() != op2->IsCreation()) continue;  // Only consider pairs of the same type
+                if (!op2->IsContracted()) continue;
 
-    if (debug) {
-        cout << "Permutation pairs: "; for (const auto& pair : permutation_pairs) { cout << pair << " "; } cout << endl;
-    }
+                int p2 = op2->GetContractionPartner();
+                auto &partner2 = flattened_ops[p2];
 
-    vector<string> merged = MergePermutationPairs(permutation_pairs);
-
-    if (debug) {
-        cout << "Merged permutation pairs: "; for (const auto& pair : merged) { cout << pair << " ";} cout << endl;
-    }
-    
-
-    for (const auto& pair : merged) {
-        oss << "P(" << pair << ") ";
-    }
-
-    return oss.str();
-}
-
-
-vector<string> Wick::MergePermutationPairs(const vector<string>& pairs) const {
-
-    // Iterate over the permutation pairs. If they have a shared character, say ba and bc,
-    // replace the two with the single "b,ac" string.
-    
-    vector<string> intersections;
-    vector<string> not_intersections;
-    vector<string> results;
-
-    if (pairs.empty()) return {};
-    if (pairs.size() == 1) return {pairs[0]};
-
-    for (int i=0; i<pairs.size(); ++i) {
-        for (int j=i+1; j<pairs.size(); ++j) {
-
-            auto &pair1 = pairs[i];
-            auto &pair2 = pairs[j];
-
-            // Find intersection of characters in pair1 and pair2
-            string intersection = "";
-            for (char c1 : pair1) {
-                if (pair2.find(c1) != string::npos) {
-                    intersection += c1;
+                // The contracted partners are in the same cluster, so they are equivalent and do not require a permutation operator.
+                if (partner1->GetClusterNum() == partner2->GetClusterNum()) {
+                    op2->SetEquivNum(class_1);
                 }
-            }
-            if (!intersection.empty()) {
-                intersections.push_back(intersection);
-            }
-        }
-    }
-
-    if (intersections.empty()) return pairs;  // No intersections, return original pairs
-
-    // We iterate over intersecting strings (and each string in the group, which
-    // probably contains just one element).
-    // Then we iterate over pairs, and if we the pair contains the character, 
-    // we add the other elements to not_intersection. 
-    not_intersections = vector<string>(intersections.size(), "");
-    for (int i=0; i<intersections.size(); ++i) {
-        const auto& inter = intersections[i];
-        for (const auto& ch_int : inter) {
-            for (const auto& pair : pairs) {
-                if (pair.find(ch_int) == string::npos) continue;  // If the character is not in the pair, skip
-                for (const auto& ch_pair : pair) {
-                    if (ch_int != ch_pair) {
-                        not_intersections[i] += ch_pair;
-                    }
+                else {
+                    ++eq_count;
+                    op2->SetEquivNum(eq_count);
                 }
             }
         }
+
     }
 
-    results.clear();
-    for (int i=0; i<intersections.size(); ++i) {
-        sort(not_intersections[i].begin(), not_intersections[i].end());
-        sort(intersections[i].begin(), intersections[i].end());
-        string merged = intersections[i] + "," + not_intersections[i];
-        results.push_back(merged);
+    if (debug) {
+        for (int i1=0; i1<external_ops.size(); ++i1) {
+            auto &op1 = external_ops[i1];
+            cout << "Name " << op1->GetName() << " " << op1->GetEquivNum() << endl;
+        }
     }
 
-    return results;
+
+    vector<string> bra_classes;
+    vector<string> ket_classes;
+    int count_bra=0, count_ket=0;
+
+    for (int ic=0; ic<=eq_count; ++ic) {
+        string tmp = "";
+        bool is_bra;
+        for (int i1=0; i1<external_ops.size(); ++i1) {
+            const auto &op1 = external_ops[i1];
+            if (op1->GetEquivNum()!=ic) continue;
+            tmp += op1->GetName();
+            is_bra = op1->IsCreation();
+        }
+        if (0==tmp.size()) continue;
+        (is_bra) ? bra_classes.push_back(tmp) : ket_classes.push_back(tmp);
+    }
+    
+    for (int ic=0; ic<bra_classes.size(); ++ic) {
+        count_bra += bra_classes[ic].size();
+    }
+    for (int ic=0; ic<ket_classes.size(); ++ic) {
+        count_ket += ket_classes[ic].size();
+    }
+    
+    if (count_bra!=nbra || count_ket!=nket) {
+        if (debug) {
+            cout << "Bra: " << count_bra << " (expected " << nbra << ")" << endl;
+            cout << "Ket: " << count_ket << " (expected " << nket << ")" << endl;
+        }
+        throw std::invalid_argument("Wrong number of bra/ket in FindPermutationClasses");
+    }
+
+    
+    vector<int> counts_{count_bra, count_ket};
+    vector< vector<string> > string_vectors_{bra_classes, ket_classes};
+
+    for (int ii=0; ii<counts_.size(); ++ii) {   // Bra: 0, ket: 1
+
+        string tmp_perm = "";
+        vector<string> tmp_string = string_vectors_[ii];
+        int n_classes = string_vectors_[ii].size();
+        
+        if (counts_[ii]==n_classes) {
+            for (const auto cc : string_vectors_[ii]) tmp_perm += cc;
+            std::sort(tmp_perm.begin(), tmp_perm.end());
+        }
+        else if (1==n_classes) {
+            // Already fully antisymmetrized. Do nothing
+        }
+        else if (2==n_classes) {
+
+            string short_str = tmp_string[0];
+            string long_str  = tmp_string[1];
+            if (tmp_string[0].size()>tmp_string[1].size()) {
+                std::swap(short_str, long_str);
+            }
+            std::sort(short_str.begin(), short_str.end());
+            std::sort(long_str.begin(),  long_str.end());
+        
+            tmp_perm = short_str + "|" + long_str;
+        }
+        // TODO HERE: Complete with other cases
+
+        if (tmp_perm.size()>0) {
+            perm_strings_[ii] = "P(" + tmp_perm +")";
+        }
+    }
+
+    return perm_strings_;
 
 }
+
+
+string Wick::WrapEinsumPermutationOperators(
+    string rhs,
+    const vector<string>& bra_ket_perm
+) const {
+
+    for (size_t side = 0; side < bra_ket_perm.size() && side < 2; ++side) {
+        const string& permutation = bra_ket_perm[side];
+        if (
+            permutation.size() < 4 || permutation[0] != 'P' ||
+            permutation[1] != '(' || permutation.back() != ')'
+        ) continue;
+
+        const string permutation_class = permutation.substr(2, permutation.size() - 3);
+        const size_t separator = permutation_class.find('|');
+        const bool pairwise = separator == string::npos && permutation_class.size() == 2;
+        const bool one_vs_pair =
+            separator != string::npos &&
+            permutation_class.find('|', separator + 1) == string::npos &&
+            ((separator == 1 && permutation_class.size() - separator - 1 == 2) ||
+             (separator == 2 && permutation_class.size() - separator - 1 == 1));
+
+        string indices = permutation_class;
+        indices.erase(std::remove(indices.begin(), indices.end(), '|'), indices.end());
+        const bool particles = std::all_of(
+            indices.begin(), indices.end(), [](char index) {
+                return std::find(
+                    Particle_inds.begin(), Particle_inds.end(), string(1, index)
+                ) != Particle_inds.end();
+            }
+        );
+        const bool holes = std::all_of(
+            indices.begin(), indices.end(), [](char index) {
+                return std::find(
+                    Hole_inds.begin(), Hole_inds.end(), string(1, index)
+                ) != Hole_inds.end();
+            }
+        );
+
+        string helper;
+        if (pairwise) {
+            if (particles) helper = "pAB";
+            else if (holes) helper = "pIJ";
+        }
+        else if (one_vs_pair) {
+            if (particles) helper = "pA_BC";
+            else if (holes) helper = "pI_JK";
+        }
+        if (!helper.empty()) rhs = helper + "(" + rhs + ")";
+    }
+
+    return rhs;
+}
+
+
 
 void Wick::FindExternalCluster() {
     for (auto &cl: clusters) {
@@ -995,8 +1066,13 @@ void Wick::GetDiagramStrings(
        bool show_external
    ) {
 
+    vector<string> bra_ket_perm = this->FindPermutationClasses();
+    permutation_string  = "";
+    if (bra_ket_perm.size()>=1) for (const auto& cc: bra_ket_perm) {
+        if (!cc.empty()) permutation_string += cc + " ";
+    }
+
     contraction_string  = this->GetContractionString(show_external);
-    permutation_string  = this->GetPermutationString();
     sign_string         = this->GetSignString();
     sum_indices_string  = this->GetSumIndicesString();
     ext_string          = "";  // Placeholder for external string
@@ -1007,7 +1083,7 @@ void Wick::GetEinsumString(
     string &contraction_string,
     string &tensor_arguments,
     string &output_name,
-    string &permutation_string,
+    vector<string> &bra_ket_perm,
     string &sign_string,
     string &sum_indices_string,
     bool show_external,
@@ -1059,9 +1135,11 @@ void Wick::GetEinsumString(
     output_name = (external_cluster != nullptr)
         ? external_cluster->GetEinsumTensorString(normalized_convention) : "E";
 
-    permutation_string  = this->GetPermutationString();
     sign_string         = this->GetSignString();
     sum_indices_string  = this->GetSumIndicesString();
+
+    bra_ket_perm = this->FindPermutationClasses();
+
 }
 
 

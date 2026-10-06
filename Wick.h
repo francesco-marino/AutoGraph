@@ -186,12 +186,17 @@ class Wick {
             string &contraction_string,
             string &tensor_arguments,
             string &output_name,
-            string &permutation_string,
+            vector<string> &bra_ket_perm,
             string &sign_string,
             string &sum_indices_string,
             bool show_external=false,
             const string& storage_convention="NuLattice"
         );
+
+        string WrapEinsumPermutationOperators(
+            string rhs,
+            const vector<string>& bra_ket_perm
+        ) const;
 
         bool Ready() const { return contracted; }
 
@@ -231,13 +236,13 @@ class Wick {
 
         bool CanMatch(const FieldOp& op1, const FieldOp& op2) const;
         void SortIndices();
-        vector<string> MergePermutationPairs(const vector<string>& pairs) const;
         bool CheckAdjacencyMatrix(const IntMat& adj_matrix) const;
 
         string GetString() const;
-        string GetPermutationString() const;
         string GetSignString() const;
         string GetSumIndicesString() const;
+
+        vector<string> FindPermutationClasses();
         
         vector<int> CountVertices() const;
 

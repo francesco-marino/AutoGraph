@@ -379,10 +379,12 @@ string CoupledClusterDiagram::FindOptEinsumExpression(
 
     bool show_external = true;
     string sign_expr, contraction_string, tensor_arguments;
-    string output_name, perm_str, sum_indices_str;
+    string output_name, sum_indices_str;
+    vector<string> bra_ket_perm;
 
     wick->GetEinsumString(
-        contraction_string, tensor_arguments, output_name, perm_str,
+        contraction_string, tensor_arguments, output_name,
+        bra_ket_perm,
         sign_expr, sum_indices_str, show_external, storage_convention
     );
     if (output_name.empty() || contraction_string.empty()) {
@@ -401,29 +403,7 @@ string CoupledClusterDiagram::FindOptEinsumExpression(
     }
     rhs += ")";
 
-    vector<string> helpers;
-    string permutation;
-    std::istringstream permutation_stream(perm_str);
-    while (permutation_stream >> permutation) {
-        if (
-            permutation.size() != 5 || permutation[0] != 'P' ||
-            permutation[1] != '(' || permutation[4] != ')'
-        ) continue;
-
-        const string first_index(1, permutation[2]);
-        const string second_index(1, permutation[3]);
-        const bool particles =
-            std::find(Particle_inds.begin(), Particle_inds.end(), first_index) != Particle_inds.end() &&
-            std::find(Particle_inds.begin(), Particle_inds.end(), second_index) != Particle_inds.end();
-        const bool holes =
-            std::find(Hole_inds.begin(), Hole_inds.end(), first_index) != Hole_inds.end() &&
-            std::find(Hole_inds.begin(), Hole_inds.end(), second_index) != Hole_inds.end();
-        if (particles) helpers.push_back("pAB");
-        else if (holes) helpers.push_back("pIJ");
-    }
-    for (auto helper = helpers.rbegin(); helper != helpers.rend(); ++helper) {
-        rhs = *helper + "(" + rhs + ")";
-    }
+    rhs = wick->WrapEinsumPermutationOperators(rhs, bra_ket_perm);
 
     return output_name + " += " + rhs;
 }
