@@ -840,7 +840,7 @@ vector<string> Wick::FindPermutationClasses() {
 
     for (const bool is_bra : {true, false} ) {
 
-        eq_count += 1;
+        eq_count += 1;  // Update count when passing from ket to bra
         for (int i1=0; i1<external_ops.size(); ++i1) {
         
             auto &op1 = external_ops[i1];
@@ -855,6 +855,7 @@ vector<string> Wick::FindPermutationClasses() {
 
             if ( -1==class_1 ) {
                 op1->SetEquivNum(eq_count);
+                class_1 = eq_count;
             }
 
             for (int i2=i1+1; i2<external_ops.size(); ++i2) {
@@ -928,13 +929,14 @@ vector<string> Wick::FindPermutationClasses() {
         string tmp_perm = "";
         vector<string> tmp_string = string_vectors_[ii];
         int n_classes = string_vectors_[ii].size();
+        //cout << ii << "  " << counts_[ii] << "   classes : " <<  n_classes << endl;
         
-        if (counts_[ii]==n_classes) {
+        if (1==n_classes) {
+            // Already fully antisymmetrized. Do nothing
+        }
+        else if (counts_[ii]==n_classes) {
             for (const auto cc : string_vectors_[ii]) tmp_perm += cc;
             std::sort(tmp_perm.begin(), tmp_perm.end());
-        }
-        else if (1==n_classes) {
-            // Already fully antisymmetrized. Do nothing
         }
         else if (2==n_classes) {
 
