@@ -1,9 +1,14 @@
+//
+// One- and two-body terms of the effective Hamiltonian
+// at the CCSD level. 
+//
+
+
 Vertex {
     name = F
     type = (1,1)
     symbol = f
     Hvertex = true
-    external = false
 }
 
 Vertex {
@@ -11,30 +16,31 @@ Vertex {
     type = (2,2)
     symbol = v
     Hvertex = true
-    external = false
+}
+
+Vertex {
+    name = W
+    type = (3,3)
+    symbol = w
+    Hvertex = true
 }
 
 Vertex {
     name = T1
     type = p,h
     symbol = t
-    Hvertex = false
-    external = false
 }
 
 Vertex {
     name = T2
     type = pp,hh
     symbol = t
-    Hvertex = false
-    external = false
 }
 
 Vertex {
     name = Opp
     type = p,p
     symbol = H
-    Hvertex = false
     external = true
 }
 
@@ -42,7 +48,6 @@ Vertex {
     name = Ohh
     type = h,h
     symbol = H
-    Hvertex = false
     external = true
 }
 
@@ -50,7 +55,6 @@ Vertex {
     name = Oph
     type = p,h
     symbol = H
-    Hvertex = false
     external = true
 }
 
@@ -58,7 +62,6 @@ Vertex {
     name = Ohp
     type = h,p
     symbol = H
-    Hvertex = false
     external = true
 }
 
@@ -66,7 +69,6 @@ Vertex {
     name = Opppp
     type = pp,pp
     symbol = H
-    Hvertex = false
     external = true
 }
 
@@ -75,7 +77,6 @@ Vertex {
     name = Oppph
     type = pp,ph
     symbol = H
-    Hvertex = false
     external = true
 }
 
@@ -83,7 +84,6 @@ Vertex {
     name = Opphh
     type = pp,hh
     symbol = H
-    Hvertex = false
     external = true
 }
 
@@ -91,7 +91,6 @@ Vertex {
     name = Ophph
     type = ph,ph
     symbol = H
-    Hvertex = false
     external = true
 }
 
@@ -100,7 +99,6 @@ Vertex {
     name = Ophhh
     type = ph,hh
     symbol = H
-    Hvertex = false
     external = true
 }
 
@@ -108,14 +106,18 @@ Vertex {
     name = Ohhhh
     type = hh,hh
     symbol = H
-    Hvertex = false
     external = true
 }
 
 
 Vertex {
-    name = Ham
+    name = Ham2b
     vertices = [F, V]
+}
+
+Vertex {
+    name = Ham3b
+    vertices = [F, V, W]
 }
 
 ExponentialOperator {
@@ -123,14 +125,25 @@ ExponentialOperator {
     vertices = [T1, T2]
 }
 
+Vertex {
+    name = Out1b
+    vertices = [Opp, Ohh, Oph, Ohp]
+}
+
+Vertex {
+    name = Out2b
+    vertices = [Opppp, Oppph, Opphh, Ophph, Ophhh, Ohhhh]
+}
+
+
 Diagram {
-    out  = [Opp, Ohh, Oph, Ohp]
-    H    = Ham
+    out  = Out1b
+    H    = Ham2b
     ampl = Ccsd
 }
 
 Diagram {
-    out  = [Opppp, Oppph, Opphh, Ophph, Ophhh, Ohhhh]
-    H    = Ham
+    out  = Out2b
+    H    = Ham2b
     ampl = Ccsd
 }
