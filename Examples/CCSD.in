@@ -5,6 +5,7 @@ Vertex {
     name = F
     type = (1,1)
     symbol = f
+    scalar = true
     Hvertex = true
 }
 
@@ -12,6 +13,7 @@ Vertex {
     name = V
     type = (2,2)
     symbol = v
+    scalar = true
     Hvertex = true
 }
 
@@ -19,6 +21,7 @@ Vertex {
     name = W
     type = (3,3)
     symbol = w
+    scalar = true
     Hvertex = true
 }
 
@@ -26,18 +29,21 @@ Vertex {
     name = T1
     type = p,h
     symbol = t
+    scalar = true
 }
 
 Vertex {
     name = T2
     type = pp,hh
     symbol = t
+    scalar = true
 }
 
 Vertex {
     name = S
     type = p,h
     symbol = S
+    scalar = true
     external = true
 }
 
@@ -45,6 +51,7 @@ Vertex {
     name = D
     type = pp,hh
     symbol = D
+    scalar = true
     external = true
 }
 

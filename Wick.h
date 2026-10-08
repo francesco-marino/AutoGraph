@@ -14,6 +14,14 @@ typedef arma::Mat<int> IntMat;
 
 class Vertex;
 
+enum class PermutationFormat { Latex, Amc };
+
+struct AmcTerm {
+    string result;
+    string indices;
+    string rhs;
+};
+
 const vector<string> Particle_inds = {"a", "b", "c", "d", "e", "f", "g", "h", "A", "B", "C", "D", "E", "F", "G"};
 const vector<string> Hole_inds     = {"i", "j", "k", "l", "m", "n", "o", "p", "I", "J", "K", "L", "M", "N", "O"};
 const vector<string> Generic_inds  = {"q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"};
@@ -123,6 +131,8 @@ class MbOperator {
         string GetIndicesString() const;
         string GetEinsumIndicesString(const string& storage_convention="NuLattice") const;
         string GetEinsumTensorString(const string& storage_convention="NuLattice") const;
+        string GetAmcTensorString() const;
+        string GetAmcIndicesString() const;
 
         void SetName(const string& name_in) { name = name_in; }
 
@@ -193,6 +203,14 @@ class Wick {
             const string& storage_convention="NuLattice"
         );
 
+        void GetAmcString(
+            vector<string>& tensor_terms,
+            string& output_indices,
+            vector<string>& permutation_operators,
+            string& sign_string,
+            string& sum_indices_string
+        );
+
         string WrapEinsumPermutationOperators(
             string rhs,
             const vector<string>& bra_ket_perm
@@ -242,7 +260,9 @@ class Wick {
         string GetSignString() const;
         string GetSumIndicesString() const;
 
-        vector<string> FindPermutationClasses();
+        vector<string> FindPermutationClasses(
+            PermutationFormat format=PermutationFormat::Latex
+        );
         
         vector<int> CountVertices() const;
 

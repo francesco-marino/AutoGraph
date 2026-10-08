@@ -269,6 +269,14 @@ string MbOperator::GetEinsumIndicesString(const string& storage_convention) cons
         ? conjugate_signature : signature;
 }
 
+string MbOperator::GetAmcIndicesString() const {
+    return GetIndicesString();
+}
+
+string MbOperator::GetAmcTensorString() const {
+    return vertex ? vertex->GetName() : name;
+}
+
 // Return the Python tensor operand encoded in the selected storage convention.
 string MbOperator::GetEinsumTensorString(const string& storage_convention) const {
 
@@ -813,7 +821,7 @@ string Wick::GetSumIndicesString() const {
 }
 
 
-vector<string> Wick::FindPermutationClasses() {
+vector<string> Wick::FindPermutationClasses(PermutationFormat format) {
 
     bool debug = false;
     vector<string> perm_strings_(2);
@@ -935,8 +943,17 @@ vector<string> Wick::FindPermutationClasses() {
             // Already fully antisymmetrized. Do nothing
         }
         else if (counts_[ii]==n_classes) {
-            for (const auto cc : string_vectors_[ii]) tmp_perm += cc;
-            std::sort(tmp_perm.begin(), tmp_perm.end());
+            if (format == PermutationFormat::Amc) {
+                std::sort(tmp_string.begin(), tmp_string.end());
+                for (size_t index = 0; index < tmp_string.size(); ++index) {
+                    if (index != 0) tmp_perm += "/";
+                    tmp_perm += tmp_string[index];
+                }
+            }
+            else {
+                for (const auto& cc : string_vectors_[ii]) tmp_perm += cc;
+                std::sort(tmp_perm.begin(), tmp_perm.end());
+            }
         }
         else if (2==n_classes) {
 
@@ -948,7 +965,9 @@ vector<string> Wick::FindPermutationClasses() {
             std::sort(short_str.begin(), short_str.end());
             std::sort(long_str.begin(),  long_str.end());
         
-            tmp_perm = short_str + "|" + long_str;
+            const string separator =
+                (format == PermutationFormat::Amc) ? "/" : "|";
+            tmp_perm = short_str + separator + long_str;
         }
         // TODO HERE: Complete with other cases
 
@@ -959,6 +978,31 @@ vector<string> Wick::FindPermutationClasses() {
 
     return perm_strings_;
 
+}
+
+void Wick::GetAmcString(
+    vector<string>& tensor_terms,
+    string& output_indices,
+    vector<string>& permutation_operators,
+    string& sign_string,
+    string& sum_indices_string
+) {
+    this->FindExternalCluster();
+
+    tensor_terms.clear();
+    for (const auto& cluster : clusters) {
+        if (cluster->IsExternal()) continue;
+        const string indices = cluster->GetAmcIndicesString();
+        string tensor = cluster->GetAmcTensorString();
+        if (!indices.empty()) tensor += "_" + indices;
+        tensor_terms.push_back(tensor);
+    }
+
+    output_indices = (external_cluster != nullptr)
+        ? external_cluster->GetAmcIndicesString() : "";
+    permutation_operators = FindPermutationClasses(PermutationFormat::Amc);
+    sign_string = GetSignString();
+    sum_indices_string = GetSumIndicesString();
 }
 
 

@@ -23,12 +23,16 @@ int main(int argc, char** argv) {
         string format = "latex";
         if (argc > 2) format = string(argv[2]);
 
-        cout << "Reading input from file: " << config_filename << endl;
+        if (format != "amc") {
+            cout << "Reading input from file: " << config_filename << endl;
+        }
         ConfigReader config_reader(config_filename);
         config_reader.Read();
 
         vector<DiagramSpecification> diagram_structs = config_reader.GetDiagramStructs();
         CoupledClusterDiagramManager cc_manager;
+        vector<AmcTerm> amc_terms;
+        vector<Vertex> amc_vertices;
         
         int n_diags = 0;
         int n_diags_total = 0;
@@ -47,6 +51,11 @@ int main(int argc, char** argv) {
 
             n_diags_total += n_diags;
 
+            if (format == "amc") {
+                cc_manager.CollectAmcTerms(amc_terms, amc_vertices);
+                continue;
+            }
+
             string expr;
             if (format != "einsum") {
                 expr = cc_manager.GetLatexExpressions(true);
@@ -57,14 +66,17 @@ int main(int argc, char** argv) {
             if (expr.size()==0) continue;
             cout << expr;
         }
-        if (0==rank) {
+        if (format == "amc" && !amc_terms.empty()) {
+            cout << DiagramManager::FormatAmcExpressions(amc_terms, amc_vertices);
+        }
+        if (0==rank && format != "amc") {
             cout << "Total number of diagrams generated: " << n_diags_total << endl << endl;
             if (time_diags) cout << "Time = " << GetTime() - time_start << " s" << endl;
         }
 
 
     } else if (rank == 0) {
-        cout << "Usage: ./Main.exe <input-file> [latex|einsum]" << endl;
+        cout << "Usage: ./Main.exe <input-file> [latex|einsum|amc]" << endl;
     }
 
     

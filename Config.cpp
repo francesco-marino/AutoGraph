@@ -387,6 +387,7 @@ Vertex ConfigReader::ReadVertexString(const string& vertex_string) const {
 
     bool Hvertex = false;
     bool is_virtual = false;
+    bool scalar = true;
     bool must_be_connected = true;
     int nout, nin;
     bool init_by_mb_string = true;
@@ -399,6 +400,8 @@ Vertex ConfigReader::ReadVertexString(const string& vertex_string) const {
 
     external_str = ReadKeyValue<string>(vertex_string, "external", true);
     if (external_str == "true") is_virtual = true;
+
+    scalar = ReadOptionalBool(vertex_string, "scalar", true);
 
     must_be_connected_str = ReadRawValue(vertex_string, "must_be_connected", true);
     if (must_be_connected_str == "false") must_be_connected = false;
@@ -436,6 +439,7 @@ Vertex ConfigReader::ReadVertexString(const string& vertex_string) const {
     else {
         vertex = Vertex(nin, nout, is_virtual, name, Hvertex, latex_symbol);
     }
+    vertex.SetScalar(scalar);
     //vertex.SetMustBeConnected(must_be_connected);
 
     return vertex;

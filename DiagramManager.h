@@ -32,6 +32,11 @@ class DiagramManager {
         void SummarizeDiagrams() const;
         virtual string GetLatexExpressions(bool show_ext=false) const;
         virtual string GetEinsumExpressions(const string& storage_convention="NuLattice") const;
+        virtual string GetAmcExpressions() const;
+        void CollectAmcTerms(vector<AmcTerm>& terms, vector<Vertex>& vertices) const;
+        static string FormatAmcExpressions(
+            const vector<AmcTerm>& terms, const vector<Vertex>& vertices
+        );
 
         void Reset() { Cleanup(); }
 

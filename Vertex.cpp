@@ -14,6 +14,7 @@ using std::vector;
 #include "Vertex.h"
 
 Vertex::Vertex() {
+    InitNull();
 }
 
 void Vertex::CreateFromMbString(const string& mb_str_in) {
@@ -83,6 +84,7 @@ void Vertex::Init(
 
 
 void Vertex::InitNull() {
+    this->scalar = true;
     this->excitation_level = -1;
     this->ngroup = -1;
     this->np_out = -1;

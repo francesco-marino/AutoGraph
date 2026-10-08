@@ -90,6 +90,57 @@ string Diagram::GetEinsumExpression(const string& storage_convention) const {
     return this->FindOptEinsumExpression(storage_convention);
 }
 
+bool Diagram::GetAmcTerm(AmcTerm& term) const {
+    return this->FindAmcTerm(term);
+}
+
+bool Diagram::FindAmcTerm(AmcTerm& term) const {
+    if (!wick || !wick->Ready()) return false;
+
+    vector<string> tensors;
+    vector<string> permutations;
+    string output_indices, sign, sum_indices;
+    wick->GetAmcString(
+        tensors, output_indices, permutations, sign, sum_indices
+    );
+    if (tensors.empty()) return false;
+
+    if (HasVirtualVertex()) {
+        const auto& output_vertex = vertices.at(GetVirtualVertexPosition());
+        term.result = output_vertex->GetName();
+        term.indices = output_indices;
+    }
+    else {
+        term.result = "DE";
+        term.indices.clear();
+    }
+
+    string product;
+    for (size_t i = 0; i < tensors.size(); ++i) {
+        if (i != 0) product += " * ";
+        product += tensors[i];
+    }
+    if (!sum_indices.empty()) {
+        product = "sum_" + sum_indices + "(" + product + ")";
+    }
+
+    vector<string> factors;
+    if (GetSymmetryFactor() > 1) {
+        factors.push_back("1/" + std::to_string(GetSymmetryFactor()));
+    }
+    for (const auto& permutation : permutations) {
+        if (!permutation.empty()) factors.push_back(permutation);
+    }
+    factors.push_back(product);
+
+    term.rhs = sign;
+    for (const auto& factor : factors) {
+        if (!term.rhs.empty() && term.rhs != "-") term.rhs += " * ";
+        term.rhs += factor;
+    }
+    return true;
+}
+
 
 string Diagram::GetSymmetryFactorString() const { 
     return (symmetry_factor>1) ? "\\frac{1}{" + std::to_string(symmetry_factor) + "} " : ""; 

@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 using std::shared_ptr;
@@ -39,10 +40,17 @@ class Vertex {
 
         int GetNin()  const { return Nin; }
         int GetNout() const { return Nout; }
+        std::pair<int, int> GetMode() const {
+            return isvirtual ? std::make_pair(Nin, Nout)
+                             : std::make_pair(Nout, Nin);
+        }
 
         bool IsVirtual() const { return isvirtual; }
         bool IsHVertex() const { return is_Hvertex; }
         bool IsAmplitude() const { return (!isvirtual) && (!is_Hvertex); }
+
+        bool IsScalar() const { return scalar; }
+        void SetScalar(bool value) { scalar = value; }
 
         bool IsEquivalentTo(const Vertex& other) const;
         bool IsEquivalentTo(const shared_ptr<Vertex>& other) const;
@@ -77,6 +85,7 @@ class Vertex {
         int Nin, Nout;
         bool is_Hvertex;
         bool isvirtual;
+        bool scalar = true;
 
         vector<string> out_sign, in_sign;
         int excitation_level;

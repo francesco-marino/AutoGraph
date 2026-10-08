@@ -37,6 +37,7 @@ class Diagram {
         
         string GetDiagramExpression(bool show_ext=false) const;
         string GetEinsumExpression(const string& storage_convention="NuLattice") const;
+        bool GetAmcTerm(AmcTerm& term) const;
         
         IntMat GetAdjacencyMatrix() const { return adjacency_matrix; }
         string GetAdjacencyMatrixString() const;
@@ -115,6 +116,7 @@ class Diagram {
 
         virtual string FindDiagramLatexExpression(bool show_ext=false) const {return "";};
         virtual string FindOptEinsumExpression(const string& storage_convention) const {return "";};
+        bool FindAmcTerm(AmcTerm& term) const;
 
         // These two methods get overridden in derived classes.
         virtual bool CheckIsValidDiagram() { return true; } // Basic validity check

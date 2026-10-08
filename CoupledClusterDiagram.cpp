@@ -408,8 +408,6 @@ string CoupledClusterDiagram::FindOptEinsumExpression(
     return output_name + " += " + rhs;
 }
 
-
-
 // FM: One can cancel some equivalent amplitudes in the symmetry factor by removing permutation opetaors
 // See Bartlett, 10.2, Fig. 10.1, Rule 10.
 int CoupledClusterDiagram::FindEquivalentAmplitudesFactor() const {

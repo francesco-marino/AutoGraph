@@ -1,0 +1,103 @@
+// Hamiltonian
+Vertex {
+    name = F
+    type = (1,1)
+    symbol = h
+    Hvertex = true
+}
+
+Vertex {
+    name = V
+    type = (2,2)
+    symbol = h
+    Hvertex = true
+}
+
+Vertex {
+    name = W
+    type = (3,3)
+    symbol = h
+    Hvertex = true
+}
+
+Vertex {
+    name = Ham2b
+    vertices = [F, V]
+}
+
+Vertex {
+    name = Ham3b
+    vertices = [F, V, W]
+}
+
+Vertex {
+    name = R1
+    type = p,h
+    symbol = r
+    scalar = false
+}
+
+Vertex {
+    name = R2
+    type = pp,hh
+    symbol = r
+    scalar = false
+}
+
+Vertex {
+    name = R3
+    type = ppp,hhh
+    symbol = r
+    scalar = false
+}
+
+
+//
+// External vertices
+//
+
+Vertex {
+    name = S
+    type = p,h
+    symbol = S
+    external = true
+    scalar = false
+}
+
+Vertex {
+    name = D
+    type = pp,hh
+    symbol = D
+    external = true
+    scalar = false
+}
+
+Vertex {
+    name = T
+    type = ppp,hhh
+    symbol = T
+    external = true
+    scalar = false
+}
+
+Vertex {
+    name = OutCcsd
+    vertices = [S, D]
+}
+
+Vertex {
+    name = OutCcsdt
+    vertices = [S, D, T]
+}
+
+Vertex {
+    name = RightCcsd
+    vertices = [R1, R2]
+}
+
+
+Diagram {
+    out  = OutCcsd
+    H    = Ham2b
+    ampl = RightCcsd
+}

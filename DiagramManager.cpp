@@ -1,4 +1,9 @@
+#include <algorithm>
+#include <cctype>
 #include <iostream>
+#include <map>
+#include <sstream>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -8,6 +13,29 @@
 
 using std::cout;
 using namespace arma;
+
+namespace {
+
+bool IsAmcIdentifier(const string& name) {
+    if (name.empty() || !std::isalpha(static_cast<unsigned char>(name.front()))) {
+        return false;
+    }
+    return std::all_of(name.begin() + 1, name.end(), [](unsigned char c) {
+        return std::isalnum(c);
+    });
+}
+
+string EscapeAmcString(const string& value) {
+    string escaped;
+    for (char c : value) {
+        if (c == '\\' || c == '"') escaped += '\\';
+        if (c == '\n') escaped += "\\n";
+        else escaped += c;
+    }
+    return escaped;
+}
+
+}
 
 
 DiagramManager::DiagramManager() { 
@@ -309,6 +337,106 @@ string DiagramManager::GetEinsumExpressions(const string& storage_convention) co
         tmp += tmp_expr + "\n";
     }
     return tmp;
+}
+
+string DiagramManager::GetAmcExpressions() const {
+    vector<AmcTerm> terms;
+    vector<Vertex> declaration_vertices;
+    CollectAmcTerms(terms, declaration_vertices);
+    return FormatAmcExpressions(terms, declaration_vertices);
+}
+
+void DiagramManager::CollectAmcTerms(
+    vector<AmcTerm>& terms, vector<Vertex>& declaration_vertices
+) const {
+    for (const auto& diag : diagrams) {
+        if (!diag->CanGenerateLatexExpr()) continue;
+        const auto& diagram_vertices = diag->GetVertices();
+        for (const auto& vertex : diagram_vertices) {
+            declaration_vertices.push_back(*vertex);
+        }
+        AmcTerm term;
+        if (diag->GetAmcTerm(term)) terms.push_back(std::move(term));
+    }
+}
+
+string DiagramManager::FormatAmcExpressions(
+    const vector<AmcTerm>& terms, const vector<Vertex>& input_vertices
+) {
+    std::map<string, Vertex> declarations;
+    std::map<string, bool> declaration_is_external;
+    vector<string> declaration_order;
+    std::map<string, vector<string>> equations;
+
+    for (const auto& vertex : input_vertices) {
+        const string& name = vertex.GetName();
+        if (!IsAmcIdentifier(name)) {
+            throw std::invalid_argument("Invalid AMC tensor identifier: " + name);
+        }
+        const auto inserted = declarations.emplace(name, vertex);
+        if (inserted.second) declaration_order.push_back(name);
+        const auto role = declaration_is_external.emplace(name, vertex.IsVirtual());
+        const auto& declared = inserted.first->second;
+        if (!role.second && role.first->second != vertex.IsVirtual()) {
+            throw std::invalid_argument(
+                "AMC result identifier collides with input tensor: " + name
+            );
+        }
+        if (!inserted.second &&
+            (declared.GetMode() != vertex.GetMode() ||
+             declared.GetLatexSymbol() != vertex.GetLatexSymbol() ||
+             declared.IsScalar() != vertex.IsScalar())) {
+            throw std::invalid_argument("Conflicting AMC declaration: " + name);
+        }
+    }
+    for (const auto& term : terms) {
+        const string lhs = term.indices.empty()
+            ? term.result : term.result + "_" + term.indices;
+        equations[lhs].push_back(term.rhs);
+    }
+
+    if (equations.empty()) return "";
+    if (declarations.empty()) {
+        throw std::invalid_argument("AMC output contains no declared tensors.");
+    }
+
+    std::ostringstream output;
+    const bool has_energy = equations.find("DE") != equations.end();
+    if (has_energy) {
+        if (declarations.find("DE") != declarations.end()) {
+            throw std::invalid_argument("AMC energy result identifier collides with tensor: DE");
+        }
+        output << "declare DE {\n"
+               << "    mode=0,\n"
+               << "    latex=\"{\\Delta E_{CC}}\",\n"
+               << "    scalar=False\n"
+               << "}\n\n";
+    }
+    for (const auto& name : declaration_order) {
+        const Vertex& vertex = declarations.at(name);
+        const auto mode = vertex.GetMode();
+        output << "declare " << name << " {\n"
+               << "    mode=(" << mode.first << "," << mode.second << "),\n";
+        output << "    latex=\"" << EscapeAmcString(vertex.GetLatexSymbol()) << "\",\n"
+               << "    scalar=" << (vertex.IsScalar() ? "True" : "False") << "\n"
+               << "}\n\n";
+    }
+
+    for (auto& equation : equations) {
+        auto& terms = equation.second;
+        std::sort(terms.begin(), terms.end());
+        output << equation.first << " = " << terms.front();
+        for (size_t i = 1; i < terms.size(); ++i) {
+            if (!terms[i].empty() && terms[i].front() == '-') {
+                output << "\n    - " << terms[i].substr(1);
+            }
+            else {
+                output << "\n    + " << terms[i];
+            }
+        }
+        output << ";\n\n";
+    }
+    return output.str();
 }
 
 void DiagramManager::Cleanup() {
