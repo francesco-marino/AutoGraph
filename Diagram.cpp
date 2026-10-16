@@ -7,6 +7,7 @@
 
 using std::cout;
 using std::endl;
+using std::make_shared;
 
 
 Diagram::Diagram() { 
@@ -19,7 +20,7 @@ Diagram::Diagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices
 
 void Diagram::InitNull() {
     Cleanup();
-    wick = std::make_shared<Wick>();
+    wick = make_shared<Wick>();
     GetMpiRank(ntasks, rank);
     type = "Generic";
 }
@@ -74,6 +75,112 @@ void Diagram::Process() {
     FindSkeletonStructure();
     this->equivalent_vertices = FindEquivalentAmplitudes();
     this->symmetry_factor  = this->FindInternalLinesFactor() * this->FindEquivalentAmplitudesFactor();
+}
+
+vector<int> Diagram::GetWickVertexOrder() const {
+    vector<int> indices;
+    indices.reserve(vertices.size());
+    for (int index = 0; index < static_cast<int>(vertices.size()); ++index) {
+        indices.push_back(index);
+    }
+    return indices;
+}
+
+bool Diagram::ComputeWickContraction() const {
+    if (!wick) {
+        return false;
+    }
+
+    const vector<int> vertex_order = GetWickVertexOrder();
+    if (vertex_order.size() != vertices.size()) {
+        return false;
+    }
+
+    std::queue<string> particle_names;
+    std::queue<string> hole_names;
+    std::queue<string> generic_names;
+
+    for (const string& name : Particle_inds) particle_names.push(name);
+    for (const string& name : Hole_inds)     hole_names.push(name);
+    for (const string& name : Generic_inds)  generic_names.push(name);
+    for (const string& name : Particle_inds) generic_names.push(name);
+
+    wick->Reset();
+
+    IntMat permuted_adjacency(
+        adjacency_matrix.n_rows, adjacency_matrix.n_cols, arma::fill::zeros
+    );
+    for (int row = 0; row < static_cast<int>(vertex_order.size()); ++row) {
+        for (int column = 0; column < static_cast<int>(vertex_order.size()); ++column) {
+            permuted_adjacency(row, column) =
+                adjacency_matrix(vertex_order[row], vertex_order[column]);
+        }
+    }
+
+    for (const int index : vertex_order) {
+        const auto& vertex = vertices[index];
+        string vertex_string;
+        vector<string> out_type, in_type;
+
+        const int nout = vertex->GetNout();
+        const int nin = vertex->GetNin();
+        for (int counter = 0; counter < nout + nin; ++counter) {
+            string type;
+            if (vertex->IsHVertex() || !vertex->HasMbSignature()) {
+                if (generic_names.empty()) {
+                    cout << "Error: ran out of generic names." << endl;
+                    return false;
+                }
+                vertex_string += generic_names.front();
+                generic_names.pop();
+            }
+            else {
+                vertex->GetSignature(in_type, out_type);
+                if (!vertex->IsVirtual()) {
+                    type = (counter < nout) ? out_type[counter] : in_type[counter - nout];
+                }
+                else {
+                    type = (counter < nin) ? in_type[counter] : out_type[counter - nin];
+                }
+
+                if (type == "p") {
+                    if (particle_names.empty()) {
+                        cout << "Error: ran out of particle names." << endl;
+                        return false;
+                    }
+                    vertex_string += particle_names.front();
+                    particle_names.pop();
+                }
+                else if (type == "h") {
+                    if (hole_names.empty()) {
+                        cout << "Error: ran out of hole names." << endl;
+                        return false;
+                    }
+                    vertex_string += hole_names.front();
+                    hole_names.pop();
+                }
+                else if (type == "a") {
+                    if (generic_names.empty()) {
+                        cout << "Error: ran out of generic names." << endl;
+                        return false;
+                    }
+                    vertex_string += generic_names.front();
+                    generic_names.pop();
+                }
+            }
+
+            if (counter == nout - 1 && !vertex->IsVirtual()) vertex_string += ",";
+            if (counter == nin - 1 && vertex->IsVirtual()) vertex_string += ",";
+        }
+
+        if (!vertex->IsVirtual() && nout == 0) vertex_string = "," + vertex_string;
+        if ( vertex->IsVirtual() && nin == 0)  vertex_string = "," + vertex_string;
+
+        shared_ptr<MbOperator> mb_op = make_shared<MbOperator>(vertex_string, vertex);
+        wick->AddOperatorString(mb_op);
+    }
+
+    return wick->Contract(permuted_adjacency) && wick->HasMatchingSignature();
 }
 
 int Diagram::FindEquivalentAmplitudesFactor() const {

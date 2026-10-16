@@ -177,12 +177,23 @@ class Wick {
         Wick()  { Init();  }
         ~Wick() { Reset(); }
 
+        // Contract the previously added operator clusters according to adj_matrix.
+        // Each row and column corresponds to one MbOperator; adj(i,j) requests
+        // that many creation-to-annihilation contractions from cluster i to j.
+        // This resets contraction state, assigns operator indices, accumulates
+        // fermionic signs, and sorts indices. Returns false for malformed
+        // dimensions, isolated clusters, or impossible requested contractions.
+        // Call HasMatchingSignature() separately when a compatible diagram is required.
         bool Contract(const IntMat& adj_matrix);
 
         void AddOperatorString(MbOperator& op_string) { clusters.push_back(make_shared<MbOperator>(op_string)); }
         void AddOperatorString(shared_ptr<MbOperator> op_string_ptr) { clusters.push_back(op_string_ptr); }
 
         string GetContractionString(bool show_external=false) const;
+        // Decompose a completed contraction into its tensor expression,
+        // permutation operators, sign, external annotation, and summed indices.
+        // The external annotation is currently empty. show_external controls
+        // whether the external cluster appears in the tensor expression.
         void GetDiagramStrings(
             string &contraction_string,
             string &permutation_string,

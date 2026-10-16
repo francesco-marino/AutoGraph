@@ -61,14 +61,14 @@ class CoupledClusterDiagram : public Diagram {
     
         int FindEquivalentAmplitudesFactor() const override;
         string GetExpressionFromWick() const;
-        bool ComputeWickContraction() const;
+        vector<int> GetWickVertexOrder() const override;
         string AssembleWickExpression() const;
         virtual string FindDiagramLatexExpression(bool show_ext=true) const override;
         string FindOptEinsumExpression(const string& storage_convention) const override;
 
         void InitNull() override;
         
-    };
+};
 
 
 class CoupledClusterDiagramManager : public DiagramManager {

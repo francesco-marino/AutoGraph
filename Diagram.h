@@ -125,6 +125,12 @@ class Diagram {
         virtual string FindOptEinsumExpression(const string& storage_convention) const {return "";};
         bool FindAmcTerm(AmcTerm& term) const;
 
+        // Build the Wick operator strings from vertices and contract them
+        // according to the adjacency matrix. Diagram families may customize
+        // only the cluster order used for the contraction.
+        bool ComputeWickContraction() const;
+        virtual vector<int> GetWickVertexOrder() const;
+
         // These two methods get overridden in derived classes.
         virtual bool CheckIsValidDiagram() { return true; } // Basic validity check
         virtual bool CheckIsConnected();

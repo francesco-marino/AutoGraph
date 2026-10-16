@@ -2,8 +2,9 @@ CXXFLAGS_ALL = $(CXXFLAGS) $(OLEVEL) $(ARCH) $(ARMA_FLAGS) $(if $(ARMADILLO_INC)
 DEPFLAGS = -MMD -MP
 
 coupled_cluster_objs = CoupledClusterDiagram.o
+time_ordered_objs = TimeOrderedDiagram.o
 cpp_objects = Main.o Vertex.o Parser.o DataStructures.o Wick.o Config.o \
-	DiagramManager.o Diagram.o Parallel.o $(coupled_cluster_objs)
+	DiagramManager.o Diagram.o Parallel.o $(coupled_cluster_objs) $(time_ordered_objs)
 dependency_files = $(cpp_objects:.o=.d)
 
 .PHONY: all clean
@@ -18,6 +19,7 @@ $(EXE).exe: $(cpp_objects)
 
 Main.o: Main.cpp CoupledClusterDiagram.h Config.h DiagramManager.h Parallel.h Vertex.h
 CoupledClusterDiagram.o: CoupledClusterDiagram.cpp CoupledClusterDiagram.h Diagram.h DiagramManager.h
+TimeOrderedDiagram.o: TimeOrderedDiagram.cpp TimeOrderedDiagram.h Diagram.h DiagramManager.h
 Config.o: Config.cpp Config.h CoupledClusterDiagram.h Vertex.h
 DataStructures.o: DataStructures.cpp DataStructures.h
 Diagram.o: Diagram.cpp Diagram.h Vertex.h Wick.h

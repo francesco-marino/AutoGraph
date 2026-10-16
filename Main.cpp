@@ -5,6 +5,7 @@
 #include "DiagramManager.h"
 #include "Config.h"
 #include "Parallel.h"
+#include "TimeOrderedDiagram.h"
 #include "Vertex.h"
 
 using namespace std;
@@ -17,20 +18,13 @@ int main(int argc, char** argv) {
     InitializeMpi();
     GetMpiRank(ntasks, rank);
 
-    const ProgramOptions options = ParseProgramOptions(argc, argv);
-    if (rank == 0 && options.show_help) {
-        cout << "Usage: ./Main.exe <input-file> [--format=latex|einsum|amc]\n"
-             << "\n"
-             << "Formats:\n"
-             << "  latex   Symbolic LaTeX equations (default).\n"
-             << "  einsum  opt_einsum-style Python contractions.\n"
-             << "  amc     AMC tensor declarations and equations.\n";
-    }
-    else if (rank == 0 && !options.error.empty()) {
+    const ProgramOptions options = ProgramOptions::Parse(argc, argv);
+    const bool help_was_printed = options.PrintHelp(rank);
+    if (!help_was_printed && rank == 0 && !options.error.empty()) {
         cerr << options.error << "\n"
              << "Run ./Main.exe --help for usage.\n";
     }
-    else if (!options.input_filename.empty()) {
+    else if (!help_was_printed && !options.input_filename.empty()) {
 
         const string& config_filename = options.input_filename;
         const string& format = options.format;
@@ -43,6 +37,7 @@ int main(int argc, char** argv) {
 
         vector<DiagramSpecification> diagram_structs = config_reader.GetDiagramStructs();
         CoupledClusterDiagramManager cc_manager;
+        TimeOrderedDiagramManager time_ordered_manager;
         vector<AmcTerm> amc_terms;
         vector<Vertex> amc_vertices;
         

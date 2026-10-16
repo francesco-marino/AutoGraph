@@ -12,6 +12,57 @@ using std::endl;
 using std::ifstream;
 using std::string;
 
+ProgramOptions ProgramOptions::Parse(int argc, char** argv) {
+    ProgramOptions options;
+    for (int index = 1; index < argc; ++index) {
+        const string argument(argv[index]);
+        if (argument == "--help" || argument == "-h") {
+            options.show_help = true;
+            continue;
+        }
+
+        const string format_prefix = "--format=";
+        if (argument.rfind(format_prefix, 0) == 0) {
+            options.format = argument.substr(format_prefix.size());
+            continue;
+        }
+
+        if (!argument.empty() && argument.front() == '-') {
+            options.error = "Unknown option: " + argument;
+            return options;
+        }
+        if (!options.input_filename.empty()) {
+            options.error = "Only one input file may be specified.";
+            return options;
+        }
+        options.input_filename = argument;
+    }
+
+    if (options.show_help) return options;
+    if (options.input_filename.empty()) {
+        options.error = "Missing input file.";
+    }
+    else if (options.format != "latex" && options.format != "einsum" &&
+             options.format != "amc") {
+        options.error = "Unsupported format: " + options.format;
+    }
+    return options;
+}
+
+bool ProgramOptions::PrintHelp(int rank) const {
+    if (rank != 0 || !show_help) {
+        return false;
+    }
+
+    cout << "Usage: ./Main.exe <input-file> [--format=latex|einsum|amc]\n"
+         << "\n"
+         << "Formats:\n"
+         << "  latex   Symbolic LaTeX equations (default).\n"
+         << "  einsum  opt_einsum-style Python contractions.\n"
+         << "  amc     AMC tensor declarations and equations.\n";
+    return true;
+}
+
 namespace {
 
 string TrimCopy(const string& in) {

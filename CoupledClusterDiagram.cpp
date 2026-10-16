@@ -1,6 +1,5 @@
 #include <algorithm>
 #include <iostream>
-#include <queue>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -8,12 +7,7 @@
 
 #include "CoupledClusterDiagram.h"
 #include "Diagram.h"
-#include "Wick.h"
-
-using std::cout;
-using std::endl;
 using std::make_shared;
-using std::queue;
 using std::string;
 
 
@@ -202,129 +196,18 @@ string CoupledClusterDiagram::GetExpressionFromWick() const {
     return AssembleWickExpression();
 }
 
-bool CoupledClusterDiagram::ComputeWickContraction() const {
-    
-    if (!wick) {
-        return false;
-    }
+vector<int> CoupledClusterDiagram::GetWickVertexOrder() const {
+    vector<int> indices;
+    if (HasVirtualVertex()) indices.push_back(GetVirtualVertexPosition());
+    if (HasHVertex()) indices.push_back(GetHVertexPosition());
 
-    IntMat adj_matrix = this->GetAdjacencyMatrix();
-    vector< shared_ptr<Vertex> > vertices = this->GetVertices();
-
-    queue<string> p_names, h_names, g_names;
-    for (string pp : Particle_inds) p_names.push(pp);
-    for (string hh : Hole_inds)     h_names.push(hh);
-
-    for (string gg : Generic_inds)  g_names.push(gg);
-    for (string pp : Particle_inds) g_names.push(pp);
-
-    wick->Reset();
-
-    // cout << "Diagram : " << this->GetIdentifier() << "\n";
-
-    // For naming purposes, we first consider the external vertex (if present), then the H vertex (if present), and finally the amplitudes.
-    vector<int> vert_indices;
-    if (this->HasVirtualVertex()) vert_indices.push_back( this->GetVirtualVertexPosition() );
-    if (this->HasHVertex()) vert_indices.push_back( this->GetHVertexPosition() );
-
-    for (int i=0; i<vertices.size(); ++i) { 
-        if (vertices[i]->IsVirtual() || vertices[i]->IsHVertex()) continue;
-        vert_indices.push_back(i); 
-    }
-
-    // Permute the columns of the adjacency matrix to match the order of vertices in vert_indices
-    IntMat permuted_adj_matrix = IntMat(adj_matrix.n_rows, adj_matrix.n_cols, arma::fill::zeros);
-    for (int i=0; i<vert_indices.size(); ++i) {
-        for (int j=0; j<vert_indices.size(); ++j) {
-            permuted_adj_matrix(i,j) = adj_matrix(vert_indices[i], vert_indices[j]);
+    for (int index = 0; index < static_cast<int>(vertices.size()); ++index) {
+        if (vertices[index]->IsVirtual() || vertices[index]->IsHVertex()) {
+            continue;
         }
+        indices.push_back(index);
     }
-  
-    // Add operator strings to Wick
-    for (const auto ii : vert_indices) {
-            
-        auto &vertex = vertices[ii];
-        string vertex_string;
-        shared_ptr<MbOperator> MbOp;
-
-        string bra_str, ket_str, mb_string;
-        vector<string> out_type, in_type;
-
-        int Nout = vertex->GetNout();
-        int Nin  = vertex->GetNin();
-
-        // cout << "Vertex : " << vertex->GetName() << ", Nout = " << Nout << ", Nin = " << Nin << endl;
-       
-        for (int counter=0; counter<Nout+Nin; ++counter) {
-                
-            string type;
-
-            if ( vertex->IsHVertex()  ) {
-                vertex_string += g_names.front();
-                g_names.pop();
-            }
-            else if (!vertex->HasMbSignature()) {
-                if (g_names.empty()) { cout << "Error: ran out of generic names." << endl; return false; }
-                vertex_string += g_names.front();
-                g_names.pop();
-            }
-            else {
-
-                vertex->GetSignature(in_type, out_type);
-                
-                if (!vertex->IsVirtual() ) {
-                    type = (counter<Nout) ? out_type[counter] : in_type[counter-Nout];
-                }
-                else {
-                    type = (counter<Nin)  ? in_type[counter] : out_type[counter-Nin];
-                }
-
-                if (type == "p") {
-                    if (p_names.empty()) { cout << "Error: ran out of particle names." << endl; return false; }
-                    vertex_string += p_names.front();
-                    p_names.pop();
-                }
-                else if (type == "h") {
-                    if (h_names.empty()) { cout << "Error: ran out of hole names." << endl; return false; }
-                    vertex_string += h_names.front();
-                    h_names.pop();
-                }    
-                else if (type == "a") {
-                    if (g_names.empty()) { cout << "Error: ran out of generic names." << endl; return false; }
-                    vertex_string += g_names.front();
-                    g_names.pop();
-                } 
-                
-            }
-
-            if (counter==Nout-1 &&!vertex->IsVirtual() ) vertex_string += ",";
-            if (counter==Nin-1  && vertex->IsVirtual() ) vertex_string += ",";
-        }
-
-        // Ad hoc for particle-removed.
-        if (!vertex->IsVirtual() && 0==Nout )  vertex_string = "," + vertex_string;
-        if ( vertex->IsVirtual() && 0==Nin  )  vertex_string = "," + vertex_string;
-
-
-        // cout << "Vertex : " << vertex->GetName() << ", vertex_string = " << vertex_string << endl;
-
-        MbOp = make_shared<MbOperator>(vertex_string, vertex);
-        wick->AddOperatorString(MbOp);
-            
-    }
-
-    // Perform contraction based on adjacency matrix
-    if (!wick->Contract(permuted_adj_matrix)) {
-        return false;
-    }
-
-    // An ex-post check on the diagram signature. If it does not match, we return an empty string and print a warning.
-    if (!wick->HasMatchingSignature()) {
-        //cout << "Warning: Diagram " << this->GetIdentifier() << " has no matching signature" << endl;
-        return false;
-    }
-
-    return true;
+    return indices;
 }
 
 
