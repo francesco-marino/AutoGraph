@@ -17,11 +17,23 @@ int main(int argc, char** argv) {
     InitializeMpi();
     GetMpiRank(ntasks, rank);
 
-    if (argc > 1) {
+    const ProgramOptions options = ParseProgramOptions(argc, argv);
+    if (rank == 0 && options.show_help) {
+        cout << "Usage: ./Main.exe <input-file> [--format=latex|einsum|amc]\n"
+             << "\n"
+             << "Formats:\n"
+             << "  latex   Symbolic LaTeX equations (default).\n"
+             << "  einsum  opt_einsum-style Python contractions.\n"
+             << "  amc     AMC tensor declarations and equations.\n";
+    }
+    else if (rank == 0 && !options.error.empty()) {
+        cerr << options.error << "\n"
+             << "Run ./Main.exe --help for usage.\n";
+    }
+    else if (!options.input_filename.empty()) {
 
-        string config_filename = string(argv[1]);
-        string format = "latex";
-        if (argc > 2) format = string(argv[2]);
+        const string& config_filename = options.input_filename;
+        const string& format = options.format;
 
         if (format != "amc") {
             cout << "Reading input from file: " << config_filename << endl;
@@ -73,10 +85,6 @@ int main(int argc, char** argv) {
             cout << "Total number of diagrams generated: " << n_diags_total << endl << endl;
             if (time_diags) cout << "Time = " << GetTime() - time_start << " s" << endl;
         }
-
-
-    } else if (rank == 0) {
-        cout << "Usage: ./Main.exe <input-file> [latex|einsum|amc]" << endl;
     }
 
     

@@ -51,6 +51,21 @@ Vertex {
     scalar = false
 }
 
+// Left EOM-CCSD amplitudes.
+Vertex {
+    name = L1
+    type = h,p
+    symbol = l
+    scalar = false
+}
+
+Vertex {
+    name = L2
+    type = hh,pp
+    symbol = l
+    scalar = false
+}
+
 
 //
 // External vertices
@@ -81,23 +96,50 @@ Vertex {
 }
 
 Vertex {
-    name = OutCcsd
-    vertices = [S, D]
+    name = SL
+    type = h,p
+    symbol = l
+    external = true
+    scalar = false
 }
 
 Vertex {
-    name = OutCcsdt
-    vertices = [S, D, T]
+    name = DL
+    type = hh,pp
+    symbol = l
+    external = true
+    scalar = false
 }
+
+Vertex {
+    name = OutRightCcsd
+    vertices = [S, D]
+}
+
 
 Vertex {
     name = RightCcsd
     vertices = [R1, R2]
 }
 
+Vertex {
+    name = OutLeftCcsd
+    vertices = [SL, DL]
+}
+
+Vertex {
+    name = LeftCcsd
+    vertices = [L1, L2]
+}
 
 Diagram {
-    out  = OutCcsd
+    out  = OutRightCcsd
     H    = Ham2b
     ampl = RightCcsd
+}
+
+Diagram {
+    out  = OutLeftCcsd
+    H    = Ham2b
+    ampl = LeftCcsd
 }

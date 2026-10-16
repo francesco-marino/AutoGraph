@@ -1,75 +1,44 @@
 # AutoGraph
 
-AutoGraph generates connected many-body diagrams and their LaTeX expressions
-for coupled-cluster equations. It reads a compact text input describing
-Hamiltonian, cluster, and external vertices, expands the requested products,
-prunes impossible combinations, and evaluates the surviving contractions with
-Wick's theorem.
+AutoGraph generates connected many-body diagrams for coupled-cluster
+equations.  It represents operator contractions as directed graphs, enumerates
+the valid connected topologies, and evaluates them with Wick's theorem.  The
+resulting expressions can be written as LaTeX, `opt_einsum`-compatible Python,
+or AMC input.
 
-## Main Features
+The project is intended to make high-order coupled-cluster derivations
+reproducible while leaving numerical solvers independent of the diagram
+generator.  The accompanying paper describes the formalism and algorithms in
+detail.
 
-- Coupled-cluster diagram enumeration from one- and two-body vertices, with
-  optional three-body interactions.
-- Named vertex groups and product expansion for concise input files.
-- `ExponentialOperator` support for CCSD, CCSDT, and higher truncations.
-- Wick contraction, fermionic signs, permutation operators, symmetry factors,
-  and LaTeX output.
-- Early excitation-level pruning before adjacency-matrix enumeration.
-- Optional connected-only generation and self-loop-aware connection filtering.
+## Build
 
-## Build And Run
-
-The WSL build uses an MPI C++ compiler, Armadillo, BLAS, and LAPACK.
+AutoGraph requires a C++20 MPI compiler, Armadillo, BLAS, and LAPACK.  Adjust
+the Armadillo settings in the chosen makefile if necessary, then build on a
+GNU/OpenMPI system with:
 
 ```bash
-make -f Makefile_WSL
-./Main.exe Examples/CCSDT1.in
+make -f Makefiles/makefile_GNU
 ```
 
-The program writes generated LaTeX equations and a final diagram count to
-standard output. Input examples are available in [`Examples`](Examples/).
-The examples include general EOM, one-particle-attached/removed, and
-two-particle-attached/removed EOM cases.
+This creates `Main.exe`.
 
-## Input Model
+## Use
 
-`Vertex` blocks define Hamiltonian, cluster, and external operators. The
-`type` may be a numerical line count such as `(2,2)` or a particle/hole
-signature such as `pp,hh`.
+Run an input file with the default LaTeX output:
 
-```text
-Vertex {
-    name = T2
-    type = pp,hh
-    symbol = t
-    Hvertex = false
-    external = false
-}
+```bash
+./Main.exe Examples/CCSD.in
 ```
 
-`Diagram` blocks combine output, Hamiltonian, and amplitude choices. Lists
-are expanded into all requested combinations.
+Select an output format with `--format=latex`, `--format=einsum`, or
+`--format=amc`:
 
-```text
-Diagram {
-    out = [S, D]
-    H = [F, V]
-    ampl = Cluster
-    include_disconnected = false
-}
+```bash
+./Main.exe Examples/CCSD.in --format=einsum
+./Main.exe Examples/Eom_Ccsd.in --format=amc > Examples/Eom_Ccsd.amc
 ```
 
-## Exponential Operators
-
-`ExponentialOperator` expands products of the listed cluster vertices. The
-product limit is selected automatically from the requested Hamiltonian vertex:
-AutoGraph uses the two-body limit for one- and two-body vertices and the
-three-body limit when a three-body Hamiltonian vertex is selected.
-
-`max_number` optionally limits copies of the highest-level listed cluster
-vertex. Its default is 50, so the fourth- or sixth-order limit normally
-controls the expansion.
-
-`Diagram.include_disconnected` is optional and defaults to `false`. To include
-three-body forces, define a three-body Hamiltonian vertex and add it to the
-Hamiltonian group, as shown in [`Examples/CCSD_3N.in`](Examples/CCSD_3N.in).
+Use `./Main.exe --help` for the command summary.  Input files define vertices
+and diagram requests; [`Examples`](Examples/) contains CCSD, EOM, and
+angular-momentum-coupled examples.

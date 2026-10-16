@@ -1,0 +1,215 @@
+
+\documentclass{scrartcl}
+
+\usepackage{expl3}
+\usepackage{xparse}
+\usepackage{amsmath}
+\usepackage{breqn}
+
+\newcommand{\threej}[3]{\begingroup\setlength{\arraycolsep}{0.2em}\begin{Bmatrix} #1 & #2 & #3 \end{Bmatrix}\endgroup}
+\newcommand{\sixj}[6]{\begingroup\setlength{\arraycolsep}{0.2em}\begin{Bmatrix} #1 & #2 & #3 \\ #4 & #5 & #6 \end{Bmatrix}\endgroup}
+\newcommand{\ninej}[9]{\begingroup\setlength{\arraycolsep}{0.2em}\begin{Bmatrix} #1 & #2 & #3 \\ #4 & #5 & #6 \\ #7 & #8 & #9 \end{Bmatrix}\endgroup}
+
+\ExplSyntaxOn
+\tl_new:N \l__hatfact_tl
+
+\NewDocumentCommand{\hatfact} {m} { \__hatfact_parse:n #1 }
+
+\cs_new:Nn \__hatfact_parse:n { \tl_set:Nn \l__hatfact_main_tl {#1} \__hatfact_hat: }
+
+\cs_generate_variant:Nn \str_set:Nn {Nx}
+\cs_new:Nn \__hatfact_hat:
+  {
+    \str_set:Nx \l_tmpa_str {\l__hatfact_main_tl}
+    \str_set:Nn \l_tmpb_str {j}
+    \str_if_eq:NNTF \l_tmpa_str \l_tmpb_str {
+      \hat{\jmath}
+    } {
+      \hat \l__hatfact_main_tl
+    }
+  }
+\ExplSyntaxOff
+
+\begin{document}
+
+\section{Equation 1}
+\begin{dmath*}
+l_{i j a b}^{{J}_{0} {J}_{1} {{\lambda}}_{0}} = 
+\end{dmath*}
+\subsection{Term 1}
+\begin{dmath*}
+-(-1)^{{J}_{1}+{j}_{i}+{j}_{j}+{{\lambda}}_{0}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sum_{0 c} \* \sixj{{J}_{0}}{{J}_{1}}{{{\lambda}}_{0}}{{j}_{c}}{{j}_{i}}{{j}_{j}} \* h_{c j a b}^{{J}_{1} {J}_{1} 0} \* l_{i c}^{{{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 2}
+\begin{dmath*}
+(-1)^{{J}_{0}+{J}_{1}+{{\lambda}}_{0}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sum_{0 c} \* \sixj{{J}_{0}}{{J}_{1}}{{{\lambda}}_{0}}{{j}_{c}}{{j}_{j}}{{j}_{i}} \* h_{c i a b}^{{J}_{1} {J}_{1} 0} \* l_{j c}^{{{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 3}
+\begin{dmath*}
+\frac{1}{2} \* \sum_{0 c d} \* h_{c d a b}^{{J}_{1} {J}_{1} 0} \* l_{i j c d}^{{J}_{0} {J}_{1} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 4}
+\begin{dmath*}
+\frac{1}{2} \* \sum_{0 k l} \* h_{i j k l}^{{J}_{0} {J}_{0} 0} \* l_{k l a b}^{{J}_{0} {J}_{1} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 5}
+\begin{dmath*}
+(-1)^{{J}_{0}+{J}_{1}+{j}_{a}+{j}_{i}+{j}_{j}+{{\lambda}}_{0}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sum_{0 c l {J}_{2} {J}_{3} {J}_{4} {J}_{5}} \* (-1)^{{J}_{2}+{J}_{3}+{J}_{5}+{j}_{l}} \* \hatfact{{J}_{2}^{2}} \* \hatfact{{J}_{3}} \* \hatfact{{J}_{4}} \* \hatfact{{J}_{5}^{2}} \* \sixj{{j}_{a}}{{j}_{c}}{{J}_{5}}{{j}_{j}}{{j}_{l}}{{J}_{2}} \* \sixj{{J}_{3}}{{J}_{0}}{{J}_{5}}{{j}_{j}}{{j}_{l}}{{j}_{i}} \* \sixj{{J}_{1}}{{J}_{5}}{{J}_{4}}{{j}_{c}}{{j}_{b}}{{j}_{a}} \* \sixj{{{\lambda}}_{0}}{{J}_{0}}{{J}_{1}}{{J}_{5}}{{J}_{4}}{{J}_{3}} \* h_{c j a l}^{{J}_{2} {J}_{2} 0} \* l_{i l b c}^{{J}_{3} {J}_{4} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 6}
+\begin{dmath*}
+-(-1)^{{J}_{1}+{j}_{a}+{{\lambda}}_{0}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sum_{0 c l {J}_{2} {J}_{3} {J}_{4} {J}_{5}} \* (-1)^{{J}_{2}+{J}_{3}+{J}_{5}+{j}_{l}} \* \hatfact{{J}_{2}^{2}} \* \hatfact{{J}_{3}} \* \hatfact{{J}_{4}} \* \hatfact{{J}_{5}^{2}} \* \sixj{{j}_{a}}{{j}_{c}}{{J}_{5}}{{j}_{i}}{{j}_{l}}{{J}_{2}} \* \sixj{{J}_{3}}{{J}_{0}}{{J}_{5}}{{j}_{i}}{{j}_{l}}{{j}_{j}} \* \sixj{{J}_{1}}{{J}_{5}}{{J}_{4}}{{j}_{c}}{{j}_{b}}{{j}_{a}} \* \sixj{{{\lambda}}_{0}}{{J}_{0}}{{J}_{1}}{{J}_{5}}{{J}_{4}}{{J}_{3}} \* h_{c i a l}^{{J}_{2} {J}_{2} 0} \* l_{j l b c}^{{J}_{3} {J}_{4} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 7}
+\begin{dmath*}
+(-1)^{{J}_{0}+{j}_{a}+{j}_{i}+{j}_{j}+{{\lambda}}_{0}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sum_{0 c l {J}_{2} {J}_{3} {J}_{4} {J}_{5}} \* (-1)^{{J}_{2}+{J}_{3}+{J}_{5}+{j}_{l}} \* \hatfact{{J}_{2}^{2}} \* \hatfact{{J}_{3}} \* \hatfact{{J}_{4}} \* \hatfact{{J}_{5}^{2}} \* \sixj{{j}_{b}}{{j}_{c}}{{J}_{5}}{{j}_{j}}{{j}_{l}}{{J}_{2}} \* \sixj{{J}_{3}}{{J}_{0}}{{J}_{5}}{{j}_{j}}{{j}_{l}}{{j}_{i}} \* \sixj{{J}_{1}}{{J}_{5}}{{J}_{4}}{{j}_{c}}{{j}_{a}}{{j}_{b}} \* \sixj{{{\lambda}}_{0}}{{J}_{0}}{{J}_{1}}{{J}_{5}}{{J}_{4}}{{J}_{3}} \* h_{c j b l}^{{J}_{2} {J}_{2} 0} \* l_{i l a c}^{{J}_{3} {J}_{4} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 8}
+\begin{dmath*}
+-(-1)^{{j}_{a}+{{\lambda}}_{0}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sum_{0 c l {J}_{2} {J}_{3} {J}_{4} {J}_{5}} \* (-1)^{{J}_{2}+{J}_{3}+{J}_{5}+{j}_{l}} \* \hatfact{{J}_{2}^{2}} \* \hatfact{{J}_{3}} \* \hatfact{{J}_{4}} \* \hatfact{{J}_{5}^{2}} \* \sixj{{j}_{b}}{{j}_{c}}{{J}_{5}}{{j}_{i}}{{j}_{l}}{{J}_{2}} \* \sixj{{J}_{3}}{{J}_{0}}{{J}_{5}}{{j}_{i}}{{j}_{l}}{{j}_{j}} \* \sixj{{J}_{1}}{{J}_{5}}{{J}_{4}}{{j}_{c}}{{j}_{a}}{{j}_{b}} \* \sixj{{{\lambda}}_{0}}{{J}_{0}}{{J}_{1}}{{J}_{5}}{{J}_{4}}{{J}_{3}} \* h_{c i b l}^{{J}_{2} {J}_{2} 0} \* l_{j l a c}^{{J}_{3} {J}_{4} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 9}
+\begin{dmath*}
+(-1)^{{J}_{1}+{j}_{a}+{j}_{b}} \* \sum_{0 c} \* \delta_{{j}_{c},{j}_{a}} \* h_{c a}^{0} \* l_{i j b c}^{{J}_{0} {J}_{1} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 10}
+\begin{dmath*}
+-\sum_{0 c} \* \delta_{{j}_{c},{j}_{b}} \* h_{c b}^{0} \* l_{i j a c}^{{J}_{0} {J}_{1} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 11}
+\begin{dmath*}
+(-1)^{{J}_{0}+{j}_{a}+{j}_{b}+{{\lambda}}_{0}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sum_{0 k} \* \sixj{{J}_{1}}{{J}_{0}}{{{\lambda}}_{0}}{{j}_{k}}{{j}_{b}}{{j}_{a}} \* h_{i j a k}^{{J}_{0} {J}_{0} 0} \* l_{k b}^{{{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 12}
+\begin{dmath*}
+-(-1)^{{J}_{0}+{J}_{1}+{{\lambda}}_{0}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sum_{0 k} \* \sixj{{J}_{1}}{{J}_{0}}{{{\lambda}}_{0}}{{j}_{k}}{{j}_{a}}{{j}_{b}} \* h_{i j b k}^{{J}_{0} {J}_{0} 0} \* l_{k a}^{{{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 13}
+\begin{dmath*}
+\sum_{0 l} \* \delta_{{j}_{l},{j}_{j}} \* h_{j l}^{0} \* l_{i l a b}^{{J}_{0} {J}_{1} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 14}
+\begin{dmath*}
+-(-1)^{{J}_{0}+{j}_{i}+{j}_{j}} \* \sum_{0 l} \* \delta_{{j}_{l},{j}_{i}} \* h_{i l}^{0} \* l_{j l a b}^{{J}_{0} {J}_{1} {{\lambda}}_{0}}
+\end{dmath*}
+
+\section{Equation 2}
+\begin{dmath*}
+D_{a b i j}^{{J}_{0} {J}_{1} {{\lambda}}_{0}} = 
+\end{dmath*}
+\subsection{Term 1}
+\begin{dmath*}
+(-1)^{{j}_{j}+{{\lambda}}_{0}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sum_{0 c} \* (-1)^{{j}_{c}} \* \sixj{{J}_{1}}{{J}_{0}}{{{\lambda}}_{0}}{{j}_{c}}{{j}_{j}}{{j}_{i}} \* h_{a b c i}^{{J}_{0} {J}_{0} 0} \* r_{c j}^{{{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 2}
+\begin{dmath*}
+(-1)^{{J}_{1}+{j}_{j}+{{\lambda}}_{0}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sum_{0 c} \* (-1)^{{j}_{c}} \* \sixj{{J}_{1}}{{J}_{0}}{{{\lambda}}_{0}}{{j}_{c}}{{j}_{i}}{{j}_{j}} \* h_{a b c j}^{{J}_{0} {J}_{0} 0} \* r_{c i}^{{{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 3}
+\begin{dmath*}
+\frac{1}{2} \* \sum_{0 c d} \* h_{a b c d}^{{J}_{0} {J}_{0} 0} \* r_{c d i j}^{{J}_{0} {J}_{1} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 4}
+\begin{dmath*}
+\frac{1}{2} \* \sum_{0 k l} \* h_{k l i j}^{{J}_{1} {J}_{1} 0} \* r_{a b k l}^{{J}_{0} {J}_{1} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 5}
+\begin{dmath*}
+\sum_{0 d} \* \delta_{{j}_{d},{j}_{b}} \* h_{b d}^{0} \* r_{a d i j}^{{J}_{0} {J}_{1} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 6}
+\begin{dmath*}
+-(-1)^{{J}_{0}+{j}_{a}+{j}_{b}} \* \sum_{0 d} \* \delta_{{j}_{d},{j}_{a}} \* h_{a d}^{0} \* r_{b d i j}^{{J}_{0} {J}_{1} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 7}
+\begin{dmath*}
+-(-1)^{{j}_{a}+{{\lambda}}_{0}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sum_{0 k} \* (-1)^{{j}_{k}} \* \sixj{{J}_{0}}{{J}_{1}}{{{\lambda}}_{0}}{{j}_{k}}{{j}_{a}}{{j}_{b}} \* h_{b k i j}^{{J}_{1} {J}_{1} 0} \* r_{a k}^{{{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 8}
+\begin{dmath*}
+-(-1)^{{J}_{0}+{j}_{a}+{{\lambda}}_{0}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sum_{0 k} \* (-1)^{{j}_{k}} \* \sixj{{J}_{0}}{{J}_{1}}{{{\lambda}}_{0}}{{j}_{k}}{{j}_{b}}{{j}_{a}} \* h_{a k i j}^{{J}_{1} {J}_{1} 0} \* r_{b k}^{{{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 9}
+\begin{dmath*}
+-(-1)^{{J}_{0}+{J}_{1}+{j}_{a}+{{\lambda}}_{0}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sum_{0 d k {J}_{2} {J}_{3} {J}_{4} {J}_{5}} \* (-1)^{{J}_{2}+{J}_{3}+{J}_{5}+{j}_{k}} \* \hatfact{{J}_{2}^{2}} \* \hatfact{{J}_{3}} \* \hatfact{{J}_{4}} \* \hatfact{{J}_{5}^{2}} \* \sixj{{j}_{i}}{{j}_{k}}{{J}_{5}}{{j}_{b}}{{j}_{d}}{{J}_{2}} \* \sixj{{J}_{3}}{{J}_{0}}{{J}_{5}}{{j}_{b}}{{j}_{d}}{{j}_{a}} \* \sixj{{J}_{1}}{{J}_{5}}{{J}_{4}}{{j}_{k}}{{j}_{j}}{{j}_{i}} \* \sixj{{{\lambda}}_{0}}{{J}_{0}}{{J}_{1}}{{J}_{5}}{{J}_{4}}{{J}_{3}} \* h_{b k d i}^{{J}_{2} {J}_{2} 0} \* r_{a d j k}^{{J}_{3} {J}_{4} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 10}
+\begin{dmath*}
+-(-1)^{{J}_{1}+{j}_{a}+{{\lambda}}_{0}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sum_{0 d k {J}_{2} {J}_{3} {J}_{4} {J}_{5}} \* (-1)^{{J}_{2}+{J}_{3}+{J}_{5}+{j}_{k}} \* \hatfact{{J}_{2}^{2}} \* \hatfact{{J}_{3}} \* \hatfact{{J}_{4}} \* \hatfact{{J}_{5}^{2}} \* \sixj{{j}_{i}}{{j}_{k}}{{J}_{5}}{{j}_{a}}{{j}_{d}}{{J}_{2}} \* \sixj{{J}_{3}}{{J}_{0}}{{J}_{5}}{{j}_{a}}{{j}_{d}}{{j}_{b}} \* \sixj{{J}_{1}}{{J}_{5}}{{J}_{4}}{{j}_{k}}{{j}_{j}}{{j}_{i}} \* \sixj{{{\lambda}}_{0}}{{J}_{0}}{{J}_{1}}{{J}_{5}}{{J}_{4}}{{J}_{3}} \* h_{a k d i}^{{J}_{2} {J}_{2} 0} \* r_{b d j k}^{{J}_{3} {J}_{4} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 11}
+\begin{dmath*}
+(-1)^{{J}_{0}+{j}_{a}+{j}_{i}+{j}_{j}+{{\lambda}}_{0}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sum_{0 d k {J}_{2} {J}_{3} {J}_{4} {J}_{5}} \* (-1)^{{J}_{2}+{J}_{3}+{J}_{5}+{j}_{k}} \* \hatfact{{J}_{2}^{2}} \* \hatfact{{J}_{3}} \* \hatfact{{J}_{4}} \* \hatfact{{J}_{5}^{2}} \* \sixj{{j}_{j}}{{j}_{k}}{{J}_{5}}{{j}_{b}}{{j}_{d}}{{J}_{2}} \* \sixj{{J}_{3}}{{J}_{0}}{{J}_{5}}{{j}_{b}}{{j}_{d}}{{j}_{a}} \* \sixj{{J}_{1}}{{J}_{5}}{{J}_{4}}{{j}_{k}}{{j}_{i}}{{j}_{j}} \* \sixj{{{\lambda}}_{0}}{{J}_{0}}{{J}_{1}}{{J}_{5}}{{J}_{4}}{{J}_{3}} \* h_{b k d j}^{{J}_{2} {J}_{2} 0} \* r_{a d i k}^{{J}_{3} {J}_{4} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 12}
+\begin{dmath*}
+(-1)^{{j}_{a}+{j}_{i}+{j}_{j}+{{\lambda}}_{0}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sum_{0 d k {J}_{2} {J}_{3} {J}_{4} {J}_{5}} \* (-1)^{{J}_{2}+{J}_{3}+{J}_{5}+{j}_{k}} \* \hatfact{{J}_{2}^{2}} \* \hatfact{{J}_{3}} \* \hatfact{{J}_{4}} \* \hatfact{{J}_{5}^{2}} \* \sixj{{j}_{j}}{{j}_{k}}{{J}_{5}}{{j}_{a}}{{j}_{d}}{{J}_{2}} \* \sixj{{J}_{3}}{{J}_{0}}{{J}_{5}}{{j}_{a}}{{j}_{d}}{{j}_{b}} \* \sixj{{J}_{1}}{{J}_{5}}{{J}_{4}}{{j}_{k}}{{j}_{i}}{{j}_{j}} \* \sixj{{{\lambda}}_{0}}{{J}_{0}}{{J}_{1}}{{J}_{5}}{{J}_{4}}{{J}_{3}} \* h_{a k d j}^{{J}_{2} {J}_{2} 0} \* r_{b d i k}^{{J}_{3} {J}_{4} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 13}
+\begin{dmath*}
+(-1)^{{J}_{1}+{j}_{i}+{j}_{j}} \* \sum_{0 k} \* \delta_{{j}_{k},{j}_{i}} \* h_{k i}^{0} \* r_{a b j k}^{{J}_{0} {J}_{1} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 14}
+\begin{dmath*}
+-\sum_{0 k} \* \delta_{{j}_{k},{j}_{j}} \* h_{k j}^{0} \* r_{a b i k}^{{J}_{0} {J}_{1} {{\lambda}}_{0}}
+\end{dmath*}
+
+\section{Equation 3}
+\begin{dmath*}
+l_{i a}^{{{\lambda}}_{0}} = 
+\end{dmath*}
+\subsection{Term 1}
+\begin{dmath*}
+-\frac{1}{2} \* (-1)^{{j}_{i}+{{\lambda}}_{0}} \* \sum_{0 b c k {J}_{0} {J}_{1}} \* (-1)^{{J}_{0}+{j}_{k}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sixj{{{\lambda}}_{0}}{{J}_{1}}{{J}_{0}}{{j}_{k}}{{j}_{a}}{{j}_{i}} \* h_{b c a k}^{{J}_{0} {J}_{0} 0} \* l_{i k b c}^{{J}_{1} {J}_{0} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 2}
+\begin{dmath*}
+-\frac{1}{2} \* (-1)^{{{\lambda}}_{0}} \* \sum_{0 b j k {J}_{0} {J}_{1}} \* (-1)^{{J}_{0}+{J}_{1}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sixj{{{\lambda}}_{0}}{{J}_{1}}{{J}_{0}}{{j}_{b}}{{j}_{i}}{{j}_{a}} \* h_{b i j k}^{{J}_{0} {J}_{0} 0} \* l_{j k a b}^{{J}_{0} {J}_{1} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 3}
+\begin{dmath*}
+-\sum_{0 b} \* \delta_{{j}_{b},{j}_{a}} \* h_{b a}^{0} \* l_{i b}^{{{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 4}
+\begin{dmath*}
+-(-1)^{{j}_{a}+{j}_{i}} \* \sum_{0 b j {J}_{0}} \* (-1)^{{j}_{b}+{j}_{j}} \* \hatfact{{J}_{0}^{2}} \* \sixj{{j}_{i}}{{j}_{a}}{{{\lambda}}_{0}}{{j}_{j}}{{j}_{b}}{{J}_{0}} \* h_{b i a j}^{{J}_{0} {J}_{0} 0} \* l_{j b}^{{{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 5}
+\begin{dmath*}
+(-1)^{{j}_{i}+{{\lambda}}_{0}} \* \sum_{0 b k {J}_{0} {J}_{1}} \* \delta_{{j}_{k},{j}_{b}} \* (-1)^{{J}_{1}+{j}_{b}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sixj{{{\lambda}}_{0}}{{J}_{1}}{{J}_{0}}{{j}_{b}}{{j}_{i}}{{j}_{a}} \* h_{b k}^{0} \* l_{i k a b}^{{J}_{0} {J}_{1} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 6}
+\begin{dmath*}
+\sum_{0 j} \* \delta_{{j}_{j},{j}_{i}} \* h_{i j}^{0} \* l_{j a}^{{{\lambda}}_{0}}
+\end{dmath*}
+
+\section{Equation 4}
+\begin{dmath*}
+S_{a i}^{{{\lambda}}_{0}} = 
+\end{dmath*}
+\subsection{Term 1}
+\begin{dmath*}
+-\sum_{0 b j {J}_{0}} \* \hatfact{{J}_{0}^{2}} \* \sixj{{j}_{a}}{{j}_{i}}{{{\lambda}}_{0}}{{j}_{b}}{{j}_{j}}{{J}_{0}} \* h_{a j b i}^{{J}_{0} {J}_{0} 0} \* r_{b j}^{{{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 2}
+\begin{dmath*}
+-\sum_{0 j} \* \delta_{{j}_{j},{j}_{i}} \* h_{j i}^{0} \* r_{a j}^{{{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 3}
+\begin{dmath*}
+\frac{1}{2} \* (-1)^{{j}_{a}+{{\lambda}}_{0}} \* \sum_{0 b c j {J}_{0} {J}_{1}} \* (-1)^{{J}_{1}+{j}_{j}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sixj{{{\lambda}}_{0}}{{J}_{1}}{{J}_{0}}{{j}_{j}}{{j}_{a}}{{j}_{i}} \* h_{a j b c}^{{J}_{0} {J}_{0} 0} \* r_{b c i j}^{{J}_{0} {J}_{1} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 4}
+\begin{dmath*}
+-\frac{1}{2} \* (-1)^{{j}_{a}+{j}_{i}+{{\lambda}}_{0}} \* \sum_{0 c j k {J}_{0} {J}_{1}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sixj{{{\lambda}}_{0}}{{J}_{1}}{{J}_{0}}{{j}_{c}}{{j}_{i}}{{j}_{a}} \* h_{j k c i}^{{J}_{0} {J}_{0} 0} \* r_{a c j k}^{{J}_{1} {J}_{0} {{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 5}
+\begin{dmath*}
+\sum_{0 b} \* \delta_{{j}_{b},{j}_{a}} \* h_{a b}^{0} \* r_{b i}^{{{\lambda}}_{0}}
+\end{dmath*}
+\subsection{Term 6}
+\begin{dmath*}
+(-1)^{{j}_{a}+{{\lambda}}_{0}} \* \sum_{0 c j {J}_{0} {J}_{1}} \* \delta_{{j}_{j},{j}_{c}} \* (-1)^{{J}_{1}+{j}_{c}} \* \hatfact{{J}_{0}} \* \hatfact{{J}_{1}} \* \sixj{{{\lambda}}_{0}}{{J}_{1}}{{J}_{0}}{{j}_{c}}{{j}_{a}}{{j}_{i}} \* h_{j c}^{0} \* r_{a c i j}^{{J}_{0} {J}_{1} {{\lambda}}_{0}}
+\end{dmath*}
+
+\end{document}

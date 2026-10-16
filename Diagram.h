@@ -17,6 +17,9 @@ typedef arma::Row<int> IntRow;
 
 const vector<int> factorials = {1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880, 3628800}; // Precomputed factorials for symmetry factor calculation
 
+// Base representation of one directed contraction graph.  Derived diagram
+// types implement validity, connectivity, and rendering rules while this
+// class owns graph construction and common Wick-expression plumbing.
 class Diagram {
 
     public:
@@ -32,9 +35,12 @@ class Diagram {
         void Build(const IntMat& mat);
 
 
+        // Recompute all derived graph and Wick state after vertices or the
+        // adjacency matrix have been supplied.
         virtual void Process();
         virtual bool CanGenerateLatexExpr() const { return false; }
         
+        // Render this diagram in the requested symbolic representation.
         string GetDiagramExpression(bool show_ext=false) const;
         string GetEinsumExpression(const string& storage_convention="NuLattice") const;
         bool GetAmcTerm(AmcTerm& term) const;
@@ -114,6 +120,7 @@ class Diagram {
 
         int ntasks, rank;
 
+        // Extension hooks for a new diagram family or output representation.
         virtual string FindDiagramLatexExpression(bool show_ext=false) const {return "";};
         virtual string FindOptEinsumExpression(const string& storage_convention) const {return "";};
         bool FindAmcTerm(AmcTerm& term) const;

@@ -169,6 +169,7 @@ void Diagram::Cleanup() {
 
 // Determines if a diagram is connected, i.e
 // it is possible to reach any vertex from any other vertex by traversing the edges of the diagram.
+// https://networkx.org/documentation/stable/_modules/networkx/algorithms/components/weakly_connected.html#is_weakly_connected
 bool Diagram::IsAdjacencyMatrixConnected(const IntMat &adj)  {
     
     int n = adj.n_rows;
@@ -177,7 +178,6 @@ bool Diagram::IsAdjacencyMatrixConnected(const IntMat &adj)  {
     std::vector<bool> visited(n, false);
     std::queue<int> q;
 
-    // Start BFS from node 0
     visited[0] = true;
     q.push(0);
 

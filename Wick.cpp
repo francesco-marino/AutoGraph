@@ -63,7 +63,11 @@ MbOperator::MbOperator(string mb_string, shared_ptr<Vertex> vertex) :
     vertex(vertex),
     name(vertex->GetLatexSymbol()),
     is_external(vertex->IsVirtual()),
-    has_fixed_signature(vertex->HasMbSignature()) {
+    // Hamiltonians are assigned generic field labels before contraction.
+    // Their optional a-label signature records rank, not a particle/hole
+    // restriction, so validating it after generic labels have been replaced
+    // by contracted particle or hole labels would reject valid diagrams.
+    has_fixed_signature(vertex->HasMbSignature() && !vertex->IsHVertex()) {
     BuildFromMbString(mb_string, is_external);
     GetCreationAndAnnihilationOperators();
 }
@@ -955,21 +959,27 @@ vector<string> Wick::FindPermutationClasses(PermutationFormat format) {
                 std::sort(tmp_perm.begin(), tmp_perm.end());
             }
         }
-        else if (2==n_classes) {
-
-            string short_str = tmp_string[0];
-            string long_str  = tmp_string[1];
-            if (tmp_string[0].size()>tmp_string[1].size()) {
-                std::swap(short_str, long_str);
+        else {
+            // Keep every equivalence class explicit.  This covers, e.g., a
+            // four-index result partitioned into the three classes ab, c, d.
+            // Such a partition requires P(ab|c|d), rather than collapsing the
+            // last two classes into a two-set permutation.
+            for (auto& class_indices : tmp_string) {
+                std::sort(class_indices.begin(), class_indices.end());
             }
-            std::sort(short_str.begin(), short_str.end());
-            std::sort(long_str.begin(),  long_str.end());
-        
+            std::sort(tmp_string.begin(), tmp_string.end(),
+                [](const string& left, const string& right) {
+                    if (left.size() != right.size()) return left.size() > right.size();
+                    return left < right;
+                }
+            );
             const string separator =
                 (format == PermutationFormat::Amc) ? "/" : "|";
-            tmp_perm = short_str + separator + long_str;
+            for (size_t index = 0; index < tmp_string.size(); ++index) {
+                if (index != 0) tmp_perm += separator;
+                tmp_perm += tmp_string[index];
+            }
         }
-        // TODO HERE: Complete with other cases
 
         if (tmp_perm.size()>0) {
             perm_strings_[ii] = "P(" + tmp_perm +")";
