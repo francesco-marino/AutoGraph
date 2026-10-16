@@ -533,6 +533,9 @@ vector<DiagramSpecification> ConfigReader::ReadDiagramString(const string& diagr
     const bool include_disconnected = ReadOptionalBool(
         diagram_string, "include_disconnected", false
     );
+    const bool time_ordered = ReadOptionalBool(
+        diagram_string, "time_ordered", false
+    );
     vector<string> H_choices = ResolveVertexChoices(ParseVertexChoices(ReadRawValue(diagram_string, "H", false)));
     vector<string> out_choices = ResolveVertexChoices(ParseVertexChoices(ReadRawValue(diagram_string, "out", false)));
     string ampl_raw = ReadRawValue(diagram_string, "ampl", false);
@@ -675,7 +678,9 @@ vector<DiagramSpecification> ConfigReader::ReadDiagramString(const string& diagr
                 }
             }
 
-            expanded_diagrams.push_back({std::move(diag_str), include_disconnected});
+            expanded_diagrams.push_back({
+                std::move(diag_str), include_disconnected, time_ordered
+            });
             }
         }
     }

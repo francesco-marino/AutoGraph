@@ -48,27 +48,30 @@ int main(int argc, char** argv) {
         double time_start = GetTime();
        
         for (const auto& diag_struct : diagram_structs) {
+            DiagramManager& manager = diag_struct.time_ordered
+                ? static_cast<DiagramManager&>(time_ordered_manager)
+                : static_cast<DiagramManager&>(cc_manager);
 
-            cc_manager.Reset();
-            cc_manager.Build(
+            manager.Reset();
+            manager.Build(
                 diag_struct.vertices, !diag_struct.include_disconnected
             );
-            n_diags = cc_manager.GetNumberOfDiagrams() ;
+            n_diags = manager.GetNumberOfDiagrams() ;
             if (0==n_diags) continue;
 
             n_diags_total += n_diags;
 
             if (format == "amc") {
-                cc_manager.CollectAmcTerms(amc_terms, amc_vertices);
+                manager.CollectAmcTerms(amc_terms, amc_vertices);
                 continue;
             }
 
             string expr;
             if (format != "einsum") {
-                expr = cc_manager.GetLatexExpressions(true);
+                expr = manager.GetLatexExpressions(true);
             }
             else if (format == "einsum") {
-                expr = cc_manager.GetEinsumExpressions();
+                expr = manager.GetEinsumExpressions();
             }
             if (expr.size()==0) continue;
             cout << expr;

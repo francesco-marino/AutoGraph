@@ -4,6 +4,7 @@
 #include <armadillo>
 #include <iostream>
 #include <queue>
+#include <stdexcept>
 
 using std::cout;
 using std::endl;
@@ -52,6 +53,16 @@ void Diagram::SetVertices(const vector<Vertex>& vertices_in) {
     for (const auto& v : vertices_in) {
         vertices.push_back(std::make_shared<Vertex>(v));
     }
+}
+
+void Diagram::ReplaceVertex(int i, shared_ptr<Vertex> new_vert) {
+    if (!new_vert) {
+        throw std::invalid_argument("Replacement vertex cannot be null.");
+    }
+    if (i < 0 || i >= static_cast<int>(vertices.size())) {
+        throw std::out_of_range("Vertex replacement index is out of range.");
+    }
+    vertices[i] = std::make_shared<Vertex>(*new_vert);
 }
 
 
@@ -126,7 +137,11 @@ bool Diagram::ComputeWickContraction() const {
         const int nin = vertex->GetNin();
         for (int counter = 0; counter < nout + nin; ++counter) {
             string type;
-            if (vertex->IsHVertex() || !vertex->HasMbSignature()) {
+            // A leg-count vertex has no fixed particle--hole signature and
+            // therefore uses generic labels. This remains the default for
+            // Hamiltonian vertices; a signed Hamiltonian follows the same
+            // particle/hole labeling path as any other signed vertex.
+            if (!vertex->HasMbSignature()) {
                 if (generic_names.empty()) {
                     cout << "Error: ran out of generic names." << endl;
                     return false;

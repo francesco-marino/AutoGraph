@@ -70,6 +70,10 @@ class Vertex {
         string GetMbString() const { return mb_string; }  
         string GetOrigMbString() const { return orig_mb_string; } 
 
+        // Return an independent vertex with this vertex's metadata and the
+        // supplied many-body signature. The original vertex is unchanged.
+        shared_ptr<Vertex> SetMbSignature(const string& mb_signature) const;
+
         bool HasMbSignature() const { return (mb_string.size()>0); }
         void GetSignature(vector<string> &In, vector<string> &Out) const;
 

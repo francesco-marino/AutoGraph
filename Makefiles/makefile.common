@@ -17,7 +17,7 @@ $(EXE).exe: $(cpp_objects)
 %.o: %.cpp
 	$(CXX) $(CXXFLAGS_ALL) $(DEPFLAGS) -c $< -o $@
 
-Main.o: Main.cpp CoupledClusterDiagram.h Config.h DiagramManager.h Parallel.h Vertex.h
+Main.o: Main.cpp CoupledClusterDiagram.h Config.h DiagramManager.h Parallel.h TimeOrderedDiagram.h Vertex.h
 CoupledClusterDiagram.o: CoupledClusterDiagram.cpp CoupledClusterDiagram.h Diagram.h DiagramManager.h
 TimeOrderedDiagram.o: TimeOrderedDiagram.cpp TimeOrderedDiagram.h Diagram.h DiagramManager.h
 Config.o: Config.cpp Config.h CoupledClusterDiagram.h Vertex.h

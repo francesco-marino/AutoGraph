@@ -96,6 +96,15 @@ void Vertex::InitNull() {
     return;
 }
 
+shared_ptr<Vertex> Vertex::SetMbSignature(const string& mb_signature) const {
+    auto signed_vertex = std::make_shared<Vertex>(
+        mb_signature, isvirtual, is_Hvertex, name, latex_symbol
+    );
+    signed_vertex->SetScalar(scalar);
+    signed_vertex->SetGroupNumber(ngroup);
+    return signed_vertex;
+}
+
 int Vertex::ComputeExcitationLevel() {
 
     // Count the number of 

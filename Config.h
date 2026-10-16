@@ -22,6 +22,7 @@ struct ProgramOptions {
 struct DiagramSpecification {
     vector<Vertex> vertices;
     bool include_disconnected = false;
+    bool time_ordered = false;
 };
 
 class ConfigReader {

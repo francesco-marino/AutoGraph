@@ -31,7 +31,7 @@ class Diagram {
 
         ~Diagram() { Cleanup(); }
 
-        void Build() { this->Build(adjacency_matrix); }
+        virtual void Build() { this->Build(adjacency_matrix); }
         void Build(const IntMat& mat);
 
 
@@ -50,6 +50,9 @@ class Diagram {
 
         void SetVertices(const vector<Vertex>& vertices_in);
         void SetVertices(const vector< shared_ptr<Vertex> >& vertices_in);
+        // Replace one vertex with an independent copy; call Build/Process to
+        // refresh adjacency-dependent state after replacement.
+        void ReplaceVertex(int i, shared_ptr<Vertex> new_vert);
         const vector< shared_ptr<Vertex> >& GetVertices() const { return vertices; }
 
         int GetNumberOfVertices() const { return vertices.size(); }
