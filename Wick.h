@@ -118,6 +118,7 @@ class MbOperator {
         ~MbOperator() {}
 
         bool HasMatchingSignature() const;
+        bool HasFixedMbSignature() const { return has_fixed_signature; }
 
         string GetString() const;
         vector< shared_ptr<FieldOp> >& GetOperators() { return ops; }
@@ -161,6 +162,7 @@ class MbOperator {
 
         int FindPermutationSign(const vector<int>& indices) const;
         void GetCreationAndAnnihilationOperators();
+        void GetCreationAndAnnihilationStrings(string &cre_str, string &ann_str);
 
         void CountOperatorTypes(int &creation_count, int &annihilation_count) const;
 
@@ -238,7 +240,9 @@ class Wick {
 
         void PrepareForContraction();
         bool HasHamiltonianCluster() const;
+        bool HasExternalCluster() const;
         void FindExternalCluster();
+        bool HasExternalFixedSignature();
 
         void Init() {
             sign = 1;

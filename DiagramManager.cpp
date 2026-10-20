@@ -305,8 +305,6 @@ void DiagramManager::Print() const {
 void DiagramManager::SummarizeDiagrams() const {
     for (auto & diag: diagrams) {
         cout << diag->GetVertexString() << "\n";
-        cout << diag->CountLoops() << endl;
-        // cout << diag->PrintStructure();
     }
 }
 

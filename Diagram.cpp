@@ -323,7 +323,6 @@ void Diagram::Cleanup() {
     has_Hvertex = false;
     pos_Hvertex = -1;
     pos_virtual_vertex = -1;
-    nloops = 0;
     symmetry_factor = 1;
     built = false;
     skeleton_structure.clear();
@@ -410,7 +409,6 @@ void Diagram::Print() const {
     std::cout << "Diagram Type: " << GetDiagramType() << "\n";
     std::cout << "Order : " << GetPerturbativeOrder() << "\n";
     std::cout << "List of Vertices: " << GetVertexString() << "\n";
-    std::cout << "N. loops : " << nloops << "\n";
     std::cout << "Is Connected: " << (is_connected ? "Yes" : "No") << "\n";
     std::cout << "Adjacency Matrix:\n";
     adjacency_matrix.print();

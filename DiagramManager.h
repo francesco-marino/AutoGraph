@@ -35,7 +35,7 @@ class DiagramManager {
         void PrintMatrices() const;
         void Print() const;
         void SummarizeDiagrams() const;
-        // Aggregate every generated diagram in one output representation.
+        
         virtual string GetLatexExpressions(bool show_ext=false) const;
         virtual string GetEinsumExpressions(const string& storage_convention="NuLattice") const;
         virtual string GetAmcExpressions() const;
@@ -74,7 +74,9 @@ class DiagramManager {
         virtual shared_ptr<Diagram> CreateDiagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in) const = 0;
 
         void BuildAllowedConnections(bool allow_self_loop);
+        // Check if two vertices can connect to each other
         virtual bool CanVerticesConnect(int i, int j) const = 0;
+        // Check whether the present configuration of vertices is admissible and may produce a non-zero number of diagrams.
         virtual bool CheckVertices() const = 0;
 
         virtual void Cleanup();

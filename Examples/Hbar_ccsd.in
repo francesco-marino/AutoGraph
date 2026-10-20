@@ -135,13 +135,6 @@ Vertex {
     vertices = [Opppp, Oppph, Opphh, Ophph, Ophhh, Ohhhh]
 }
 
-Vertex {
-    name = Gen
-    type = (2,2)
-    symbol = O
-    external = true
-}
-
 
 Diagram {
     out  = Out1b
@@ -150,7 +143,7 @@ Diagram {
 }
 
 Diagram {
-    out  = Gen
+    out  = Out2b
     H    = Ham2b
     ampl = Ccsd
 }

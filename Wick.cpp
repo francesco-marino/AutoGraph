@@ -73,7 +73,7 @@ MbOperator::MbOperator(string mb_string, shared_ptr<Vertex> vertex) :
 bool MbOperator::HasMatchingSignature() const {
     
     bool match = true;
-    if (!has_fixed_signature) return true;
+    if (!HasFixedMbSignature()) return true;
 
     // Find the signature of the underlying vertex
     int np_out, nh_out, np_in, nh_in, na_out, na_in;
@@ -339,6 +339,39 @@ string MbOperator::GetEinsumTensorString(const string& storage_convention) const
     return conjugate ? "np.conj(" + hamiltonian_name + ")" : hamiltonian_name;
 }
 
+
+
+void MbOperator::GetCreationAndAnnihilationStrings(
+    string &cre_str, 
+    string &ann_str
+) {
+
+    int creation_count = 0, annihilation_count = 0;
+    CountOperatorTypes(creation_count, annihilation_count);
+
+    cre_str.clear();
+    ann_str.clear();
+
+    if (creation_count>0) {
+        for (const auto& op : ops) {
+            if (op->IsCreation()) {
+                cre_str += op->GetName();
+            }
+        }
+    }
+    if (annihilation_count>0) {
+        for (const auto& op : ops) {
+            if (!op->IsCreation()) {
+                ann_str += op->GetName();
+            }
+        }
+        std::reverse(ann_str.begin(), ann_str.end());
+    }
+
+    return;
+}
+
+
 string MbOperator::GetTensorString(
     bool include_field_ops/*=false*/
     ) const {
@@ -558,6 +591,16 @@ bool Wick::HasHamiltonianCluster() const {
 }
 
 
+bool Wick::HasExternalCluster() const {
+    for (const auto& cluster : clusters) {
+        if (cluster->IsExternal() ) {
+            return true;
+        }
+    }
+    return false;
+}
+
+
 bool Wick::Contract(const IntMat& adj_matrix) {
 
     int sign = 1;  // Initialize the sign of the contraction
@@ -729,25 +772,31 @@ void Wick::ContractPair(
     int p1 = op1.GetOpNum();
     int p2 = op2.GetOpNum();
 
+    bool fixed_ext_signature = this->HasExternalFixedSignature();
+
     can_match = this->CanMatch(op1, op2);
     if (!can_match) return;
 
-    if (op1.IsExternal()) {
+    // If one of the two operators is external and has a well-defined signature, force the other one to get its signature.
+    if (op1.IsExternal() && fixed_ext_signature) {
         op2.SetName(name1);
     }
-    else if (op2.IsExternal()) {
+    else if (op2.IsExternal() && fixed_ext_signature) {
         op1.SetName(name2);
     }
+    // Both p or h.
     else if ("g"!=type1 && "g"!=type2 && type1==type2 ) {
         op1.SetName(name_first);
         op2.SetName(name_first);
     }
+    // One is generic and one is not. Prioritize p/h over the generic one.
     else if ("g"==type1 && "g"!=type2) {
         op1.SetName(name2);
     }
     else if ("g"!=type1 && "g"==type2) {
         op2.SetName(name1);
     }
+    // Both are generic. No preference among the two.
     else if ("g"==type1 && "g"==type2) {
         op1.SetName(name_first);
         op2.SetName(name_first);
@@ -1077,7 +1126,7 @@ string Wick::WrapEinsumPermutationOperators(
 }
 
 
-
+// Find external cluster and store it in class member external_cluster
 void Wick::FindExternalCluster() {
     for (auto &cl: clusters) {
         if (cl->IsExternal()) {
@@ -1086,6 +1135,16 @@ void Wick::FindExternalCluster() {
         }
     }
 }
+
+
+// Check if the external vertex (if present) has a well-defined many-body signature.
+bool Wick::HasExternalFixedSignature() {
+    
+    if (!HasExternalCluster()) return true;
+    this->FindExternalCluster();
+    return external_cluster->HasFixedMbSignature();
+}
+
 
 string Wick::GetSignString() const {
     string res = (sign==1) ? "" : "-";

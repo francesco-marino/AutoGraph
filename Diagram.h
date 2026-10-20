@@ -79,12 +79,9 @@ class Diagram {
         virtual void Print() const;
         void PrintMat() const { adjacency_matrix.print(); }
 
-        int GetNumberOfLoops() const { return nloops; }
         int GetSymmetryFactor() const { return symmetry_factor; }
 
         virtual string GetVertexString() const;
-        virtual int CountLoops() const { return 0; } // Placeholder for loop counting
-
         virtual void Cleanup() ;
 
     protected:
@@ -107,7 +104,6 @@ class Diagram {
         int pos_Hvertex;
         int pos_virtual_vertex;
 
-        int nloops;
         int symmetry_factor;
         int eqv_indeces_factor;
         

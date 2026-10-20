@@ -274,13 +274,11 @@ shared_ptr<Diagram> CoupledClusterDiagramManager::CreateDiagram(const IntMat& ma
     return make_shared<CoupledClusterDiagram>(mat, vertices_in); 
 }
  
-// TODO HERE To implement
 bool CoupledClusterDiagramManager::CanVerticesConnect(int i, int j) const {
+    if ( vertices[i]->IsAmplitude() && vertices[j]->IsAmplitude() ) return false;
     return true;
 }
 
-// Check whether the present configuration of vertices is admissible
-// and may produce a non-zero number of diagrams.
 bool CoupledClusterDiagramManager::CheckVertices() const {
     
     const Vertex* hamiltonian = nullptr;

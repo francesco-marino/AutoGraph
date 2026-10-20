@@ -11,12 +11,14 @@ TimeOrderedDiagram::TimeOrderedDiagram(
     SetDiagramType("TimeOrdered");
 }
 
+
+// Find many-body signature of a vertex within the time-ordered diagram. 
 string TimeOrderedDiagram::FindVertexSignature(int i) const {
-    if (i < 0 || i >= GetNumberOfVertices()) {
+    
+    int nvertices = GetNumberOfVertices();
+    if (i<0 || i >=nvertices) {
         throw std::out_of_range("Vertex signature index is out of range.");
     }
-
-    int nvertices = GetNumberOfVertices();
 
     // Rule: if i connects to j, and j>i, then it is a particle line.
     // If j<i, it is a hole line.
@@ -55,11 +57,8 @@ string TimeOrderedDiagram::FindVertexSignature(int i) const {
     return mb_string;
 }
 
+// Enforce many-body signatures to all vertices.
 void TimeOrderedDiagram::BuildSignedVertices() {
-    // Each enumerated candidate owns its adjacency matrix before Build() is
-    // called. Replace vertices in that matrix order, so future signature
-    // inference can use the corresponding row and column without changing
-    // the topology or vertex ordering.
     for (int i = 0; i < GetNumberOfVertices(); ++i) {
         const string signature = FindVertexSignature(i);
         if (signature.empty()) {
@@ -72,9 +71,7 @@ void TimeOrderedDiagram::BuildSignedVertices() {
 }
 
 void TimeOrderedDiagram::Build() {
-    for (const auto& vertex : vertices) {
-        vertex->SetHVertex(false);
-    }
+    for (const auto& vertex : vertices) { vertex->SetHVertex(false); }
     BuildSignedVertices();
     Diagram::Build();
 }
@@ -96,9 +93,10 @@ bool TimeOrderedDiagram::CheckIsValidDiagram() {
         }
     }
 
+    // By convention, time-ordered diagrams must have no vertex defined as 'Hamiltonian'.
     has_virtual_vertex = (n_virtual == 1);
     has_Hvertex = false;
-    is_valid = (n_virtual == 1) && (n_hamiltonian == 0);
+    is_valid = (n_virtual <= 1) && (n_hamiltonian == 0);
     return is_valid;
 }
 
@@ -117,7 +115,7 @@ shared_ptr<Diagram> TimeOrderedDiagramManager::CreateDiagram(
 }
 
 bool TimeOrderedDiagramManager::CanVerticesConnect(int i, int j) const {
-    return i != j;
+    return (i != j);
 }
 
 bool TimeOrderedDiagramManager::CheckVertices() const {
