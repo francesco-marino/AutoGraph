@@ -536,7 +536,16 @@ vector<DiagramSpecification> ConfigReader::ReadDiagramString(const string& diagr
     const bool time_ordered = ReadOptionalBool(
         diagram_string, "time_ordered", false
     );
-    vector<string> H_choices = ResolveVertexChoices(ParseVertexChoices(ReadRawValue(diagram_string, "H", false)));
+    const string H_raw = ReadRawValue(diagram_string, "H", time_ordered);
+    if (time_ordered && !H_raw.empty()) {
+        throw std::runtime_error(
+            "Time-ordered diagrams must not specify a Hamiltonian vertex."
+        );
+    }
+    vector<string> H_choices = ResolveVertexChoices(ParseVertexChoices(H_raw));
+    if (time_ordered && H_choices.empty()) {
+        H_choices.push_back("");
+    }
     vector<string> out_choices = ResolveVertexChoices(ParseVertexChoices(ReadRawValue(diagram_string, "out", false)));
     string ampl_raw = ReadRawValue(diagram_string, "ampl", false);
 
@@ -610,10 +619,13 @@ vector<DiagramSpecification> ConfigReader::ReadDiagramString(const string& diagr
 
     for (const auto& out_choice : out_choices) {
         for (const auto& H_choice : H_choices) {
-            const auto& hamiltonian = FindVertex(H_choice);
-            const int max_product_order =
-                (hamiltonian.IsHVertex() && hamiltonian.GetNin() == 3 && hamiltonian.GetNout() == 3)
-                ? 6 : 4;
+            int max_product_order = 4;
+            if (!H_choice.empty()) {
+                const auto& hamiltonian = FindVertex(H_choice);
+                max_product_order =
+                    (hamiltonian.IsHVertex() && hamiltonian.GetNin() == 3 && hamiltonian.GetNout() == 3)
+                    ? 6 : 4;
+            }
 
             vector< vector< vector<string> > > amplitude_fields;
             vector< vector<string> > ampl_alternatives = ParseAmplitudeAlternatives(ampl_raw, max_product_order);

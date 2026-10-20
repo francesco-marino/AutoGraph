@@ -58,7 +58,6 @@ void DiagramManager::Build(
     if (!CheckVertices()) { return; }
     this->BuildAllowedConnections(allow_self_loop);
     this->EnumerateDiagrams(only_connected, allow_self_loop);
-    this->PostProcessDiagrams();
 
     elapsed_time = GetTime() - tstart;
 }
@@ -171,10 +170,6 @@ void DiagramManager::EnumerateDiagrams(
 
     }
 
-    for (const auto& diag : diagrams) { 
-        this->adjacency_matrices.push_back( diag->GetAdjacencyMatrix() );
-    }
-
     return;
 }
 
@@ -204,10 +199,8 @@ void DiagramManager::PushDiagram(const IntMat& mat, bool only_connected) {
 
     if (!diag->IsValid()) { return; }
     if (only_connected && !diag->IsConnected())  { return; }
-         
-    diag->Process();
-    if (!diag->IsValid()) return;   // Check again after processing.
     if (diag->GetDiagramExpression().empty()) return; // Check if the diagram has a valid expression.
+    
     diag->SetIdentifier( diagrams.size() );
     
     // Add to internal storage
@@ -219,6 +212,7 @@ void DiagramManager::PushDiagram(const IntMat& mat, bool only_connected) {
 // Return a list of possible values for a given column.
 // (The constraint imposed by the pivot row is implemented later.)
 vector< vector<int> > DiagramManager::GeneratePossibleColumns(int col_num) {
+    
     int n = vertices.size();
     vector< vector<int> > col_seq = generate_sequences(n, vertices[col_num]->GetNin());
 
@@ -442,9 +436,6 @@ string DiagramManager::FormatAmcExpressions(
 void DiagramManager::Cleanup() {
     vertices.clear();
     connection_allowed.clear();
-
-    for (auto& mat : adjacency_matrices) { mat.clear(); }
-    adjacency_matrices.clear();
 
     elapsed_time = 0.0;
 

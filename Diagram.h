@@ -34,10 +34,6 @@ class Diagram {
         virtual void Build() { this->Build(adjacency_matrix); }
         void Build(const IntMat& mat);
 
-
-        // Recompute all derived graph and Wick state after vertices or the
-        // adjacency matrix have been supplied.
-        virtual void Process();
         virtual bool CanGenerateLatexExpr() const { return false; }
         
         // Render this diagram in the requested symbolic representation.
@@ -50,8 +46,6 @@ class Diagram {
 
         void SetVertices(const vector<Vertex>& vertices_in);
         void SetVertices(const vector< shared_ptr<Vertex> >& vertices_in);
-        // Replace one vertex with an independent copy; call Build/Process to
-        // refresh adjacency-dependent state after replacement.
         void ReplaceVertex(int i, shared_ptr<Vertex> new_vert);
         const vector< shared_ptr<Vertex> >& GetVertices() const { return vertices; }
 
@@ -67,14 +61,13 @@ class Diagram {
         void SetWantConnected(bool want) { this->want_connected = want; }
         bool GetWantConnected() const { return want_connected; }
 
-        
         bool IsConnected() const { return is_connected; }
         bool IsBuilt() const { return built; }
         bool IsValid() const { return is_valid; }
         vector<int> GetSkeletonStructure() const { return skeleton_structure; }
 
-        void SetType(const string& type) { this->type = type; }
-        string GetType() const { return type; }
+        void SetDiagramType(const string& diag_type) { this->diag_type = diag_type; }
+        string GetDiagramType() const { return diag_type; }
 
         void SetIdentifier(int id) { this->identifier = id; }
         int GetIdentifier() const { return identifier; }
@@ -118,7 +111,7 @@ class Diagram {
         int symmetry_factor;
         int eqv_indeces_factor;
         
-        string type;
+        string diag_type;
         bool built;
 
         int ntasks, rank;
@@ -132,20 +125,22 @@ class Diagram {
         // according to the adjacency matrix. Diagram families may customize
         // only the cluster order used for the contraction.
         bool ComputeWickContraction() const;
+        string AssembleWickLatexExpression(bool show_external) const;
         virtual vector<int> GetWickVertexOrder() const;
 
         // These two methods get overridden in derived classes.
         virtual bool CheckIsValidDiagram() { return true; } // Basic validity check
         virtual bool CheckIsConnected();
+        virtual void PostProcess();
 
         virtual int FindInternalLinesFactor() const;
-        virtual int FindEquivalentAmplitudesFactor() const;
+        int FindEquivalentAmplitudesFactor() const;
         string GetSymmetryFactorString() const;
 
         void FindSkeletonStructure() { skeleton_structure = FindSkeletonStructure(adjacency_matrix);  }
         virtual vector<int> FindSkeletonStructure(const IntMat& mat) const { return {13,12}; }; // Placeholder for skeleton structure extraction
 
-        virtual vector< vector<int> > FindEquivalentAmplitudes();
+        vector< vector<int> > FindEquivalentAmplitudes();
         virtual void InitNull();
 
         void InitDiagram(const IntMat& mat);

@@ -46,7 +46,6 @@ class DiagramManager {
 
         void Reset() { Cleanup(); }
 
-        vector<IntMat> GetAdjacencyMatrices() const { return adjacency_matrices; }
         vector< shared_ptr<Vertex> >& GetVertices() { return vertices; }
 
         vector< shared_ptr<Diagram> >& GetDiagrams() { return diagrams; }
@@ -62,7 +61,6 @@ class DiagramManager {
 
         vector< shared_ptr<Vertex> > vertices;
         vector< shared_ptr<Diagram> > diagrams;
-        vector<IntMat> adjacency_matrices;
 
         vector< vector<bool> > connection_allowed;
 
@@ -78,7 +76,6 @@ class DiagramManager {
         void BuildAllowedConnections(bool allow_self_loop);
         virtual bool CanVerticesConnect(int i, int j) const = 0;
         virtual bool CheckVertices() const = 0;
-        virtual void PostProcessDiagrams() = 0; // TODO HERE Change name
 
         virtual void Cleanup();
         void ResetVertices() { vertices.clear(); }

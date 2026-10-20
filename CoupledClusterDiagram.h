@@ -59,7 +59,6 @@ class CoupledClusterDiagram : public Diagram {
         bool CheckIsValidDiagram() override;
         bool CheckIsConnected() override ;
     
-        int FindEquivalentAmplitudesFactor() const override;
         string GetExpressionFromWick() const;
         vector<int> GetWickVertexOrder() const override;
         string AssembleWickExpression() const;
@@ -76,7 +75,6 @@ class CoupledClusterDiagramManager : public DiagramManager {
     protected:
 
         shared_ptr<Diagram> CreateDiagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in) const override;
-        void PostProcessDiagrams() override {};
 
         bool CanVerticesConnect(int i, int j) const override;
         bool CheckVertices() const override;

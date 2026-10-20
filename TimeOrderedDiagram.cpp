@@ -8,7 +8,7 @@ TimeOrderedDiagram::TimeOrderedDiagram(
     const vector< shared_ptr<Vertex> >& vertices_in
 ) {
     Diagram::InitDiagram(mat, vertices_in);
-    SetType("TimeOrdered");
+    SetDiagramType("TimeOrdered");
 }
 
 string TimeOrderedDiagram::FindVertexSignature(int i) const {
@@ -27,8 +27,7 @@ string TimeOrderedDiagram::FindVertexSignature(int i) const {
 
     for (int j=0; j<nvertices; ++j) {
 
-        bool is_a_type = false;
-        if (HasVirtualVertex() && vertices[j]->IsVirtual() ) is_a_type = true;
+        const bool is_a_type = vertices[i]->IsVirtual() || vertices[j]->IsVirtual();
 
         int i_to_j = this->adjacency_matrix.at(i, j);
         int j_to_i = this->adjacency_matrix.at(j, i);
@@ -45,8 +44,8 @@ string TimeOrderedDiagram::FindVertexSignature(int i) const {
         if (j_to_i>0) {
             string ch;
             if (is_a_type) ch = "a";
-            else if (j>i)  ch = "p";
-            else if (j<i)  ch = "h";
+            else if (j>i)  ch = "h";
+            else if (j<i)  ch = "p";
             for (int ii=0; ii<j_to_i; ++ii) ket_str+=ch;
         }
 
@@ -73,8 +72,41 @@ void TimeOrderedDiagram::BuildSignedVertices() {
 }
 
 void TimeOrderedDiagram::Build() {
+    for (const auto& vertex : vertices) {
+        vertex->SetHVertex(false);
+    }
     BuildSignedVertices();
     Diagram::Build();
+}
+
+bool TimeOrderedDiagram::CheckIsValidDiagram() {
+    int n_virtual = 0;
+    int n_hamiltonian = 0;
+    pos_virtual_vertex = -1;
+    pos_Hvertex = -1;
+
+    for (int i = 0; i < GetNumberOfVertices(); ++i) {
+        if (vertices[i]->IsVirtual()) {
+            ++n_virtual;
+            pos_virtual_vertex = i;
+        }
+        if (vertices[i]->IsHVertex()) {
+            ++n_hamiltonian;
+            pos_Hvertex = i;
+        }
+    }
+
+    has_virtual_vertex = (n_virtual == 1);
+    has_Hvertex = false;
+    is_valid = (n_virtual == 1) && (n_hamiltonian == 0);
+    return is_valid;
+}
+
+string TimeOrderedDiagram::FindDiagramLatexExpression(bool show_ext) const {
+    if (!ComputeWickContraction()) {
+        return "";
+    }
+    return AssembleWickLatexExpression(show_ext);
 }
 
 shared_ptr<Diagram> TimeOrderedDiagramManager::CreateDiagram(

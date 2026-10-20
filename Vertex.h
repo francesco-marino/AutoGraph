@@ -47,6 +47,7 @@ class Vertex {
 
         bool IsVirtual() const { return isvirtual; }
         bool IsHVertex() const { return is_Hvertex; }
+        void SetHVertex(bool value) { is_Hvertex = value; }
         bool IsAmplitude() const { return (!isvirtual) && (!is_Hvertex); }
 
         bool IsScalar() const { return scalar; }

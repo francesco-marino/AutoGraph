@@ -62,13 +62,13 @@ vector< vector<Vertex> > ExponentialOperator::GetVertexProducts(int max_order) c
 
 CoupledClusterDiagram::CoupledClusterDiagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in) {
     Diagram::InitDiagram(mat, vertices_in);
-    this->type = "CC";
+    this->SetDiagramType("CC");
 }
 
 
 void CoupledClusterDiagram::InitNull() {
     Diagram::InitNull();
-    this->type = "CC";
+    this->SetDiagramType("CC");
 }
 
 bool CoupledClusterDiagram::CheckIsValidDiagram() {    
@@ -115,30 +115,33 @@ bool CoupledClusterDiagram::CheckIsValidDiagram() {
         }
     }
   
-    // We look for equivalent vertices. We check the connectivity to the H vertex 
-    // and impose an ordering to avoid redundant diagrams.
     if (has_Hvertex) {
+
+        // Impose a canonical order on equivalent amplitudes and reject
+        // redundant diagrams.
         for (int i=0; i<vertices.size(); ++i) {
             
             if ( !vertices[i]->IsAmplitude() ) continue;
             int conn_i_H = adjacency_matrix(i, pos_Hvertex) + adjacency_matrix(pos_Hvertex, i);
-            if (conn_i_H == 0 && want_connected) { 
-                is_valid = false; 
-                return false; 
-            }
-
+    
             for (int j=i+1; j<vertices.size(); ++j) {
                 if ( !vertices[j]->IsAmplitude() ) continue;
                 if ( !vertices[i]->IsEquivalentTo(vertices[j]) ) continue; 
                 
+                // First count the n. of connections with the H vertex. 
+                // If equal, count n. of lines directed towards H.
                 int conn_j_H = adjacency_matrix(j, pos_Hvertex) + adjacency_matrix(pos_Hvertex, j);
-                // First count the n. of connections with the H vertex. If equal, count n. of lines directed towards H.
                 if ( conn_i_H < conn_j_H ) { is_valid = false; }
-                else if ( conn_i_H == conn_j_H && adjacency_matrix(i, pos_Hvertex)<adjacency_matrix(j, pos_Hvertex) ) { is_valid = false; }
+                else if ( conn_i_H == conn_j_H && 
+                    adjacency_matrix(i, pos_Hvertex)<adjacency_matrix(j, pos_Hvertex) 
+                ) { 
+                    is_valid = false; 
+                }
                 
                 if (!is_valid) return false;
             }
         }
+
     }
     
     return is_valid;
@@ -154,14 +157,14 @@ bool CoupledClusterDiagram::CheckIsConnected() {
         return false;
     }
     
-    // Here we check that amplitudes are connected to the H vertex if it is present. 
     if (!has_Hvertex) return true;      // If no H vertex, we consider the diagram connected.
 
+    // Check that amplitudes are connected to the Hamiltonian (if the H vertex is present),
+    // as in (H e^{T})_C or (\bar{H} R)_C
     for (int i=0; i<vertices.size(); ++i) {
+
         auto &vert = vertices[i];
-        // We can ask each vertex if it must be connected to the H vertex. If not, we skip it.
-        if (vert->IsHVertex()) continue;
-        if (vert->IsVirtual()) continue;
+        if ( !vert->IsAmplitude() ) continue;
 
         int conn_i_H = adjacency_matrix(i, pos_Hvertex) + adjacency_matrix(pos_Hvertex, i);
         if (conn_i_H == 0) {
@@ -212,32 +215,7 @@ vector<int> CoupledClusterDiagram::GetWickVertexOrder() const {
 
 
 string CoupledClusterDiagram::AssembleWickExpression() const {
-
-    if (!wick->Ready()) {
-        return "";
-    }
-
-    bool show_external = true;
-    string sign_expr, diag_expr, perm_str, symm_str, sum_indices_str;
-
-    wick->GetDiagramStrings(diag_expr, perm_str, sign_expr, symm_str, sum_indices_str, show_external);
-    symm_str  = this->GetSymmetryFactorString();
-    
-    size_t eq_pos = diag_expr.find('=');
-    if (eq_pos == string::npos) eq_pos == 0;
-    
-    
-    if (sum_indices_str.size()>0) diag_expr.insert(eq_pos + 1, "\\sum_{" + sum_indices_str + "} "); 
-    diag_expr.insert(eq_pos + 1, perm_str);
-    diag_expr.insert(eq_pos + 1, symm_str);
-    diag_expr.insert(eq_pos + 1, sign_expr + " ");
-    diag_expr.insert(eq_pos + 1, " ");
-
-    if (show_external && !this->HasVirtualVertex()) {
-        diag_expr.insert(0, "E =");
-    }
-
-    return diag_expr;
+    return AssembleWickLatexExpression(true);
 
 }
 
@@ -289,20 +267,6 @@ string CoupledClusterDiagram::FindOptEinsumExpression(
     rhs = wick->WrapEinsumPermutationOperators(rhs, bra_ket_perm);
 
     return output_name + " += " + rhs;
-}
-
-// FM: One can cancel some equivalent amplitudes in the symmetry factor by removing permutation opetaors
-// See Bartlett, 10.2, Fig. 10.1, Rule 10.
-int CoupledClusterDiagram::FindEquivalentAmplitudesFactor() const {
-
-    int factor = 1;
-    for (const auto& group : equivalent_vertices) {
-        int group_size = group.size();
-        if (group_size > 1) {
-            factor *= factorials[group_size]; // Factorial of the group size
-        }
-    }
-    return factor;
 }
 
 

@@ -23,7 +23,7 @@ void Diagram::InitNull() {
     Cleanup();
     wick = make_shared<Wick>();
     GetMpiRank(ntasks, rank);
-    type = "Generic";
+    SetDiagramType("Generic");
 }
 
 void Diagram::InitDiagram(const IntMat& mat) {
@@ -55,6 +55,8 @@ void Diagram::SetVertices(const vector<Vertex>& vertices_in) {
     }
 }
 
+// Replace one vertex with an independent copy; call Build/PostProcess to
+// refresh adjacency-dependent state after replacement.
 void Diagram::ReplaceVertex(int i, shared_ptr<Vertex> new_vert) {
     if (!new_vert) {
         throw std::invalid_argument("Replacement vertex cannot be null.");
@@ -69,6 +71,10 @@ void Diagram::ReplaceVertex(int i, shared_ptr<Vertex> new_vert) {
 void Diagram::Build(const IntMat& mat) { 
     BuildFromAdjacencyMatrix(mat); 
     built = true;
+
+    if (is_valid) {
+        this->PostProcess();
+    }
 }
 
 
@@ -81,7 +87,7 @@ void Diagram::BuildFromAdjacencyMatrix(const IntMat& mat) {
     CheckIsConnected();  
 } 
 
-void Diagram::Process() {
+void Diagram::PostProcess() {
     if (!built) return;
     FindSkeletonStructure();
     this->equivalent_vertices = FindEquivalentAmplitudes();
@@ -137,10 +143,6 @@ bool Diagram::ComputeWickContraction() const {
         const int nin = vertex->GetNin();
         for (int counter = 0; counter < nout + nin; ++counter) {
             string type;
-            // A leg-count vertex has no fixed particle--hole signature and
-            // therefore uses generic labels. This remains the default for
-            // Hamiltonian vertices; a signed Hamiltonian follows the same
-            // particle/hole labeling path as any other signed vertex.
             if (!vertex->HasMbSignature()) {
                 if (generic_names.empty()) {
                     cout << "Error: ran out of generic names." << endl;
@@ -155,6 +157,7 @@ bool Diagram::ComputeWickContraction() const {
                     type = (counter < nout) ? out_type[counter] : in_type[counter - nout];
                 }
                 else {
+                    // Flip in/out for external vertices.
                     type = (counter < nin) ? in_type[counter] : out_type[counter - nin];
                 }
 
@@ -198,9 +201,49 @@ bool Diagram::ComputeWickContraction() const {
     return wick->Contract(permuted_adjacency) && wick->HasMatchingSignature();
 }
 
+
+
+string Diagram::AssembleWickLatexExpression(bool show_external) const {
+    if (!wick || !wick->Ready()) {
+        return "";
+    }
+
+    string sign_expr, diag_expr, perm_str, unused_external, sum_indices_str;
+    wick->GetDiagramStrings(
+        diag_expr, perm_str, sign_expr, unused_external, sum_indices_str,
+        show_external
+    );
+
+    const string symm_str = GetSymmetryFactorString();
+    const size_t eq_pos = diag_expr.find('=');
+    const size_t insertion_pos =
+        (eq_pos == string::npos) ? 0 : eq_pos + 1;
+
+    if (!sum_indices_str.empty()) {
+        diag_expr.insert(insertion_pos, "\\sum_{" + sum_indices_str + "} ");
+    }
+    diag_expr.insert(insertion_pos, perm_str);
+    diag_expr.insert(insertion_pos, symm_str);
+    diag_expr.insert(insertion_pos, sign_expr + " ");
+    diag_expr.insert(insertion_pos, " ");
+
+    if (show_external && !HasVirtualVertex()) {
+        diag_expr.insert(0, "E =");
+    }
+    return diag_expr;
+}
+
+// FM: One can cancel some equivalent amplitudes in the symmetry factor by removing permutation opetaors
+// See Bartlett, 10.2, Fig. 10.1, Rule 10.
 int Diagram::FindEquivalentAmplitudesFactor() const {
-    // We leave it as a placeholder, and actually implement it for CoupledClusterDiagram.
-    return 1;
+    int factor = 1;
+    for (const auto& group : equivalent_vertices) {
+        int group_size = group.size();
+        if (group_size > 1) {
+            factor *= factorials[group_size]; // Factorial of the group size
+        }
+    }
+    return factor;
 }
 
 
@@ -284,7 +327,7 @@ void Diagram::Cleanup() {
     symmetry_factor = 1;
     built = false;
     skeleton_structure.clear();
-    type = "Generic";
+    diag_type = "Generic";
     return;
 }
 
@@ -364,7 +407,7 @@ std::string Diagram::GetVertexString() const {
 }
 
 void Diagram::Print() const {
-    std::cout << "Diagram Type: " << GetType() << "\n";
+    std::cout << "Diagram Type: " << GetDiagramType() << "\n";
     std::cout << "Order : " << GetPerturbativeOrder() << "\n";
     std::cout << "List of Vertices: " << GetVertexString() << "\n";
     std::cout << "N. loops : " << nloops << "\n";
@@ -376,6 +419,7 @@ void Diagram::Print() const {
     std::cout << "\n";
     return;
 }
+
 
 // Print the structure of the diagram in terms of vertices and the number of connections between them.
 string Diagram::PrintStructure() const{
@@ -410,6 +454,8 @@ string Diagram::GetAdjacencyMatrixString() const {
     return mat_str;
 }
 
+
+// Detect equivalent amplitudes in a coupled-cluster diagram
 vector< vector<int> > Diagram::FindEquivalentAmplitudes() {
     
     vector< vector<int> > groups_eqv;
@@ -418,7 +464,7 @@ vector< vector<int> > Diagram::FindEquivalentAmplitudes() {
 
     if (!this->HasHVertex()) return groups_eqv;  // If there is no Hamiltonian vertex, there are no equivalent amplitudes.
     
-    // Two amplitudes in a coupled-cluster diagram are equivalent if they have the same number of lines
+    // Two amplitudes are equivalent if they have the same number of lines
     // and the same contraction pattern with the Hamiltonian vertex. 
     for (int i=0; i<vertices.size(); ++i) {
 
@@ -427,15 +473,13 @@ vector< vector<int> > Diagram::FindEquivalentAmplitudes() {
     
         int c_i_H = adjacency_matrix(i, pos_Hvertex);
         int c_H_i = adjacency_matrix(pos_Hvertex, i);
-        //if ( vert->GetGroupNumber() >= 0 ) continue; 
 
         for (int j=i+1; j<vertices.size(); ++j) {
             
             auto &vert_j = vertices[j];
             if ( !vert_j->IsAmplitude() ) continue;
             if (vert->GetNin() != vert_j->GetNin() || vert->GetNout() != vert_j->GetNout()) continue;
-            //if ( vert_j->GetGroupNumber() >= 0 ) continue; // Already assigned to a group
-
+        
             int c_j_H = adjacency_matrix(j, pos_Hvertex);
             int c_H_j = adjacency_matrix(pos_Hvertex, j);
 

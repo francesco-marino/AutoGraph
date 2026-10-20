@@ -63,17 +63,15 @@ MbOperator::MbOperator(string mb_string, shared_ptr<Vertex> vertex) :
     vertex(vertex),
     name(vertex->GetLatexSymbol()),
     is_external(vertex->IsVirtual()),
-    // Hamiltonians are assigned generic field labels before contraction.
-    // Their optional a-label signature records rank, not a particle/hole
-    // restriction, so validating it after generic labels have been replaced
-    // by contracted particle or hole labels would reject valid diagrams.
     has_fixed_signature(vertex->HasMbSignature() && !vertex->IsHVertex()) {
     BuildFromMbString(mb_string, is_external);
     GetCreationAndAnnihilationOperators();
 }
 
 
+// Checks that operator indices have the correct many-body signature after contraction.
 bool MbOperator::HasMatchingSignature() const {
+    
     bool match = true;
     if (!has_fixed_signature) return true;
 
@@ -81,7 +79,7 @@ bool MbOperator::HasMatchingSignature() const {
     int np_out, nh_out, np_in, nh_in, na_out, na_in;
     vertex->GetSignature(np_out, nh_out, na_out, np_in, nh_in, na_in);
 
-    // Counter the actual number of creation and annihilation operators in this MbOperator
+    // Count the actual number of creation and annihilation operators in this MbOperator
     int np_out_actual = 0, nh_out_actual = 0;
     int np_in_actual = 0, nh_in_actual = 0;
     int na_out_actual = 0, na_in_actual = 0;
@@ -106,7 +104,7 @@ bool MbOperator::HasMatchingSignature() const {
         match = false;
     }
 
-    // cout << "MbOperator: " << name << ", has matching signature? " << (match ? "Yes" : "No") << endl;
+    // cout << "MbOperator: " << name << " has matching signature? " << (match ? "Yes" : "No") << endl;
 
     return match;
 }
@@ -127,11 +125,7 @@ void MbOperator::BuildFromMbString(
     size_t comma_pos = mb_string.find(",");
     if (comma_pos>0)            bra_part = mb_string.substr(0, comma_pos);
     if (comma_pos<string::npos) ket_part = mb_string.substr(comma_pos + 1);
-    // Particle-removed. Eg, ",i".
-    //if (0==comma_pos)           { bra_part = ""; ket_part = mb_string; }
-
-    // cout << "Building MbOperator from string: " << mb_string << " -- bra = " << bra_part << " --  ket = " << ket_part << endl;
-
+  
     if ( !external) {
         // Add bra operators (creation operators)
         for (char c : bra_part) {
@@ -530,11 +524,14 @@ void Wick::PrepareForContraction() {
     int op_num = 0;
     flattened_ops.clear();
 
-    // If there is an external cluster, move it as first.
-    for (int ic=0; ic<clusters.size(); ++ic) {
-        if (clusters[ic]->IsExternal()) {
-            std::swap(clusters[0], clusters[ic]);
-            break;
+    // Coupled-cluster contractions place the external cluster before the
+    // Hamiltonian. 
+    if (HasHamiltonianCluster()) {
+        for (int ic=0; ic<clusters.size(); ++ic) {
+            if (clusters[ic]->IsExternal()) {
+                std::swap(clusters[0], clusters[ic]);
+                break;
+            }
         }
     }
 
@@ -549,6 +546,15 @@ void Wick::PrepareForContraction() {
     }
 
     return;
+}
+
+bool Wick::HasHamiltonianCluster() const {
+    for (const auto& cluster : clusters) {
+        if (cluster->vertex && cluster->vertex->IsHVertex()) {
+            return true;
+        }
+    }
+    return false;
 }
 
 
@@ -816,6 +822,7 @@ string Wick::GetSumIndicesString() const {
     for (const auto& op : flattened_ops) {
         if (!op->IsContracted()) continue;
         if (op->IsExternal()) continue;  // Skip external operators
+        if (flattened_ops[op->GetContractionPartner()]->IsExternal()) continue;
         if (op->GetContractionPartner() < op->GetOpNum()) continue;  // Only include one of the pair
         vec.push_back(op->GetName());
     }
