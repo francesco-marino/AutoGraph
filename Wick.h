@@ -12,6 +12,7 @@ using std::vector;
 
 typedef arma::Mat<int> IntMat;
 
+class Line;
 class Vertex;
 
 enum class PermutationFormat { Latex, Amc };
@@ -22,8 +23,8 @@ struct AmcTerm {
     string rhs;
 };
 
-const vector<string> Particle_inds = {"a", "b", "c", "d", "e", "f", "g", "h", "A", "B", "C", "D", "E", "F", "G"};
-const vector<string> Hole_inds     = {"i", "j", "k", "l", "m", "n", "o", "p", "I", "J", "K", "L", "M", "N", "O"};
+const vector<string> Particle_inds = {"a", "b", "c", "d", "e", "f", "g", "h", "A", "B", "C", "D", "E", "F", "G", "H"};
+const vector<string> Hole_inds     = {"i", "j", "k", "l", "m", "n", "o", "p", "I", "J", "K", "L", "M", "N", "O", "P"};
 const vector<string> Generic_inds  = {"q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"};
 
 
@@ -186,6 +187,8 @@ class Wick {
         void AddOperatorString(MbOperator& op_string) { clusters.push_back(make_shared<MbOperator>(op_string)); }
         void AddOperatorString(shared_ptr<MbOperator> op_string_ptr) { clusters.push_back(op_string_ptr); }
 
+        vector<Line> GetLines() const;
+
         string GetContractionString(bool show_external=false) const;
         void GetDiagramStrings(
             string &contraction_string,
@@ -221,10 +224,8 @@ class Wick {
         ) const;
 
         bool Ready() const { return contracted; }
-
         bool IsFullyContracted() const;
         int GetSign() const { return sign; }
-
         bool HasMatchingSignature() const;
 
         void Reset() { Init(); }

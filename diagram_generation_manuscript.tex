@@ -48,6 +48,7 @@
 \newcommand{\RomanNumeralCaps}[1]{\MakeUppercase{\romannumeral #1}}
 
 \newcommand{\FM}[1]{{\color{magenta}#1}}
+\newcommand{\CODEX}[1]{{\color{blue}#1}}
 \newcommand{\red}[1]{{\color{red}#1}}
 
 \begin{document}
@@ -487,6 +488,14 @@ Results are reported for Hamiltonians including up to two-body interactions and 
 \hline
 \end{tabular}
 \end{table}
+
+\subsection{\CODEX{Benchmark of MBPT diagrams through fourth order}}
+
+\CODEX{We benchmarked the two-body MBPT energy diagrams generated from
+\texttt{Examples/Mbpt.in} against the open-source ADG package~\cite{Arthuis2021_adg1},
+using its \href{https://github.com/adgproject/adg/blob/d07b4b79383ffc7b42db748581ecbfc010ec6f3e/adg/mbpt.py}{MBPT generator at a pinned revision}.
+At orders two, three, and four, both programs produce 1, 3, and 39 diagrams, respectively; the fourth-order count also agrees with the \href{https://arxiv.org/abs/2102.05966}{published classification by Wellenhofer et al.}
+After relabeling dummy indices, accounting for antisymmetric tensor-leg permutations, and interpreting AutoGraph's indexed $\epsilon$ as a reciprocal energy difference, each diagram matches ADG in topology, signed prefactor, and ordered cut denominators.}
 
 
 \subsection{Angular-momentum-coupled expressions}

@@ -1,0 +1,37 @@
+// Many-body perturbation theory with two-body interactions.
+
+Vertex {
+    name = V
+    type = (2,2)
+    symbol = v
+    scalar = true
+    Hvertex = false
+}
+
+Vertex {
+    name = H2
+    vertices = V*V
+}
+Vertex {
+    name = H3
+    vertices = V*V*V
+}
+Vertex {
+    name = H4
+    vertices = V*V*V*V
+}
+Vertex {
+    name = H5
+    vertices = V*V*V*V*V
+}
+Vertex {
+    name = H6
+    vertices = V*V*V*V*V*V
+}
+
+// In this example, all diagrams up to 4th order.
+Diagram {
+    out = 0
+    ampl = [H2, H3, H4]
+    time_ordered = true
+}

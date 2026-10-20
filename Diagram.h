@@ -93,6 +93,7 @@ class Diagram {
         bool want_connected;
         string diagram_expression;
         shared_ptr<Wick> wick;
+        vector<string> energy_denominators;
         
         string name;
         int identifier;
@@ -117,9 +118,7 @@ class Diagram {
         virtual string FindOptEinsumExpression(const string& storage_convention) const {return "";};
         bool FindAmcTerm(AmcTerm& term) const;
 
-        // Build the Wick operator strings from vertices and contract them
-        // according to the adjacency matrix. Diagram families may customize
-        // only the cluster order used for the contraction.
+        // Build the Wick operator strings from vertices and contract them according to the adjacency matrix. 
         bool ComputeWickContraction() const;
         string AssembleWickLatexExpression(bool show_external) const;
         virtual vector<int> GetWickVertexOrder() const;
@@ -132,6 +131,8 @@ class Diagram {
         virtual int FindInternalLinesFactor() const;
         int FindEquivalentAmplitudesFactor() const;
         string GetSymmetryFactorString() const;
+
+        bool AreVerticesConnected(int i, int j) const;
 
         void FindSkeletonStructure() { skeleton_structure = FindSkeletonStructure(adjacency_matrix);  }
         virtual vector<int> FindSkeletonStructure(const IntMat& mat) const { return {13,12}; }; // Placeholder for skeleton structure extraction

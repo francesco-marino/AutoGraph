@@ -58,10 +58,9 @@ class CoupledClusterDiagram : public Diagram {
 
         bool CheckIsValidDiagram() override;
         bool CheckIsConnected() override ;
+        void PostProcess() override;
     
-        string GetExpressionFromWick() const;
         vector<int> GetWickVertexOrder() const override;
-        string AssembleWickExpression() const;
         virtual string FindDiagramLatexExpression(bool show_ext=true) const override;
         string FindOptEinsumExpression(const string& storage_convention) const override;
 

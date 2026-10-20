@@ -69,8 +69,11 @@ void Diagram::ReplaceVertex(int i, shared_ptr<Vertex> new_vert) {
 
 
 void Diagram::Build(const IntMat& mat) { 
+    
     BuildFromAdjacencyMatrix(mat); 
     built = true;
+
+    is_valid = is_valid && this->ComputeWickContraction();
 
     if (is_valid) {
         this->PostProcess();
@@ -89,9 +92,6 @@ void Diagram::BuildFromAdjacencyMatrix(const IntMat& mat) {
 
 void Diagram::PostProcess() {
     if (!built) return;
-    FindSkeletonStructure();
-    this->equivalent_vertices = FindEquivalentAmplitudes();
-    this->symmetry_factor  = this->FindInternalLinesFactor() * this->FindEquivalentAmplitudesFactor();
 }
 
 vector<int> Diagram::GetWickVertexOrder() const {
@@ -227,6 +227,12 @@ string Diagram::AssembleWickLatexExpression(bool show_external) const {
     diag_expr.insert(insertion_pos, sign_expr + " ");
     diag_expr.insert(insertion_pos, " ");
 
+    if (energy_denominators.size()>0) {
+        string denoms_str = "";
+        for (const auto& dd: energy_denominators) denoms_str += dd + " ";
+        diag_expr += denoms_str;
+    }
+
     if (show_external && !HasVirtualVertex()) {
         diag_expr.insert(0, "E =");
     }
@@ -309,6 +315,10 @@ bool Diagram::FindAmcTerm(AmcTerm& term) const {
 
 string Diagram::GetSymmetryFactorString() const { 
     return (symmetry_factor>1) ? "\\frac{1}{" + std::to_string(symmetry_factor) + "} " : ""; 
+}
+
+bool Diagram::AreVerticesConnected(int i, int j) const {
+    return adjacency_matrix(i,j) + adjacency_matrix(j,i) > 0;
 }
 
 

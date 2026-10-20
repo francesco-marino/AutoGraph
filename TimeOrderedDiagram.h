@@ -30,8 +30,12 @@ class TimeOrderedDiagram : public Diagram {
         bool CanGenerateLatexExpr() const override { return true; }
         
     protected:
+
         bool CheckIsValidDiagram() override;
         string FindDiagramLatexExpression(bool show_ext=true) const override;
+        void PostProcess() override;
+        void FindDenominators();
+        bool IsLineVirtual(int line_num, const vector<Line> &lines) const;
 };
 
 

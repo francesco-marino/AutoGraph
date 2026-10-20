@@ -841,6 +841,38 @@ bool Wick::HasMatchingSignature() const {
     return true;
 }
 
+
+// Return lines of the diagram.
+vector<Line> Wick::GetLines() const {
+
+    vector<Line> lines;
+    int nops = flattened_ops.size();
+
+    for (int iop=0; iop<nops; ++iop) {
+        const auto& Op = flattened_ops[iop];
+        const auto& Partner = flattened_ops[ Op->GetContractionPartner() ];
+
+        int cl_op = Op->GetClusterNum();
+        int cl_pa = Partner->GetClusterNum();
+        string name = Op->GetName();
+
+        int i_in, i_fi;
+        if (Op->IsCreation()) {
+            // Line goes from Op to Partner
+            i_in = cl_op;
+            i_fi = cl_pa;
+        }
+        else {
+            continue;
+        }
+        lines.push_back( Line(i_in, i_fi, name) );
+    }
+
+    return lines;
+}
+
+
+
 string Wick::GetContractionString(
     bool show_external/*=false*/
     ) const {

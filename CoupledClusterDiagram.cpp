@@ -177,6 +177,12 @@ bool CoupledClusterDiagram::CheckIsConnected() {
     return connected;
 }
 
+void CoupledClusterDiagram::PostProcess() {
+    Diagram::PostProcess();
+    this->equivalent_vertices = FindEquivalentAmplitudes();
+    this->symmetry_factor  = this->FindInternalLinesFactor() * this->FindEquivalentAmplitudesFactor();
+}
+
 
 std::string CoupledClusterDiagram::GetVertexString() const {
     
@@ -190,14 +196,6 @@ std::string CoupledClusterDiagram::GetVertexString() const {
     return vstr;
 }
 
-
-
-// Determine the expression of the diagram using Wick's theorem.
-// The contraction pattern is determined by the adjacency matrix.
-string CoupledClusterDiagram::GetExpressionFromWick() const {
-    if (!ComputeWickContraction()) { return "";}
-    return AssembleWickExpression();
-}
 
 vector<int> CoupledClusterDiagram::GetWickVertexOrder() const {
     vector<int> indices;
@@ -214,18 +212,15 @@ vector<int> CoupledClusterDiagram::GetWickVertexOrder() const {
 }
 
 
-string CoupledClusterDiagram::AssembleWickExpression() const {
-    return AssembleWickLatexExpression(true);
-
-}
-
-
+// Determine the expression of the diagram using Wick's theorem.
+// The contraction pattern is determined by the adjacency matrix.
 string CoupledClusterDiagram::FindDiagramLatexExpression(
     bool show_ext/*=true*/
     ) const 
     {
     
-    return this->GetExpressionFromWick();
+    if (!is_valid) { return "";}
+    return AssembleWickLatexExpression(true);
 }
 
 

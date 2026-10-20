@@ -142,21 +142,31 @@ vector< vector<string> > CartesianProduct(const vector< vector<string> >& dimens
     return result;
 }
 
-string ReadRawValue(const string& input, const string& key, bool isoptional=false) {
-    size_t key_pos = input.find(key);
-    if (key_pos == string::npos) {
-        if (isoptional) {
-            return "";
+size_t FindAssignment(const string& input, const string& key) {
+    size_t line_start = 0;
+    while (line_start < input.size()) {
+        size_t line_end = input.find_first_of("\n\r", line_start);
+        size_t key_start = input.find_first_not_of(" \t", line_start);
+        if (key_start != string::npos && (line_end == string::npos || key_start < line_end)) {
+            size_t equal_pos = input.find('=', key_start);
+            if (equal_pos != string::npos && (line_end == string::npos || equal_pos < line_end) &&
+                TrimCopy(input.substr(key_start, equal_pos - key_start)) == key) {
+                return equal_pos;
+            }
         }
-        throw std::runtime_error("Key not found in input string: " + key);
+        if (line_end == string::npos) break;
+        line_start = line_end + 1;
     }
+    return string::npos;
+}
 
-    size_t equal_pos = input.find('=', key_pos);
+string ReadRawValue(const string& input, const string& key, bool isoptional=false) {
+    size_t equal_pos = FindAssignment(input, key);
     if (equal_pos == string::npos) {
         if (isoptional) {
             return "";
         }
-        throw std::runtime_error("No '=' found after key: " + key);
+        throw std::runtime_error("Key not found in input string: " + key);
     }
 
     size_t value_start = equal_pos + 1;
@@ -536,12 +546,12 @@ vector<DiagramSpecification> ConfigReader::ReadDiagramString(const string& diagr
     const bool time_ordered = ReadOptionalBool(
         diagram_string, "time_ordered", false
     );
-    const string H_raw = ReadRawValue(diagram_string, "H", time_ordered);
-    if (time_ordered && !H_raw.empty()) {
+    if (time_ordered && FindAssignment(diagram_string, "H") != string::npos) {
         throw std::runtime_error(
             "Time-ordered diagrams must not specify a Hamiltonian vertex."
         );
     }
+    const string H_raw = ReadRawValue(diagram_string, "H", time_ordered);
     vector<string> H_choices = ResolveVertexChoices(ParseVertexChoices(H_raw));
     if (time_ordered && H_choices.empty()) {
         H_choices.push_back("");

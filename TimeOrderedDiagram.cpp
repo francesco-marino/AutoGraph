@@ -1,7 +1,10 @@
 #include "TimeOrderedDiagram.h"
 
+#include <algorithm>
 #include <memory>
 #include <stdexcept>
+
+using std::sort;
 
 TimeOrderedDiagram::TimeOrderedDiagram(
     const IntMat& mat,
@@ -57,6 +60,94 @@ string TimeOrderedDiagram::FindVertexSignature(int i) const {
     return mb_string;
 }
 
+
+void TimeOrderedDiagram::PostProcess() {
+    Diagram::PostProcess();
+    FindSkeletonStructure();
+    this->symmetry_factor  = this->FindInternalLinesFactor();
+    this->FindDenominators();
+}
+
+
+// Determine energy denominators
+void TimeOrderedDiagram::FindDenominators() {
+
+    energy_denominators.clear();
+    vector<int> internal_vertices;
+
+    for (int i = 0; i < GetNumberOfVertices(); ++i) {   // Prepare internal vertices
+        if (!vertices[i]->IsVirtual()) internal_vertices.push_back(i);
+    }
+    if (internal_vertices.size() < 2) return;
+
+    const vector<Line> lines = wick->GetLines();
+    // The algorithm works as follows. We draw imaginary horizontal lines
+    // between pairs of consecutive vertices and search for lines that go through the horizontal cuts.
+    // Ordinary cuts use reciprocal epsilon; virtual-line cuts use energy Delta.
+    for (int cut = 0; cut + 1 < internal_vertices.size(); ++cut) {
+
+        // Each cut follows an internal vertex; cut indices exclude virtual vertices.
+        const int cut_position = internal_vertices[cut];
+        string denom_up, denom_down;
+        int omega_count = 0;
+        int virtual_crossings = 0;
+
+        // Iterate over all lines.
+        for (int il = 0; il < lines.size(); ++il) {
+            const Line& line = lines[il];
+            const int initial = line.GetInitialVertex();
+            const int final   = line.GetFinalVertex();
+
+            // Example: particle line with initial=1, final=4. Then the line will contribute to
+            // denoms 1, 2 and 3.
+            if (std::min(initial, final) > cut_position ||
+                std::max(initial, final) <= cut_position) continue;
+
+            const bool upward = (final > initial);
+            if (IsLineVirtual(il, lines)) {     // Treat external lines separately
+                ++virtual_crossings;
+                omega_count += upward ? 1 : -1;
+            }
+            else if (upward) {
+                denom_up += line.GetName();
+            }
+            else {
+                denom_down += line.GetName();
+            }
+        }
+
+        sort(denom_down.begin(), denom_down.end());
+        sort(denom_up.begin(), denom_up.end());
+
+        if (virtual_crossings > 1) {
+            throw std::runtime_error(
+                "Energy cuts crossed by multiple virtual lines are unsupported."
+            );
+        }
+        if (virtual_crossings == 1) {
+            // Delta is an energy difference; indexed epsilon below is its reciprocal.
+            string denominator = (omega_count > 0) ? "\\omega" : "-\\omega";
+            if (!denom_down.empty() || !denom_up.empty()) {
+                denominator += " - \\Delta";
+                if (!denom_down.empty()) denominator += "^{" + denom_down + "}";
+                if (!denom_up.empty())   denominator += "_{" + denom_up   + "}";
+            }
+            energy_denominators.push_back("(" + denominator + " - i\\eta)^{-1}");
+            continue;
+        }
+
+        string denominator;
+        if (!denom_down.empty() || !denom_up.empty()) {
+            denominator += "\\epsilon";
+            if (!denom_down.empty()) denominator += "^{" + denom_down + "}";
+            if (!denom_up.empty())   denominator += "_{" + denom_up   + "}";
+        }
+        if (!denominator.empty()) energy_denominators.push_back(denominator);
+    }
+
+}
+
+
 // Enforce many-body signatures to all vertices.
 void TimeOrderedDiagram::BuildSignedVertices() {
     for (int i = 0; i < GetNumberOfVertices(); ++i) {
@@ -101,11 +192,18 @@ bool TimeOrderedDiagram::CheckIsValidDiagram() {
 }
 
 string TimeOrderedDiagram::FindDiagramLatexExpression(bool show_ext) const {
-    if (!ComputeWickContraction()) {
-        return "";
-    }
+    if (!is_valid) { return "";}
     return AssembleWickLatexExpression(show_ext);
 }
+
+bool TimeOrderedDiagram::IsLineVirtual(int line_num, const vector<Line> &lines) const {
+    if (!HasVirtualVertex()) return false;
+    Line line = lines[line_num];
+    int ni = line.GetInitialVertex();
+    int nf = line.GetFinalVertex();
+    return ( vertices[ni]->IsVirtual() || vertices[nf]->IsVirtual() );
+}
+
 
 shared_ptr<Diagram> TimeOrderedDiagramManager::CreateDiagram(
     const IntMat& mat,
