@@ -30,7 +30,6 @@ class DiagramManager {
         void Build(vector<Vertex> vertices_in, bool only_connected=true);
         virtual void Build(bool only_connected=true, bool allow_self_loop=false);
 
-
         void PrintAdjacencyMatrices() const;
         void PrintMatrices() const;
         void Print() const;
@@ -78,6 +77,9 @@ class DiagramManager {
         virtual bool CanVerticesConnect(int i, int j) const = 0;
         // Check whether the present configuration of vertices is admissible and may produce a non-zero number of diagrams.
         virtual bool CheckVertices() const = 0;
+        virtual void SortDiagrams() {};
+
+        bool HasExternalVertex() const;
 
         virtual void Cleanup();
         void ResetVertices() { vertices.clear(); }

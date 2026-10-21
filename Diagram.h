@@ -37,7 +37,7 @@ class Diagram {
         virtual bool CanGenerateLatexExpr() const { return false; }
         
         // Render this diagram in the requested symbolic representation.
-        string GetDiagramExpression(bool show_ext=false) const;
+        virtual string GetDiagramExpression(bool show_ext=false) const;
         string GetEinsumExpression(const string& storage_convention="NuLattice") const;
         bool GetAmcTerm(AmcTerm& term) const;
         
@@ -65,6 +65,7 @@ class Diagram {
         bool IsBuilt() const { return built; }
         bool IsValid() const { return is_valid; }
         vector<int> GetSkeletonStructure() const { return skeleton_structure; }
+        bool HasEmptyExpression() const;
 
         void SetDiagramType(const string& diag_type) { this->diag_type = diag_type; }
         string GetDiagramType() const { return diag_type; }
@@ -133,9 +134,7 @@ class Diagram {
         string GetSymmetryFactorString() const;
 
         bool AreVerticesConnected(int i, int j) const;
-
-        void FindSkeletonStructure() { skeleton_structure = FindSkeletonStructure(adjacency_matrix);  }
-        virtual vector<int> FindSkeletonStructure(const IntMat& mat) const { return {13,12}; }; // Placeholder for skeleton structure extraction
+        vector<int> GetExternalSignature() const;
 
         vector< vector<int> > FindEquivalentAmplitudes();
         virtual void InitNull();

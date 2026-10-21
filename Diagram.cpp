@@ -317,8 +317,24 @@ string Diagram::GetSymmetryFactorString() const {
     return (symmetry_factor>1) ? "\\frac{1}{" + std::to_string(symmetry_factor) + "} " : ""; 
 }
 
+// Check if there exists a connection between two vertices.
 bool Diagram::AreVerticesConnected(int i, int j) const {
     return adjacency_matrix(i,j) + adjacency_matrix(j,i) > 0;
+}
+
+// Returns (out,in) of the external vertex.
+vector<int> Diagram::GetExternalSignature() const {
+    if (!HasVirtualVertex()) return {};
+    const auto& ExtVert = vertices[pos_virtual_vertex];
+    return { ExtVert->GetNout(), ExtVert->GetNin() };
+}
+
+bool Diagram::HasEmptyExpression() const {
+    if (!IsValid()) return true;
+    if (!CanGenerateLatexExpr()) return true;
+    string tmp = this->GetDiagramExpression();
+    if (0==tmp.size()) return true;
+    return false;
 }
 
 
@@ -416,15 +432,19 @@ std::string Diagram::GetVertexString() const {
 }
 
 void Diagram::Print() const {
-    std::cout << "Diagram Type: " << GetDiagramType() << "\n";
-    std::cout << "Order : " << GetPerturbativeOrder() << "\n";
-    std::cout << "List of Vertices: " << GetVertexString() << "\n";
-    std::cout << "Is Connected: " << (is_connected ? "Yes" : "No") << "\n";
-    std::cout << "Adjacency Matrix:\n";
+    
+    cout << "Diagram Type: " << GetDiagramType() << "\n";
+    cout << "Order : " << GetPerturbativeOrder() << "\n";
+    cout << "List of Vertices: " << GetVertexString() << "\n";
+    cout << "Is Connected: " << (is_connected ? "Yes" : "No") << "\n";
+    cout << "Adjacency Matrix:\n";
     adjacency_matrix.print();
-    std::cout << "Skeleton Structure: ";
-    for (auto val : skeleton_structure) { std::cout << val << " "; }
-    std::cout << "\n";
+
+    if (skeleton_structure.size()>0) {
+        cout << "Skeleton Structure: ";
+        for (auto val : skeleton_structure) { cout << val << " "; }
+    }
+    cout << "\n";
     return;
 }
 

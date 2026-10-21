@@ -40,10 +40,7 @@ class Vertex {
 
         int GetNin()  const { return Nin; }
         int GetNout() const { return Nout; }
-        std::pair<int, int> GetMode() const {
-            return isvirtual ? std::make_pair(Nin, Nout)
-                             : std::make_pair(Nout, Nin);
-        }
+        std::pair<int, int> GetMode() const;
 
         bool IsVirtual() const { return isvirtual; }
         bool IsHVertex() const { return is_Hvertex; }

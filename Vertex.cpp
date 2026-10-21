@@ -178,6 +178,11 @@ bool Vertex::IsStandardAmplitude() const {
     return true;
 }
 
+std::pair<int, int> Vertex::GetMode() const {
+    return isvirtual ? std::make_pair(Nin, Nout)
+    : std::make_pair(Nout, Nin);
+}
+
 
 void TestVertices() {
     vector<Vertex> vertices;

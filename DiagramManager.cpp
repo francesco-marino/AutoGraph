@@ -259,7 +259,7 @@ void DiagramManager::Build(
 
     this->ResetVertices();
     this->AssignVertices(vertices_in);
-    this->DiagramManager::Build(only_connected);
+    this->Build(only_connected);
 
     return;
 }
@@ -430,6 +430,14 @@ string DiagramManager::FormatAmcExpressions(
     }
     return output.str();
 }
+
+bool DiagramManager::HasExternalVertex() const {
+    for (const auto& vv: vertices) {
+        if (vv->IsVirtual()) return true;
+    }
+    return false;
+}
+
 
 void DiagramManager::Cleanup() {
     vertices.clear();
