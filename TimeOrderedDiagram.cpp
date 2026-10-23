@@ -67,77 +67,11 @@ void TimeOrderedDiagram::PostProcess() {
     Diagram::PostProcess();
     FindSkeletonStructure();
     this->symmetry_factor = this->FindInternalLinesFactor();
-    this->FindDenominators();
-    this->time_directions = this->FindTimeDirection();
-}
-
-
-// Determine energy denominators
-void TimeOrderedDiagram::FindDenominators() {
-
-    energy_denominators.clear();
-    denominator_sign = 1;
-    is_dynamical = false;
-
-    const vector<WickCut>& cuts = wick->GetDenominatorCuts();
-
-    // Wick has already collected the lines crossing each internal-vertex cut.
-    // Ordinary cuts use reciprocal epsilon; virtual-line cuts use energy Delta.
-    for (const WickCut& cut : cuts) {
-        const string& denom_up = cut.particles;
-        const string& denom_down = cut.holes;
-        const int virtual_crossings = cut.external_crossings;
-        const int crossing_balance = cut.external_flow;
-
-        const bool balanced_external_pair =
-            virtual_crossings == 2 && crossing_balance == 0 &&
-            GetExternalSignature() == vector<int>({1, 1});
-        if (virtual_crossings > 1 && !balanced_external_pair) {
-            is_valid = false; // Other multiple-crossing cuts have no denominator rule.
-            energy_denominators.clear();
-            denominator_sign = 1;
-            return;
-        }
-
-        string denominator;
-
-        if (crossing_balance != 0) {
-            is_dynamical = true;
-
-            // 1 / (sigma*omega + Delta + i*eta) equals
-            // sigma / (omega + sigma*Delta + i*sigma*eta).
-            // The self-energy time direction opposes the virtual line direction.
-            const int sigma = -crossing_balance;
-            const bool sigma_plus = (sigma == 1);
-            const string sigma_char = sigma_plus ? "+" : "-";
-
-            denominator_sign *= sigma;
-
-            if (!denom_down.empty() || !denom_up.empty()) {
-                denominator = "\\Delta";
-                if (!denom_down.empty()) denominator += "^{" + denom_down + "}";
-                if (!denom_up.empty())   denominator += "_{" + denom_up   + "}";
-            }
-            denominator = "\\omega" + (denominator.empty() ? "" : " " + sigma_char + " " + denominator)
-                + " " + sigma_char + " i\\eta";
-            denominator = "(" + denominator + ")^{-1}";
-
-        }
-        else if (!denom_down.empty() || !denom_up.empty()) {
-            denominator += "\\epsilon";
-            if (!denom_down.empty()) denominator += "^{" + denom_down + "}";
-            if (!denom_up.empty())   denominator += "_{" + denom_up   + "}";
-        }
-
-        if (!denominator.empty()) {
-            energy_denominators.push_back(denominator);
-        }
-    }
-
 }
 
 
 // Enforce many-body signatures to all vertices.
+// This is required for standard particle/hole diagrams.
 void TimeOrderedDiagram::BuildSignedVertices() {
     for (int i = 0; i < GetNumberOfVertices(); ++i) {
         const string signature = FindVertexSignature(i);
@@ -185,11 +119,8 @@ string TimeOrderedDiagram::FindDiagramLatexExpression(bool show_ext) const {
     // The external (1,1) insertion contributes one self-energy phase.
     const int self_energy_phase =
         GetExternalSignature() == vector<int>({1, 1}) ? -1 : 1;
-    return AssembleWickLatexExpression(show_ext, self_energy_phase * denominator_sign);
-}
-
-bool TimeOrderedDiagram::IsDynamical() const {
-    return is_dynamical;
+    return AssembleWickLatexExpression(
+        show_ext, self_energy_phase * wick->GetDenominatorSign());
 }
 
 vector<int> TimeOrderedDiagram::FindSkeletonStructure(
@@ -216,11 +147,6 @@ void TimeOrderedDiagram::FindSkeletonStructure() {
 }
 
 
-string TimeOrderedDiagram::GetDiagramExpression(bool show_ext) const {
-    string expr = Diagram::GetDiagramExpression(show_ext);
-    return expr;
-}
-
 bool TimeOrderedDiagram::FindIfSelfConjugate() const {
     return FindIfSelfConjugate(this->adjacency_matrix);
 }
@@ -234,19 +160,17 @@ bool TimeOrderedDiagram::FindIfSelfConjugate(const IntMat& mat) const {
     // (1) corresponds to the vertex transformation  i' = n - i + 1   (if i starts from 1).
     // E.g. if n=2: 1'=2, 2'=1. If n=3:   1'=3, 2'=2, 3'=1. 
     // (2) is simply a transposition.
-    // Then, we create a new matrix C such that c_{ij} = a_{j'i'} and check whether C=A.
+    // Compare a_{j'i'} directly with A.
 
     bool tmp = true;
     int n = mat.n_cols;
-    IntMat C(n,n);
 
     for (int i=0; i<n; ++i) {
         if (!tmp) break;
         int ip = n - i - 1;
         for (int j=0; j<n; ++j) {
             int jp = n - j - 1;
-            C(i,j) = mat(jp,ip);
-            if ( C(i,j)!=mat(i,j) ) {
+            if (mat(jp,ip)!=mat(i,j)) {
                 tmp = false;
                 break;
             }
@@ -281,8 +205,6 @@ bool TimeOrderedDiagram::IsConjugateToDiag(const TimeOrderedDiagram& other) {
 
 void TimeOrderedDiagram::InitNull() {
     Diagram::InitNull();
-    is_dynamical = false;
-    denominator_sign = 1;
     equiv_class = -1;
     feynman_class = -1;
 }
@@ -349,40 +271,6 @@ IntMat TimeOrderedDiagram::FindSpanningFeynmanDiagram(
     }
     return topology;
 }
-
-// Determine the time direction (upward/retarded: +1; downward: -1, 0 otherwise) of a self-energy diagram
-vector<int> TimeOrderedDiagram::FindTimeDirection() const {
-
-    vector<int> time_dirs;
-    if (!HasVirtualVertex()) return {0};
-    //if (!IsDynamical()) return {0};
-    // TOOD HERE Not sure it generalizes to two-body propagator.
-
-    int nvertices = vertices.size();
-    int ext = this->GetVirtualVertexPosition();
-    int start=-1, end=-1;
-
-    // Construct path i->Ext->f.
-    for (int cc=0; cc<nvertices; ++cc) {
-        if (cc==pos_virtual_vertex) continue;
-        if ( adjacency_matrix(cc, pos_virtual_vertex)>0 ) start = cc;
-        if ( adjacency_matrix(pos_virtual_vertex, cc)>0 ) end = cc;
-    }
-
-    // Example: \Sigma_{pq}
-    //    p   --\
-    //    |      \
-    //    ^      E          Forward diagram. p->E->q. Here, p (initial) > q (final).
-    //    |      /
-    //    q   --/
-
-    if      (start>end) time_dirs.push_back(1);
-    else if (start<end) time_dirs.push_back(-1);
-    else time_dirs.push_back(0);
-
-    return time_dirs;
-}
-
 
 shared_ptr<Diagram> TimeOrderedDiagramManager::CreateDiagram(
     const IntMat& mat,
@@ -493,25 +381,66 @@ int TimeOrderedDiagramManager::FindEquivalentTimeOrderedDiagrams() {
 
 }
 
+string TimeOrderedDiagramManager::FormatDiagramStatistics(
+
+    const vector<shared_ptr<TimeOrderedDiagram>>& emitted) const {
+    int static_count = 0;
+    int forward_count = 0;
+    int backward_count = 0;
+    int mixed_count = 0;
+    for (const auto& diagram : emitted) {
+        const auto& directions = diagram->GetDiagStats().GetTimeOrdering();
+        const bool forward = std::any_of(
+            directions.begin(), directions.end(), [](int direction) { return direction > 0; });
+        const bool backward = std::any_of(
+            directions.begin(), directions.end(), [](int direction) { return direction < 0; });
+        if (forward && backward) ++mixed_count;
+        else if (forward) ++forward_count;
+        else if (backward) ++backward_count;
+        else ++static_count;
+    }
+
+    ostringstream output;
+    output << "Feynman topologies: " << feynman_topologies.size() << '\n';
+    output << "Static diagrams: " << static_count << '\n';
+    output << "Dynamic diagrams: " << emitted.size() - static_count << '\n';
+    output << "Forward diagrams: " << forward_count << '\n';
+    output << "Backward diagrams: " << backward_count << '\n';
+    output << "Mixed-flow diagrams: " << mixed_count << '\n';
+    return output.str();
+}
+
 string TimeOrderedDiagramManager::GetLatexExpressions(bool show_ext) const {
     if (feynman_topologies.empty()) {
         return DiagramManager::GetLatexExpressions(show_ext);
     }
     ostringstream tmp;
+    vector<shared_ptr<TimeOrderedDiagram>> emitted;
+    bool debug = true;
+
     for (const auto& [class_id, topology] : feynman_topologies) {
-        //tmp << "Feynman class " << class_id << endl;
-        //topology.print(tmp);
+        vector<string> expressions;
         for (const auto& dd: diagrams) {
             const auto &diag = this->CastToTImeOrdered(dd);
             if (!diag->CanGenerateLatexExpr()) continue;
             if (diag->GetFeynmanClass()!=class_id) continue;
             string tmp_expr = diag->GetDiagramExpression(show_ext);
             if (tmp_expr.empty()) continue;
-
-            tmp << tmp_expr << "  \\\\ \n";
+            if (debug) tmp_expr = diag->GetDiagStats().Print() + "\n" + tmp_expr;
+            expressions.push_back(std::move(tmp_expr));
+            emitted.push_back(diag);
         }
+        tmp << "Feynman class " << class_id << '\n';
+        tmp << "Number of diagrams: " << expressions.size() << '\n';
+        for (const auto& expression : expressions) tmp << expression << "  \\\\ \n";
     }
-    return tmp.str();
+    if (debug) {
+        return FormatDiagramStatistics(emitted) + tmp.str();
+    }
+    else {
+        return tmp.str();
+    }
+
 }
 
 void TimeOrderedDiagramManager::Cleanup() {

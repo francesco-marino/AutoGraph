@@ -176,6 +176,20 @@ struct WickCut {
     int external_flow = 0;
 };
 
+class DiagStats {
+    public:
+        void Reset();
+        void AddDenominator(int direction);
+        bool IsDynamic() const { return omega_denominators > 0; }
+        int GetOmegaDenominatorCount() const { return omega_denominators; }
+        const vector<int>& GetTimeOrdering() const { return directions; }
+        string Print() const;
+
+    private:
+        vector<int> directions;
+        int omega_denominators = 0;
+};
+
 class Wick {
     // Represents a Wick contraction of operators in a diagram
     // We specify a string of already labeled operators.
@@ -196,6 +210,8 @@ class Wick {
         void SetDiagramType(string diag_type) {this->diag_type = diag_type; }
         const vector<WickCut>& GetDenominatorCuts() const { return denominator_cuts; }
         const vector<string>& GetEnergyDenominators() const { return energy_denominators; }
+        const vector<int>& GetDenominatorDirections() const { return diag_stats.GetTimeOrdering(); }
+        const DiagStats& GetDiagStats() const { return diag_stats; }
         int GetDenominatorSign() const { return denominator_sign; }
 
         string GetContractionString(bool show_external=false) const;
@@ -250,6 +266,7 @@ class Wick {
         string diag_type = "Generic";
         vector<WickCut> denominator_cuts;
         vector<string> energy_denominators;
+        DiagStats diag_stats;
         int denominator_sign = 1;
 
         void PrepareForContraction();
@@ -281,7 +298,7 @@ class Wick {
         );
         
         vector<int> CountVertices() const;
-        void FindDenominators();
+        bool FindDenominators();
 
     private:
         

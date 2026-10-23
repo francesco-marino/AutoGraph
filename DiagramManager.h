@@ -6,7 +6,6 @@
 
 #include "DataStructures.h"
 #include "Diagram.h"
-#include "Parallel.h"
 #include "Vertex.h"
 
 using std::make_shared;
@@ -55,7 +54,6 @@ class DiagramManager {
 
     protected:
 
-        int rank, ntasks;
         double elapsed_time;
 
         vector< shared_ptr<Vertex> > vertices;

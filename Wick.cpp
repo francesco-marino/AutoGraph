@@ -15,6 +15,30 @@ using std::vector;
 #include "Vertex.h"
 #include "Wick.h"
 
+void DiagStats::Reset() {
+    directions.clear();
+    omega_denominators = 0;
+}
+
+void DiagStats::AddDenominator(int direction) {
+    directions.push_back(direction);
+    if (direction != 0) ++omega_denominators;
+}
+
+string DiagStats::Print() const {
+    std::ostringstream output;
+    output << "DiagStats: " << (IsDynamic() ? "dynamic" : "static")
+           << "; omega denominators: " << omega_denominators
+           << "; time ordering: ";
+    if (directions.empty()) output << "none";
+    for (size_t i = 0; i < directions.size(); ++i) {
+        if (i > 0) output << " -> ";
+        output << (directions[i] > 0 ? "forward" :
+                   directions[i] < 0 ? "backward" : "static");
+    }
+    return output.str();
+}
+
 
 string FieldOp::GetString() const {
     
@@ -452,7 +476,6 @@ int MbOperator::FindPermutationSign(const vector<int>& indices) const {
     // Assume indices are number between 0 and n-1, where n is the size of the vector.
     
     int n = indices.size();
-    int sign;
     if (1==n) return 1;  // A single element has a permutation sign of 1
 
     if (2==n) {
@@ -614,6 +637,7 @@ void Wick::Init() {
     contracted = false;
     denominator_cuts.clear();
     energy_denominators.clear();
+    diag_stats.Reset();
     denominator_sign = 1;
 }
 
@@ -697,7 +721,7 @@ bool Wick::Contract(const IntMat& adj_matrix) {
 
     this->sign = sign;  // Store the final sign of the contraction
     this->SortIndices();  // Sort the operators within each cluster after contraction
-    if (IsTimeOrdered()) this->FindDenominators();
+    if (IsTimeOrdered() && !this->FindDenominators()) return false;
     this->contracted = true;
 
     if (debug) {
@@ -716,34 +740,42 @@ bool Wick::Contract(const IntMat& adj_matrix) {
 
 
 // Find energy denominators in a time-ordered diagram.
-void Wick::FindDenominators() {
+bool Wick::FindDenominators() {
+
     denominator_cuts.clear();
     energy_denominators.clear();
+    diag_stats.Reset();
     denominator_sign = 1;
 
     vector<int> internal_vertices;
     for (int ic = 0; ic < static_cast<int>(clusters.size()); ++ic) {
         if (!clusters[ic]->IsExternal()) internal_vertices.push_back(ic);
     }
-    if (internal_vertices.size() < 2) return;
+    if (internal_vertices.size() < 2) return true;
     denominator_cuts.resize(internal_vertices.size() - 1);
+
+    bool external_one_body = false;
+    for (const auto& cluster : clusters) {
+        if (!cluster->IsExternal()) continue;
+        external_one_body =
+            cluster->GetCreationOperators().size() == 1 &&
+            cluster->GetAnnihilationOperators().size() == 1;
+    }
 
     // Each contracted pair has one creation operator. Its cluster is the
     // initial endpoint of the directed line.
     for (const auto& creation : flattened_ops) {
         if (!creation->IsCreation() || !creation->IsContracted()) continue;
         const int partner_index = creation->GetContractionPartner();
-        if (partner_index < 0 ||
-            partner_index >= static_cast<int>(flattened_ops.size())) {
-            throw std::logic_error("Invalid Wick contraction partner.");
-        }
         const auto& annihilation = flattened_ops[partner_index];
+
         const int initial = creation->GetClusterNum();
         const int final = annihilation->GetClusterNum();
         const int flow = (final > initial) ? 1 : -1;
         const bool external = creation->IsExternal() || annihilation->IsExternal();
 
         for (int cut = 0; cut < static_cast<int>(denominator_cuts.size()); ++cut) {
+            // The cut must fall between the start and end of the line going from c^\dag to c.
             const int position = internal_vertices[cut];
             if (std::min(initial, final) > position ||
                 std::max(initial, final) <= position) continue;
@@ -761,21 +793,44 @@ void Wick::FindDenominators() {
     for (auto& record : denominator_cuts) {
         sort(record.holes.begin(), record.holes.end());
         sort(record.particles.begin(), record.particles.end());
-        if (record.external_crossings == 1) {
-            denominator_sign *= -record.external_flow;
+        const bool balanced_external_pair =
+            record.external_crossings == 2 && record.external_flow == 0 &&
+            external_one_body;
+        if (record.external_crossings > 1 && !balanced_external_pair) {
+            denominator_cuts.clear();
+            energy_denominators.clear();
+            diag_stats.Reset();
+            denominator_sign = 1;
+            return false;
         }
+        if (record.holes.empty() && record.particles.empty()) continue;
 
-        string denominator = "\\epsilon";
-        if (!record.holes.empty()) denominator += "^{" + record.holes + "}";
-        if (!record.particles.empty()) denominator += "_{" + record.particles + "}";
+        string denominator;
+        if (record.external_flow != 0) {
+            // sigma / (omega + sigma*Delta + i*sigma*eta), with Delta = holes - particles.
+            const int sigma = -record.external_flow;
+            const string sigma_char = sigma > 0 ? "+" : "-";
+            denominator_sign *= sigma;
+            diag_stats.AddDenominator(sigma);
+            denominator = "\\Delta";
+            if (!record.holes.empty()) denominator += "^{" + record.holes + "}";
+            if (!record.particles.empty()) denominator += "_{" + record.particles + "}";
+            denominator = "(\\omega " + sigma_char + " " + denominator +
+                " " + sigma_char + " i\\eta)^{-1}";
+        } else {
+            diag_stats.AddDenominator(0);
+            denominator = "\\epsilon";
+            if (!record.holes.empty()) denominator += "^{" + record.holes + "}";
+            if (!record.particles.empty()) denominator += "_{" + record.particles + "}";
+        }
         energy_denominators.push_back(denominator);
-        cout << denominator << endl; // Keep the cut diagnostic output.
+        //cout << denominator << endl; // Keep the cut diagnostic output.
     }
+    return true;
 }
 
 
 bool Wick::CheckAdjacencyMatrix(const IntMat& adj_matrix) const {
-    bool valid = true;
     // Check if any column or row sums to zero
     for (int i=0; i<adj_matrix.n_rows; ++i) {
         int row_sum = arma::sum(adj_matrix.row(i));
@@ -794,9 +849,6 @@ bool Wick::CanMatch(const FieldOp& op1, const FieldOp& op2) const {
     if (op1.IsContracted() || op2.IsContracted())   return false;
     if (op1.IsCreation() == op2.IsCreation()) return false;  // Both are creation or both are annihilation
 
-    string name1 = op1.GetName();
-    string name2 = op2.GetName();
-
     string type1 = op1.GetIndexType();
     string type2 = op2.GetIndexType();
 
@@ -814,8 +866,6 @@ void Wick::SortIndices() {
     int sign_cre=1, sign_ann=1;
 
     for (auto &cluster : clusters) {
-        auto& ops = cluster->GetOperators();
-
         cluster->SortOperatorsByName(true, sign_cre);        
         cluster->SortOperatorsByName(false, sign_ann);
 
@@ -834,8 +884,6 @@ void Wick::ContractPair(
     int &sign,
     bool &can_match
     ) {
-
-    bool debug = false;
 
     string name1 = op1.GetName();
     string name2 = op2.GetName();
@@ -995,8 +1043,6 @@ vector<string> Wick::FindPermutationClasses(PermutationFormat format) {
             auto &partner1 = flattened_ops[p1];
 
             int class_1 = op1->GetEquivNum();
-            bool is_bra = op1->IsCreation();
-
             if ( -1==class_1 ) {
                 op1->SetEquivNum(eq_count);
                 class_1 = eq_count;
@@ -1284,7 +1330,7 @@ void Wick::GetEinsumString(
     vector<string> &bra_ket_perm,
     string &sign_string,
     string &sum_indices_string,
-    bool show_external,
+    bool,
     const string& storage_convention
 ) {
 

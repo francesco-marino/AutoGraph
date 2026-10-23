@@ -1,5 +1,4 @@
 #include "Diagram.h"
-#include "Parallel.h"
 
 #include <armadillo>
 #include <iostream>
@@ -22,7 +21,6 @@ Diagram::Diagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices
 void Diagram::InitNull() {
     Cleanup();
     wick = make_shared<Wick>();
-    GetMpiRank(ntasks, rank);
     SetDiagramType("Generic");
 }
 
@@ -236,7 +234,7 @@ string Diagram::AssembleWickLatexExpression(bool show_external, int denominator_
     diag_expr.insert(insertion_pos, " ");
 
     const vector<string>& denominators =
-        GetDiagramType() == "TimeOrdered" && !HasVirtualVertex()
+        GetDiagramType() == "TimeOrdered"
             ? wick->GetEnergyDenominators() : energy_denominators;
     if (!denominators.empty()) {
         string denoms_str = "";

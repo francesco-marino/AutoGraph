@@ -13,14 +13,9 @@ using namespace std;
 
 int main(int argc, char** argv) {
 
-    int ntasks;
-    int rank;
-    InitializeMpi();
-    GetMpiRank(ntasks, rank);
-
     const ProgramOptions options = ProgramOptions::Parse(argc, argv);
-    const bool help_was_printed = options.PrintHelp(rank);
-    if (!help_was_printed && rank == 0 && !options.error.empty()) {
+    const bool help_was_printed = options.PrintHelp();
+    if (!help_was_printed && !options.error.empty()) {
         cerr << options.error << "\n"
              << "Run ./Main.exe --help for usage.\n";
     }
@@ -79,13 +74,12 @@ int main(int argc, char** argv) {
         if (format == "amc" && !amc_terms.empty()) {
             cout << DiagramManager::FormatAmcExpressions(amc_terms, amc_vertices);
         }
-        if (0==rank && format != "amc") {
+        if (format != "amc") {
             cout << "Total number of diagrams generated: " << n_diags_total << endl << endl;
             if (time_diags) cout << "Time = " << GetTime() - time_start << " s" << endl;
         }
     }
 
     
-    FinalizeMpi();
     return 0;
 }

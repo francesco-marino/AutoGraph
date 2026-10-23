@@ -112,8 +112,6 @@ class Diagram {
         string diag_type;
         bool built;
 
-        int ntasks, rank;
-
         // Extension hooks for a new diagram family or output representation.
         virtual string FindDiagramLatexExpression(bool show_ext=false) const {return "";};
         virtual string FindOptEinsumExpression(const string& storage_convention) const {return "";};

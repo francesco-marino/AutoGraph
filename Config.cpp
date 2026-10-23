@@ -49,8 +49,8 @@ ProgramOptions ProgramOptions::Parse(int argc, char** argv) {
     return options;
 }
 
-bool ProgramOptions::PrintHelp(int rank) const {
-    if (rank != 0 || !show_help) {
+bool ProgramOptions::PrintHelp() const {
+    if (!show_help) {
         return false;
     }
 

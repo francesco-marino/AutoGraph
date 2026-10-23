@@ -40,7 +40,6 @@ string EscapeAmcString(const string& value) {
 
 DiagramManager::DiagramManager() { 
     Cleanup(); 
-    GetMpiRank(ntasks, rank); 
 }
 
 

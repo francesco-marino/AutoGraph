@@ -16,7 +16,7 @@ struct ProgramOptions {
     bool show_help = false;
     string error;
     static ProgramOptions Parse(int argc, char** argv);
-    bool PrintHelp(int rank) const;
+    bool PrintHelp() const;
 };
 
 struct DiagramSpecification {

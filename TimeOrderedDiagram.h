@@ -16,8 +16,6 @@ class TimeOrderedDiagram : public Diagram {
         void Build() override;
         bool CanGenerateLatexExpr() const override { return true; }
 
-        string GetDiagramExpression(bool show_ext=false) const override;
-        
         bool IsConjugateToDiag(const TimeOrderedDiagram& other);
         bool FindIfSelfConjugate() const;
         IntMat FindSpanningFeynmanDiagram(const vector<vector<int>>& orders = {}) const;
@@ -26,28 +24,26 @@ class TimeOrderedDiagram : public Diagram {
         int GetEquivClass() const { return equiv_class; }
         void SetFeynmanClass(int cl) { feynman_class = cl; }
         int GetFeynmanClass() const { return feynman_class; }
+        const DiagStats& GetDiagStats() const { return wick->GetDiagStats(); }
 
     protected:
 
-        bool is_dynamical;
-        int denominator_sign;
         int equiv_class;
         int feynman_class;
-        vector<int> time_directions;
 
         bool CheckIsValidDiagram() override;
         string FindDiagramLatexExpression(bool show_ext=true) const override;
         void PostProcess() override;
 
-        void FindDenominators();
-        bool IsDynamical() const;
+        const vector<int>& GetDenominatorDirections() const {
+            return wick->GetDenominatorDirections();
+        }
 
         void FindSkeletonStructure();
         vector<int> FindSkeletonStructure(const IntMat& mat, bool upward_only=false) const;
         vector<vector<int>> GenerateFeynmanOrders() const;
 
         void InitNull() override;
-        vector<int> FindTimeDirection() const;
 
     private:
         string FindVertexSignature(int i) const;
@@ -71,8 +67,8 @@ class TimeOrderedDiagramManager : public DiagramManager {
 
     protected:
 
-        int n_eqv_classes;
-        int n_feynman_classes;
+        int n_eqv_classes = 0;
+        int n_feynman_classes = 0;
         std::map<int, IntMat> feynman_topologies;
 
         static shared_ptr<TimeOrderedDiagram> CastToTImeOrdered(const shared_ptr<Diagram>& diagram) {
@@ -82,6 +78,8 @@ class TimeOrderedDiagramManager : public DiagramManager {
         shared_ptr<Diagram> CreateDiagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in) const override; 
         bool CanVerticesConnect(int i, int j) const override;
         bool CheckVertices() const override;
+        string FormatDiagramStatistics(
+            const vector<shared_ptr<TimeOrderedDiagram>>& emitted) const;
 
         int FindEquivalentTimeOrderedDiagrams();
         int FindSpanningFeynmanDiagrams();
