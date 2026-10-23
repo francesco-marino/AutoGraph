@@ -1,5 +1,7 @@
 #pragma once
 
+#include <map>
+
 #include "Diagram.h"
 #include "DiagramManager.h"
 
@@ -18,6 +20,7 @@ class TimeOrderedDiagram : public Diagram {
         
         bool IsConjugateToDiag(const TimeOrderedDiagram& other);
         bool FindIfSelfConjugate() const;
+        IntMat FindSpanningFeynmanDiagram(const vector<vector<int>>& orders = {}) const;
 
         void SetEquivClass(int cl) { equiv_class = cl; }
         int GetEquivClass() const { return equiv_class; }
@@ -27,8 +30,10 @@ class TimeOrderedDiagram : public Diagram {
     protected:
 
         bool is_dynamical;
+        int denominator_sign;
         int equiv_class;
         int feynman_class;
+        vector<int> time_directions;
 
         bool CheckIsValidDiagram() override;
         string FindDiagramLatexExpression(bool show_ext=true) const override;
@@ -37,17 +42,20 @@ class TimeOrderedDiagram : public Diagram {
         void FindDenominators();
         bool IsLineVirtual(int line_num, const vector<Line> &lines) const;
         bool IsDynamical() const;
-        bool IsFeynmanType() const;
 
         void FindSkeletonStructure();
         vector<int> FindSkeletonStructure(const IntMat& mat, bool upward_only=false) const;
+        vector<vector<int>> GenerateFeynmanOrders() const;
 
         void InitNull() override;
+        vector<int> FindTimeDirection() const;
 
     private:
         string FindVertexSignature(int i) const;
         void BuildSignedVertices();
         bool FindIfSelfConjugate(const IntMat& mat) const;
+
+        friend class TimeOrderedDiagramManager;
 };
 
 
@@ -58,11 +66,19 @@ class TimeOrderedDiagramManager : public DiagramManager {
 
         int GetNumberOfEquivClasses() const { return n_eqv_classes; }
         int GetNumberOfFeynmanClasses() const { return n_feynman_classes; }
+        const std::map<int, IntMat>& GetFeynmanTopologies() const { return feynman_topologies; }
+
+        string GetLatexExpressions(bool show_ext=false) const override;
 
     protected:
 
-        int n_eqv_classes = 0;
-        int n_feynman_classes = 0;
+        int n_eqv_classes;
+        int n_feynman_classes;
+        std::map<int, IntMat> feynman_topologies;
+
+        static shared_ptr<TimeOrderedDiagram> CastToTImeOrdered(const shared_ptr<Diagram>& diagram) {
+            return std::static_pointer_cast<TimeOrderedDiagram>(diagram);
+        }
 
         shared_ptr<Diagram> CreateDiagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in) const override; 
         bool CanVerticesConnect(int i, int j) const override;
@@ -72,5 +88,6 @@ class TimeOrderedDiagramManager : public DiagramManager {
         int FindSpanningFeynmanDiagrams();
 
         void SortDiagrams() override;
+        void Cleanup() override;
 
 };

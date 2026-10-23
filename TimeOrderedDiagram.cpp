@@ -66,8 +66,9 @@ string TimeOrderedDiagram::FindVertexSignature(int i) const {
 void TimeOrderedDiagram::PostProcess() {
     Diagram::PostProcess();
     FindSkeletonStructure();
-    this->symmetry_factor  = this->FindInternalLinesFactor();
+    this->symmetry_factor = this->FindInternalLinesFactor();
     this->FindDenominators();
+    this->time_directions = this->FindTimeDirection();
 }
 
 
@@ -75,6 +76,9 @@ void TimeOrderedDiagram::PostProcess() {
 void TimeOrderedDiagram::FindDenominators() {
 
     energy_denominators.clear();
+    denominator_sign = 1;
+    is_dynamical = false;
+
     vector<int> internal_vertices;
     for (int i = 0; i < GetNumberOfVertices(); ++i) {   // Prepare internal vertices
         if (!vertices[i]->IsVirtual()) internal_vertices.push_back(i);
@@ -82,8 +86,6 @@ void TimeOrderedDiagram::FindDenominators() {
     if (internal_vertices.size() < 2) return;
 
     const vector<Line> lines = wick->GetLines();
-    const int output_type = (!HasVirtualVertex()) ? 0 : GetExternalSignature()[0];
-    int tot_virt_crossing = 0;
 
     // The algorithm works as follows. We draw imaginary horizontal lines
     // between pairs of consecutive vertices and search for lines that go through the horizontal cuts.
@@ -93,8 +95,8 @@ void TimeOrderedDiagram::FindDenominators() {
         // Each cut follows an internal vertex; cut indices exclude virtual vertices.
         const int cut_position = internal_vertices[cut];
         string denom_up, denom_down;
-        string virtual_up, virtual_down;
         int virtual_crossings = 0;
+        int crossing_balance = 0;
 
         // Iterate over all lines.
         for (int il = 0; il < lines.size(); ++il) {
@@ -110,8 +112,7 @@ void TimeOrderedDiagram::FindDenominators() {
             const bool upward = (final > initial);
             if (IsLineVirtual(il, lines)) {     // Treat external lines separately
                 ++virtual_crossings;
-                if (upward) virtual_up += line.GetName();
-                else        virtual_down += line.GetName();
+                crossing_balance += upward ? 1 : -1;
             }
             else if (upward) {
                 denom_up += line.GetName();
@@ -124,28 +125,50 @@ void TimeOrderedDiagram::FindDenominators() {
         sort(denom_down.begin(), denom_down.end());
         sort(denom_up.begin(), denom_up.end());
 
+        const bool balanced_external_pair =
+            virtual_crossings == 2 && crossing_balance == 0 &&
+            GetExternalSignature() == vector<int>({1, 1});
+        if (virtual_crossings > 1 && !balanced_external_pair) {
+            is_valid = false; // Other multiple-crossing cuts have no denominator rule.
+            energy_denominators.clear();
+            denominator_sign = 1;
+            return;
+        }
+
         string denominator;
-        if (!virtual_up.empty() || !virtual_down.empty()) {
-            // Delta is an energy difference; indexed epsilon below is its reciprocal.
-            denominator = (!virtual_up.empty() && virtual_down.empty())
-                ? "\\omega" : "-\\omega";
+
+        if (crossing_balance != 0) {
+            is_dynamical = true;
+
+            // 1 / (sigma*omega + Delta + i*eta) equals
+            // sigma / (omega + sigma*Delta + i*sigma*eta).
+            // The self-energy time direction opposes the virtual line direction.
+            const int sigma = -crossing_balance;
+            const bool sigma_plus = (sigma == 1);
+            const string sigma_char = sigma_plus ? "+" : "-";
+
+            denominator_sign *= sigma;
+
             if (!denom_down.empty() || !denom_up.empty()) {
-                denominator += " - \\Delta";
+                denominator = "\\Delta";
                 if (!denom_down.empty()) denominator += "^{" + denom_down + "}";
                 if (!denom_up.empty())   denominator += "_{" + denom_up   + "}";
             }
-            denominator = "(" + denominator + " - i\\eta)^{-1}";
+            denominator = "\\omega" + (denominator.empty() ? "" : " " + sigma_char + " " + denominator)
+                + " " + sigma_char + " i\\eta";
+            denominator = "(" + denominator + ")^{-1}";
+
         }
         else if (!denom_down.empty() || !denom_up.empty()) {
             denominator += "\\epsilon";
             if (!denom_down.empty()) denominator += "^{" + denom_down + "}";
             if (!denom_up.empty())   denominator += "_{" + denom_up   + "}";
         }
-        if (!denominator.empty()) energy_denominators.push_back(denominator);
-        tot_virt_crossing += virtual_crossings;
-    }
 
-    is_dynamical = (tot_virt_crossing>0);
+        if (!denominator.empty()) {
+            energy_denominators.push_back(denominator);
+        }
+    }
 
 }
 
@@ -195,7 +218,10 @@ bool TimeOrderedDiagram::CheckIsValidDiagram() {
 
 string TimeOrderedDiagram::FindDiagramLatexExpression(bool show_ext) const {
     if (!is_valid) { return "";}
-    return AssembleWickLatexExpression(show_ext);
+    // The external (1,1) insertion contributes one self-energy phase.
+    const int self_energy_phase =
+        GetExternalSignature() == vector<int>({1, 1}) ? -1 : 1;
+    return AssembleWickLatexExpression(show_ext, self_energy_phase * denominator_sign);
 }
 
 bool TimeOrderedDiagram::IsLineVirtual(int line_num, const vector<Line> &lines) const {
@@ -275,15 +301,6 @@ bool TimeOrderedDiagram::FindIfSelfConjugate(const IntMat& mat) const {
 }
 
 
-// TODO HERE Still to implement
-bool TimeOrderedDiagram::IsFeynmanType() const {
-    int sk_num = this->skeleton_structure.size();
-    for (int i=1; i<sk_num; ++i) {
-        if (skeleton_structure[i]<skeleton_structure[0]) return false;
-    }
-    return true;
-}
-
 bool TimeOrderedDiagram::IsConjugateToDiag(const TimeOrderedDiagram& other) {
     
     auto other_mat = other.GetAdjacencyMatrix();
@@ -310,8 +327,105 @@ bool TimeOrderedDiagram::IsConjugateToDiag(const TimeOrderedDiagram& other) {
 void TimeOrderedDiagram::InitNull() {
     Diagram::InitNull();
     is_dynamical = false;
+    denominator_sign = 1;
     equiv_class = -1;
     feynman_class = -1;
+}
+
+vector<vector<int>> TimeOrderedDiagram::GenerateFeynmanOrders() const {
+    std::map<string, vector<int>> vertex_groups;
+    const int external = GetVirtualVertexPosition();
+    const int nvertices = GetNumberOfVertices();
+
+    // Only vertices from the same group may exchange places.
+    for (int i=0; i<nvertices; ++i) {
+        if (i == external) continue;
+        vertex_groups[vertices[i]->GetName()].push_back(i);
+    }
+
+    vector<vector<int>> orders(1);
+    for (const auto& group : vertex_groups) {
+        const auto& indices = group.second;
+        vector<vector<int>> extended;
+        vector<int> permutation = indices;
+        do {
+            for (const auto& order : orders) {
+                vector<int> next = order;
+                next.insert(next.end(), permutation.begin(), permutation.end());
+                extended.push_back(next);
+            }
+        } while (std::next_permutation(permutation.begin(), permutation.end()));
+        orders = std::move(extended);
+    }
+    if (HasVirtualVertex()) {
+        for (auto& order : orders) order.push_back(external);
+    }
+    return orders;
+}
+
+IntMat TimeOrderedDiagram::FindSpanningFeynmanDiagram(
+    const vector<vector<int>>& orders/*={}*/
+) const {
+    vector<vector<int>> generated_orders;
+    const vector<vector<int>>* effective_orders = &orders;
+    if (orders.empty()) {
+        generated_orders = GenerateFeynmanOrders();
+        effective_orders = &generated_orders;
+    }
+
+    vector<int> best;
+    for (const auto& order : *effective_orders) {
+        vector<int> key;
+        key.reserve(order.size() * order.size());
+        for (int row : order) {
+            for (int column : order) {
+                key.push_back(adjacency_matrix(row, column));
+            }
+        }
+        if (best.empty() || key < best) best = std::move(key);
+    }
+
+    const int nvertices = GetNumberOfVertices();
+    IntMat topology(nvertices, nvertices);
+    for (int row = 0; row < nvertices; ++row) {
+        for (int column = 0; column < nvertices; ++column) {
+            topology(row, column) = best[row * nvertices + column];
+        }
+    }
+    return topology;
+}
+
+// Determine the time direction (upward/retarded: +1; downward: -1, 0 otherwise) of a self-energy diagram
+vector<int> TimeOrderedDiagram::FindTimeDirection() const {
+
+    vector<int> time_dirs;
+    if (!HasVirtualVertex()) return {0};
+    //if (!IsDynamical()) return {0};
+    // TOOD HERE Not sure it generalizes to two-body propagator.
+
+    int nvertices = vertices.size();
+    int ext = this->GetVirtualVertexPosition();
+    int start=-1, end=-1;
+
+    // Construct path i->Ext->f.
+    for (int cc=0; cc<nvertices; ++cc) {
+        if (cc==pos_virtual_vertex) continue;
+        if ( adjacency_matrix(cc, pos_virtual_vertex)>0 ) start = cc;
+        if ( adjacency_matrix(pos_virtual_vertex, cc)>0 ) end = cc;
+    }
+
+    // Example: \Sigma_{pq}
+    //    p   --\
+    //    |      \
+    //    ^      E          Forward diagram. p->E->q. Here, p (initial) > q (final).
+    //    |      /
+    //    q   --/
+
+    if      (start>end) time_dirs.push_back(1);
+    else if (start<end) time_dirs.push_back(-1);
+    else time_dirs.push_back(0);
+
+    return time_dirs;
 }
 
 
@@ -334,8 +448,8 @@ void TimeOrderedDiagramManager::SortDiagrams() {
     sort(diagrams.begin(), diagrams.end(), 
         [](const auto& left, const auto& right) {
 
-        const auto left_ordered = std::static_pointer_cast<TimeOrderedDiagram>(left);
-        const auto right_ordered = std::static_pointer_cast<TimeOrderedDiagram>(right);
+        const auto left_ordered = CastToTImeOrdered(left);
+        const auto right_ordered = CastToTImeOrdered(right);
         if (left_ordered->GetFeynmanClass() != right_ordered->GetFeynmanClass()) {
             return left_ordered->GetFeynmanClass() < right_ordered->GetFeynmanClass();
         }
@@ -347,13 +461,13 @@ void TimeOrderedDiagramManager::Build(
     bool only_connected/*=true*/,
     bool allow_self_loop/*=false*/
     ) {
-    n_eqv_classes = 0;
-    n_feynman_classes = 0;
+    
     DiagramManager::Build(only_connected, allow_self_loop);
+
     if (this->HasExternalVertex()) {
         if (!diagrams.empty()) n_feynman_classes = FindSpanningFeynmanDiagrams();
         this->SortDiagrams();
-        cout << "Feynman classes " << n_feynman_classes << endl;
+        // cout << "Feynman classes " << n_feynman_classes << endl;
     }
     else {
         n_eqv_classes = FindEquivalentTimeOrderedDiagrams();
@@ -362,63 +476,34 @@ void TimeOrderedDiagramManager::Build(
 
 int TimeOrderedDiagramManager::FindSpanningFeynmanDiagrams() {
 
-    std::map<string, vector<int>> vertex_groups;
-    const int external = diagrams.front()->GetVirtualVertexPosition();
     const int nvertices= vertices.size();
-    
-    // Form goups of equivalent internal vertices (eg, all 2-body interactions go together).
-    for (int i=0; i<nvertices; ++i) {
-        if (i == external) continue;
-        vertex_groups[vertices[i]->GetName()].push_back(i);
-    }
-
-    // Combine all permutations within each group; the external vertex
-    // stays fixed at the end of every order.
-    // For example, for a third-order diagram, "orders" will contain the 6
-    // permutations of the three equivalent vertices.
-    vector<vector<int>> orders(1);
-    for (const auto& group : vertex_groups) {
-        const auto& indices = group.second;
-        vector<vector<int>> extended;
-        vector<int> permutation = indices;
-        do {
-            for (const auto& order : orders) {
-                vector<int> next = order;
-                next.insert(next.end(), permutation.begin(), permutation.end());
-                extended.push_back(next);
-            }
-        } while (
-            std::next_permutation(permutation.begin(), permutation.end())
-        );
-        orders = std::move(extended);
-    }
-    for (auto& order : orders) order.push_back(external);
+    const auto orders = CastToTImeOrdered(diagrams.front())->GenerateFeynmanOrders();
 
     // A Feynman topology forgets time. Thus, we iterate over diagrams and
     // for each diagram identify a key by properly flattening the adjacency matrix.
     std::map< vector<int>, vector<shared_ptr<TimeOrderedDiagram>> > classes;
     for (const auto& diagram : diagrams) {
-        auto ordered = std::static_pointer_cast<TimeOrderedDiagram>(diagram);
-        const IntMat matrix = ordered->GetAdjacencyMatrix();
-        vector<int> best;
-        
-        // Iterating over all permutations, we 'unpack' the Feynman 
-        // topology from the time ordering of the diagram.
-        for (const auto& order : orders) {
-            vector<int> key;
-            key.reserve(order.size() * order.size());
-            for (int row : order) {
-                for (int column : order) {
-                    key.push_back(matrix(row, column));
-                }
+        auto ordered = CastToTImeOrdered(diagram);
+        const IntMat topology = ordered->FindSpanningFeynmanDiagram(orders);
+        vector<int> key;
+        key.reserve(nvertices * nvertices);
+        for (int row = 0; row < nvertices; ++row) {
+            for (int column = 0; column < nvertices; ++column) {
+                key.push_back(topology(row, column));
             }
-            if (best.empty() || key < best) best = std::move(key);
         }
-        classes[best].push_back(ordered);
+        classes[key].push_back(ordered);
     }
 
     int class_id = 0;
     for (const auto& group : classes) {
+        IntMat topology(nvertices, nvertices);
+        for (int row = 0; row < nvertices; ++row) {
+            for (int column = 0; column < nvertices; ++column) {
+                topology(row, column) = group.first[row * nvertices + column];
+            }
+        }
+        feynman_topologies.emplace(class_id, std::move(topology));
         for (const auto& diagram : group.second) {
             diagram->SetFeynmanClass(class_id);
         }
@@ -433,14 +518,14 @@ int TimeOrderedDiagramManager::FindEquivalentTimeOrderedDiagrams() {
     int nclass = 0;
 
     for (int i=0; i<ndiags; ++i) {
-        shared_ptr<TimeOrderedDiagram> diag_i = std::static_pointer_cast<TimeOrderedDiagram>(diagrams[i]);
+        shared_ptr<TimeOrderedDiagram> diag_i = CastToTImeOrdered(diagrams[i]);
         if (-1!=diag_i->GetEquivClass()) continue;
         if (diag_i->HasEmptyExpression()) continue;
 
         diag_i->SetEquivClass(nclass);
 
         for (int j=i+1; j<ndiags; ++j) {
-            shared_ptr<TimeOrderedDiagram> diag_j = std::static_pointer_cast<TimeOrderedDiagram>(diagrams[j]);
+            shared_ptr<TimeOrderedDiagram> diag_j = CastToTImeOrdered(diagrams[j]);
             if (-1!=diag_j->GetEquivClass()) continue;
             if (diag_j->HasEmptyExpression()) continue;
 
@@ -451,4 +536,32 @@ int TimeOrderedDiagramManager::FindEquivalentTimeOrderedDiagrams() {
 
     return nclass;
 
+}
+
+string TimeOrderedDiagramManager::GetLatexExpressions(bool show_ext) const {
+    if (feynman_topologies.empty()) {
+        return DiagramManager::GetLatexExpressions(show_ext);
+    }
+    ostringstream tmp;
+    for (const auto& [class_id, topology] : feynman_topologies) {
+        //tmp << "Feynman class " << class_id << endl;
+        //topology.print(tmp);
+        for (const auto& dd: diagrams) {
+            const auto &diag = this->CastToTImeOrdered(dd);
+            if (!diag->CanGenerateLatexExpr()) continue;
+            if (diag->GetFeynmanClass()!=class_id) continue;
+            string tmp_expr = diag->GetDiagramExpression(show_ext);
+            if (tmp_expr.empty()) continue;
+
+            tmp << tmp_expr << "  \\\\ \n";
+        }
+    }
+    return tmp.str();
+}
+
+void TimeOrderedDiagramManager::Cleanup() {
+    DiagramManager::Cleanup();
+    feynman_topologies.clear();
+    n_eqv_classes = 0;
+    n_feynman_classes = 0;
 }

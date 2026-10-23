@@ -203,7 +203,7 @@ bool Diagram::ComputeWickContraction() const {
 
 
 
-string Diagram::AssembleWickLatexExpression(bool show_external) const {
+string Diagram::AssembleWickLatexExpression(bool show_external, int denominator_sign) const {
     if (!wick || !wick->Ready()) {
         return "";
     }
@@ -213,6 +213,9 @@ string Diagram::AssembleWickLatexExpression(bool show_external) const {
         diag_expr, perm_str, sign_expr, unused_external, sum_indices_str,
         show_external
     );
+    if (denominator_sign < 0) {
+        sign_expr = sign_expr.empty() ? "-" : "";
+    }
 
     const string symm_str = GetSymmetryFactorString();
     const size_t eq_pos = diag_expr.find('=');

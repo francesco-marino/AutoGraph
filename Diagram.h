@@ -121,7 +121,7 @@ class Diagram {
 
         // Build the Wick operator strings from vertices and contract them according to the adjacency matrix. 
         bool ComputeWickContraction() const;
-        string AssembleWickLatexExpression(bool show_external) const;
+        string AssembleWickLatexExpression(bool show_external, int denominator_sign = 1) const;
         virtual vector<int> GetWickVertexOrder() const;
 
         // These two methods get overridden in derived classes.
