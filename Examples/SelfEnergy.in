@@ -1,0 +1,39 @@
+// Second-order time-ordered self-energy; use V*V*V for third order.
+
+Vertex {
+    name = V
+    type = (2,2)
+    symbol = v
+    scalar = true
+    Hvertex = true
+}
+
+
+Vertex {
+    name = H2
+    vertices = V*V
+}
+Vertex {
+    name = H3
+    vertices = V*V*V
+}
+
+Vertex {
+    name = Out1
+    type = (1,1)
+    symbol = Sigma
+    external = true
+}
+
+Vertex {
+    name = Out2
+    type = (2,2)
+    symbol = Sigma
+    external = true
+}
+
+Diagram {
+    out = Out1
+    ampl = [H2, H3]
+    time_ordered = true
+}

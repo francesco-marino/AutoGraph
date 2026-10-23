@@ -416,7 +416,7 @@ string TimeOrderedDiagramManager::GetLatexExpressions(bool show_ext) const {
     }
     ostringstream tmp;
     vector<shared_ptr<TimeOrderedDiagram>> emitted;
-    bool debug = true;
+    bool debug = false;
 
     for (const auto& [class_id, topology] : feynman_topologies) {
         vector<string> expressions;
