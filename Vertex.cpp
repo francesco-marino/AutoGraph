@@ -202,21 +202,3 @@ void TestVertices() {
     }
     return;
 }
-
-
-Line::Line(int v_init, int v_final, string name) {
-    this->Init(v_init, v_final, name);
-}
-
-
-void Line::Init(int v_init, int v_final, string name) {
-    this->v_init  = v_init;
-    this->v_final = v_final;
-    this->name = name;
-}
-
-
-string Line::GetString() const {
-    string tmp = name + " : " + std::to_string(v_init) + " -> " + std::to_string(v_final);
-    return tmp; 
-}

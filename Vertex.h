@@ -117,26 +117,4 @@ class Vertex {
 };
 
 
-// Small class to represent a directed line.
-class Line {
-    
-    public:
-        Line(int v_init=-1, int v_final=-1, string name="");
-        
-        int GetInitialVertex() const { return v_init; }
-        int GetFinalVertex() const { return v_final; }
-        
-        void SetName(string name) { this->name = name; }
-        string GetName() const { return name; }
-
-        string GetString() const;
-
-    private:
-        int v_init, v_final;
-        string name;
-        void Init(int v_init, int v_final, string name="");
-};
-
-
-
 void TestVertices();

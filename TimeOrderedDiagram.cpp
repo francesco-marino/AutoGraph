@@ -79,51 +79,15 @@ void TimeOrderedDiagram::FindDenominators() {
     denominator_sign = 1;
     is_dynamical = false;
 
-    vector<int> internal_vertices;
-    for (int i = 0; i < GetNumberOfVertices(); ++i) {   // Prepare internal vertices
-        if (!vertices[i]->IsVirtual()) internal_vertices.push_back(i);
-    }
-    if (internal_vertices.size() < 2) return;
+    const vector<WickCut>& cuts = wick->GetDenominatorCuts();
 
-    const vector<Line> lines = wick->GetLines();
-
-    // The algorithm works as follows. We draw imaginary horizontal lines
-    // between pairs of consecutive vertices and search for lines that go through the horizontal cuts.
+    // Wick has already collected the lines crossing each internal-vertex cut.
     // Ordinary cuts use reciprocal epsilon; virtual-line cuts use energy Delta.
-    for (int cut = 0; cut + 1 < internal_vertices.size(); ++cut) {
-
-        // Each cut follows an internal vertex; cut indices exclude virtual vertices.
-        const int cut_position = internal_vertices[cut];
-        string denom_up, denom_down;
-        int virtual_crossings = 0;
-        int crossing_balance = 0;
-
-        // Iterate over all lines.
-        for (int il = 0; il < lines.size(); ++il) {
-            const Line& line = lines[il];
-            const int initial = line.GetInitialVertex();
-            const int final   = line.GetFinalVertex();
-
-            // Example: particle line with initial=1, final=4. Then the line will contribute to
-            // denoms 1, 2 and 3.
-            if (std::min(initial, final) > cut_position ||
-                std::max(initial, final) <= cut_position) continue;
-
-            const bool upward = (final > initial);
-            if (IsLineVirtual(il, lines)) {     // Treat external lines separately
-                ++virtual_crossings;
-                crossing_balance += upward ? 1 : -1;
-            }
-            else if (upward) {
-                denom_up += line.GetName();
-            }
-            else {
-                denom_down += line.GetName();
-            }
-        }
-
-        sort(denom_down.begin(), denom_down.end());
-        sort(denom_up.begin(), denom_up.end());
+    for (const WickCut& cut : cuts) {
+        const string& denom_up = cut.particles;
+        const string& denom_down = cut.holes;
+        const int virtual_crossings = cut.external_crossings;
+        const int crossing_balance = cut.external_flow;
 
         const bool balanced_external_pair =
             virtual_crossings == 2 && crossing_balance == 0 &&
@@ -223,15 +187,6 @@ string TimeOrderedDiagram::FindDiagramLatexExpression(bool show_ext) const {
         GetExternalSignature() == vector<int>({1, 1}) ? -1 : 1;
     return AssembleWickLatexExpression(show_ext, self_energy_phase * denominator_sign);
 }
-
-bool TimeOrderedDiagram::IsLineVirtual(int line_num, const vector<Line> &lines) const {
-    if (!HasVirtualVertex()) return false;
-    Line line = lines[line_num];
-    int ni = line.GetInitialVertex();
-    int nf = line.GetFinalVertex();
-    return ( vertices[ni]->IsVirtual() || vertices[nf]->IsVirtual() );
-}
-
 
 bool TimeOrderedDiagram::IsDynamical() const {
     return is_dynamical;

@@ -40,7 +40,6 @@ class TimeOrderedDiagram : public Diagram {
         void PostProcess() override;
 
         void FindDenominators();
-        bool IsLineVirtual(int line_num, const vector<Line> &lines) const;
         bool IsDynamical() const;
 
         void FindSkeletonStructure();

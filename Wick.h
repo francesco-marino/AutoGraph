@@ -12,7 +12,6 @@ using std::vector;
 
 typedef arma::Mat<int> IntMat;
 
-class Line;
 class Vertex;
 
 enum class PermutationFormat { Latex, Amc };
@@ -194,7 +193,6 @@ class Wick {
         void AddOperatorString(MbOperator& op_string) { clusters.push_back(make_shared<MbOperator>(op_string)); }
         void AddOperatorString(shared_ptr<MbOperator> op_string_ptr) { clusters.push_back(op_string_ptr); }
 
-        vector<Line> GetLines() const;
         void SetDiagramType(string diag_type) {this->diag_type = diag_type; }
         const vector<WickCut>& GetDenominatorCuts() const { return denominator_cuts; }
         const vector<string>& GetEnergyDenominators() const { return energy_denominators; }
