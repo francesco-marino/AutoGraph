@@ -170,6 +170,13 @@ class MbOperator {
 };
 
 
+struct WickCut {
+    string holes;
+    string particles;
+    int external_crossings = 0;
+    int external_flow = 0;
+};
+
 class Wick {
     // Represents a Wick contraction of operators in a diagram
     // We specify a string of already labeled operators.
@@ -188,6 +195,10 @@ class Wick {
         void AddOperatorString(shared_ptr<MbOperator> op_string_ptr) { clusters.push_back(op_string_ptr); }
 
         vector<Line> GetLines() const;
+        void SetDiagramType(string diag_type) {this->diag_type = diag_type; }
+        const vector<WickCut>& GetDenominatorCuts() const { return denominator_cuts; }
+        const vector<string>& GetEnergyDenominators() const { return energy_denominators; }
+        int GetDenominatorSign() const { return denominator_sign; }
 
         string GetContractionString(bool show_external=false) const;
         void GetDiagramStrings(
@@ -238,6 +249,10 @@ class Wick {
         int sign;
         bool contracted;
         shared_ptr<MbOperator> external_cluster;
+        string diag_type = "Generic";
+        vector<WickCut> denominator_cuts;
+        vector<string> energy_denominators;
+        int denominator_sign = 1;
 
         void PrepareForContraction();
         bool HasHamiltonianCluster() const;
@@ -245,13 +260,7 @@ class Wick {
         void FindExternalCluster();
         bool HasExternalFixedSignature();
 
-        void Init() {
-            sign = 1;
-            clusters.clear();
-            flattened_ops.clear();
-            external_cluster.reset();
-            contracted = false;
-        }
+        void Init();
 
         void ContractPair(
             FieldOp& op1, 
@@ -263,6 +272,7 @@ class Wick {
         bool CanMatch(const FieldOp& op1, const FieldOp& op2) const;
         void SortIndices();
         bool CheckAdjacencyMatrix(const IntMat& adj_matrix) const;
+        bool IsTimeOrdered() const;
 
         string GetString() const;
         string GetSignString() const;
@@ -273,6 +283,7 @@ class Wick {
         );
         
         vector<int> CountVertices() const;
+        void FindDenominators();
 
     private:
         

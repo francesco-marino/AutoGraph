@@ -67,7 +67,7 @@ class Diagram {
         vector<int> GetSkeletonStructure() const { return skeleton_structure; }
         bool HasEmptyExpression() const;
 
-        void SetDiagramType(const string& diag_type) { this->diag_type = diag_type; }
+        void SetDiagramType(const string& diag_type);
         string GetDiagramType() const { return diag_type; }
 
         void SetIdentifier(int id) { this->identifier = id; }

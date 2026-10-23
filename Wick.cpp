@@ -552,6 +552,11 @@ string Wick::GetString() const {
     return oss.str();
 }
 
+
+bool Wick::IsTimeOrdered() const {
+    return ("TimeOrdered"==diag_type);
+}
+
 void Wick::PrepareForContraction() {
 
     int op_num = 0;
@@ -571,7 +576,8 @@ void Wick::PrepareForContraction() {
     for (int ic=0; ic<clusters.size(); ++ic) {
         auto &ops = clusters[ic]->GetOperators();
         for (auto& op : ops) {
-            op->SetClusterNum(ic);       // Assign cluster number to the operator
+            // Cluster numbers index both the insertion order and adjacency matrix.
+            op->SetClusterNum(ic);
             op->SetContracted(false);    // Reset contracted status
             op->SetOpNum(op_num++);      // Assign operator number for debugging
             flattened_ops.push_back(op);
@@ -598,6 +604,17 @@ bool Wick::HasExternalCluster() const {
         }
     }
     return false;
+}
+
+void Wick::Init() {
+    sign = 1;
+    clusters.clear();
+    flattened_ops.clear();
+    external_cluster.reset();
+    contracted = false;
+    denominator_cuts.clear();
+    energy_denominators.clear();
+    denominator_sign = 1;
 }
 
 
@@ -679,9 +696,9 @@ bool Wick::Contract(const IntMat& adj_matrix) {
     }
 
     this->sign = sign;  // Store the final sign of the contraction
-
     this->SortIndices();  // Sort the operators within each cluster after contraction
-
+    if (IsTimeOrdered()) this->FindDenominators();
+    this->contracted = true;
 
     if (debug) {
         cout << "Fully contracted? : " << (IsFullyContracted() ? "Yes" : "No") << endl;
@@ -694,8 +711,66 @@ bool Wick::Contract(const IntMat& adj_matrix) {
         cout << GetString() << endl;
     }
 
-    this->contracted = true;
     return true;
+}
+
+
+// Find energy denominators in a time-ordered diagram.
+void Wick::FindDenominators() {
+    denominator_cuts.clear();
+    energy_denominators.clear();
+    denominator_sign = 1;
+
+    vector<int> internal_vertices;
+    for (int ic = 0; ic < static_cast<int>(clusters.size()); ++ic) {
+        if (!clusters[ic]->IsExternal()) internal_vertices.push_back(ic);
+    }
+    if (internal_vertices.size() < 2) return;
+    denominator_cuts.resize(internal_vertices.size() - 1);
+
+    // Each contracted pair has one creation operator. Its cluster is the
+    // initial endpoint of the directed line.
+    for (const auto& creation : flattened_ops) {
+        if (!creation->IsCreation() || !creation->IsContracted()) continue;
+        const int partner_index = creation->GetContractionPartner();
+        if (partner_index < 0 ||
+            partner_index >= static_cast<int>(flattened_ops.size())) {
+            throw std::logic_error("Invalid Wick contraction partner.");
+        }
+        const auto& annihilation = flattened_ops[partner_index];
+        const int initial = creation->GetClusterNum();
+        const int final = annihilation->GetClusterNum();
+        const int flow = (final > initial) ? 1 : -1;
+        const bool external = creation->IsExternal() || annihilation->IsExternal();
+
+        for (int cut = 0; cut < static_cast<int>(denominator_cuts.size()); ++cut) {
+            const int position = internal_vertices[cut];
+            if (std::min(initial, final) > position ||
+                std::max(initial, final) <= position) continue;
+
+            WickCut& record = denominator_cuts[cut];
+            if (external) {
+                ++record.external_crossings;
+                record.external_flow += flow;
+            }
+            else if (flow > 0) record.particles += creation->GetName();
+            else record.holes += creation->GetName();
+        }
+    }
+
+    for (auto& record : denominator_cuts) {
+        sort(record.holes.begin(), record.holes.end());
+        sort(record.particles.begin(), record.particles.end());
+        if (record.external_crossings == 1) {
+            denominator_sign *= -record.external_flow;
+        }
+
+        string denominator = "\\epsilon";
+        if (!record.holes.empty()) denominator += "^{" + record.holes + "}";
+        if (!record.particles.empty()) denominator += "_{" + record.particles + "}";
+        energy_denominators.push_back(denominator);
+        cout << denominator << endl; // Keep the cut diagnostic output.
+    }
 }
 
 

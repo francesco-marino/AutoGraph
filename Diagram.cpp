@@ -55,6 +55,11 @@ void Diagram::SetVertices(const vector<Vertex>& vertices_in) {
     }
 }
 
+void Diagram::SetDiagramType(const string& diag_type) {
+    this->diag_type = diag_type;
+    this->wick->SetDiagramType(diag_type);
+}
+
 // Replace one vertex with an independent copy; call Build/PostProcess to
 // refresh adjacency-dependent state after replacement.
 void Diagram::ReplaceVertex(int i, shared_ptr<Vertex> new_vert) {
@@ -230,9 +235,12 @@ string Diagram::AssembleWickLatexExpression(bool show_external, int denominator_
     diag_expr.insert(insertion_pos, sign_expr + " ");
     diag_expr.insert(insertion_pos, " ");
 
-    if (energy_denominators.size()>0) {
+    const vector<string>& denominators =
+        GetDiagramType() == "TimeOrdered" && !HasVirtualVertex()
+            ? wick->GetEnergyDenominators() : energy_denominators;
+    if (!denominators.empty()) {
         string denoms_str = "";
-        for (const auto& dd: energy_denominators) denoms_str += dd + " ";
+        for (const auto& dd: denominators) denoms_str += dd + " ";
         diag_expr += denoms_str;
     }
 
