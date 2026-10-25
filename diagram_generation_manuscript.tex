@@ -81,7 +81,7 @@
 \textbf{Licensing provisions:} MIT \\
 \textbf{Programming language:} C++ \\
 %\textbf{Dependencies:} \placeholder{required libraries and versions}\\
-\noindent\textbf{Required additional packages:} Armadillo, an MPI implementation. \\
+\noindent\textbf{Required additional packages:} \CODEX{Armadillo and BLAS/LAPACK libraries.} \\
 %\textbf{Operating systems:} \placeholder{tested platforms}\\
 %\textbf{Documentation:} \placeholder{documentation URL}\\
 \textbf{Nature of problem:}
@@ -143,6 +143,24 @@ Wrt.~$\ket{\Phi_0}$, we can partition the Hilbert space into hole and particle s
 \FM{Finish, bu also stress that first part of the algorithm is purely topological.
 Say something about coupled cluster.
 }
+
+\subsection{\CODEX{Time-ordered MBPT and self-energy diagrams}}
+\label{sec:time-ordered-theory}
+
+\CODEX{For the time-ordered calculations considered here, the Hamiltonian is partitioned as $H=H_0+V$, with a diagonal one-body $H_0$ and normal-ordered interaction vertices $V$. A cut between successive interaction vertices identifies the particle--hole intermediate state. For a retained cut $C$, let}
+\begin{equation}
+\label{eq:time-ordered-cut-energy}
+  \Delta_C = \sum_{h\in C}\epsilon_h-\sum_{p\in C}\epsilon_p ,
+\end{equation}
+\CODEX{where $h$ and $p$ denote occupied and unoccupied orbitals of the reference, respectively. A closed MBPT energy diagram has no external frequency flow, so each retained cut contributes $1/\Delta_C$. In the generated expressions, the indexed symbol $\epsilon^{h\cdots}_{p\cdots}$ denotes this reciprocal energy difference, rather than a single-particle energy.}
+
+\CODEX{A one-body external vertex produces the time-ordered self-energy contributions. For a cut crossed by one external line, the frequency-dependent factor is}
+\begin{equation}
+\label{eq:self-energy-cut}
+  \frac{\sigma_C}{\omega+\sigma_C\Delta_C+i\sigma_C\eta},
+  \qquad \sigma_C=\pm1,\quad \eta\to0^+ .
+\end{equation}
+\CODEX{The sign $\sigma_C$ specifies the self-energy time direction. AutoGraph prints the reciprocal denominator in Eq.~\eqref{eq:self-energy-cut} and incorporates its numerator sign into the diagram prefactor. A cut with zero external frequency flow instead contributes the static factor $1/\Delta_C$. Wick contractions supply the tensor indices and fermionic sign; the ordered cuts supply the energy factors.}
 
 \subsection{Enumeration of many-body diagrams}
 \label{sec: topologies}
@@ -299,11 +317,11 @@ AutoGraph has been implemented as a C++ program. We have tested it on Linux dist
 \subsection{Installation}
 \label{sec:installation}
 
-AutoGraph uses the \href{https://arma.sourceforge.net/}{Armadillo} C++ linear-algebra library~\cite{Armadillo2019,Armadillo2025} and an MPI C++ compiler wrapper.  The program has been
-tested on Linux. 
-After obtaining the source from \url{https://github.com/francesco-marino/AutoGraph.git}, install the Armadillo development package, as documented in \url{https://arma.sourceforge.net/download.html}, together with the MPI and linear-algebra dependencies selected by the GNU makefile.  
+AutoGraph uses the \href{https://arma.sourceforge.net/}{Armadillo} C++ linear-algebra library~\cite{Armadillo2019,Armadillo2025}. \CODEX{The current build is serial and does not require MPI.} The program has been
+tested on Linux.
+After obtaining the source from \url{https://github.com/francesco-marino/AutoGraph.git}, install the Armadillo development package, as documented in \url{https://arma.sourceforge.net/download.html}, \CODEX{together with OpenBLAS and LAPACK development packages for the GNU build.}
 The directory \texttt{Makefiles} contains two build profiles:
-\texttt{makefile\_GNU} for GNU/OpenMPI Linux systems and
+\texttt{makefile\_GNU} for \CODEX{GNU Linux systems} and
 \texttt{makefile\_intel} for the Intel/MKL environment.
 The GNU profile uses \texttt{ARMADILLO\_INC} and \texttt{ARMADILLO\_LINK}, whereas the Intel profile uses \texttt{ARMADILLO\_HOME}.
 Then, the code can be compiled and executed as follows.
@@ -316,7 +334,7 @@ make -f Makefiles/makefile_GNU
 \end{lstlisting}
 
 For the Intel profile, compile with \texttt{make -f Makefiles/makefile\_intel ARMADILLO\_HOME=/path/to/armadillo}.
-The makefiles record compiler and linker settings for their respective configurations and may need a small local adjustment for a different compiler, MPI installation, or library module.  
+The makefiles record compiler and linker settings for their respective configurations and may need a small local adjustment for \CODEX{a different compiler or library installation.}
 The final command prints the generated expressions
 and the total number of diagrams.  The versioned input \texttt{Examples/CCSD.in} and its corresponding output \texttt{Examples/CCSD.out} provide a reproducible reference calculation.
 
@@ -449,6 +467,36 @@ output; select \texttt{--format=einsum} and redirect that output to save an
 \texttt{opt\_einsum} representation.
 Coupled-cluster diagrams are composed of output (external) vertices (\texttt{out}), a Hamiltonian vertex (\texttt{H}), and the amplitudes (\texttt{ampl}).
 
+\subsection{\CODEX{Time-ordered MBPT and self-energy examples}}
+\label{sec:time-ordered-use}
+
+\CODEX{The complete inputs \texttt{Examples/Mbpt.in} and \texttt{Examples/SelfEnergy.in} generate time-ordered expressions. In each \texttt{Diagram} block, \texttt{time\_ordered = true} selects the ordered-diagram path and its energy denominators. The MBPT energy request in Listing~\ref{lst:mbpt-time-ordered-request} uses \texttt{out = 0}, meaning that no external vertex is present. Its \texttt{H2} through \texttt{H5} operators contain two through five copies of the two-body interaction $V$, respectively.}
+\begin{lstlisting}[language={},caption={Time-ordered two-body MBPT energy request from \texttt{Examples/Mbpt.in}.},label={lst:mbpt-time-ordered-request}]
+Diagram {
+    out = 0
+    ampl = [H2, H3, H4, H5]
+    time_ordered = true
+}
+\end{lstlisting}
+\CODEX{This input emits 883 expressions in total, with the order-by-order counts in Table~\ref{tab:mbpt-time-ordered-counts}.}
+
+\CODEX{For the self-energy, Listing~\ref{lst:self-energy-time-ordered-request} instead declares a one-body external vertex and requests second- and third-order products of $V$. The complete input defines \texttt{H2 = V*V} and \texttt{H3 = V*V*V}.}
+\begin{lstlisting}[language={},caption={External vertex and time-ordered self-energy request from \texttt{Examples/SelfEnergy.in}.},label={lst:self-energy-time-ordered-request}]
+Vertex {
+    name = Out1
+    type = (1,1)
+    symbol = Sigma
+    external = true
+}
+
+Diagram {
+    out = Out1
+    ampl = [H2, H3]
+    time_ordered = true
+}
+\end{lstlisting}
+\CODEX{Run the two examples with \texttt{./Main.exe Examples/Mbpt.in} and \texttt{./Main.exe Examples/SelfEnergy.in}. The self-energy input emits two second-order and 18 third-order expressions. At second order, the two frequency factors have the forms $(\omega-\Delta^{ij}_{a}-i\eta)^{-1}$ and $(\omega+\Delta^{j}_{ab}+i\eta)^{-1}$; the third-order expressions comprise 12 frequency-dependent and six static diagrams.}
+
 \section{Applications}
 
 \subsection{Coupled-cluster equation at high truncation orders}
@@ -489,13 +537,27 @@ Results are reported for Hamiltonians including up to two-body interactions and 
 \end{tabular}
 \end{table}
 
-\subsection{\CODEX{Benchmark of MBPT diagrams through fourth order}}
+\subsection{\CODEX{MBPT diagram counts through fifth order}}
+\label{sec:mbpt-fifth-order-counts}
 
-\CODEX{We benchmarked the two-body MBPT energy diagrams generated from
-\texttt{Examples/Mbpt.in} against the open-source ADG package~\cite{Arthuis2021_adg1},
-using its \href{https://github.com/adgproject/adg/blob/d07b4b79383ffc7b42db748581ecbfc010ec6f3e/adg/mbpt.py}{MBPT generator at a pinned revision}.
-At orders two, three, and four, both programs produce 1, 3, and 39 diagrams, respectively; the fourth-order count also agrees with the \href{https://arxiv.org/abs/2102.05966}{published classification by Wellenhofer et al.}
-After relabeling dummy indices, accounting for antisymmetric tensor-leg permutations, and interpreting AutoGraph's indexed $\epsilon$ as a reciprocal energy difference, each diagram matches ADG in topology, signed prefactor, and ordered cut denominators.}
+\CODEX{Table~\ref{tab:mbpt-time-ordered-counts} gives the raw number $N_{\mathrm{diag}}$ of time-ordered two-body MBPT energy diagrams generated by \texttt{Examples/Mbpt.in} at each order. The counts agree with the normal-ordered two-body entries of Table~I in \href{https://arxiv.org/abs/2603.24532}{Drischler \emph{et al.}, arXiv:2603.24532}~\cite{Drischler:2026vdm}. The total excludes the Hartree--Fock diagram. The cited paper also gives smaller effective evaluation counts $N_{\mathrm{diag}}^{(\mathrm{eff})}$ after combining related contributions; those are distinct from the raw generated counts compared here.}
+\begin{table}[h!]
+\caption{Raw two-body MBPT diagram counts through fifth order. The reference values are $N_{\mathrm{diag}}$ from Table~I of arXiv:2603.24532.}
+\label{tab:mbpt-time-ordered-counts}
+\centering
+\begin{tabular}{lrrrrr}
+\toprule
+MBPT order & 2 & 3 & 4 & 5 & Total \\
+\midrule
+\AutoGraph & 1 & 3 & 39 & 840 & 883 \\
+Reference & 1 & 3 & 39 & 840 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\CODEX{For orders two through four, we also compared the expressions with the open-source ADG package~\cite{Arthuis2021_adg1}, using its \href{https://github.com/adgproject/adg/blob/d07b4b79383ffc7b42db748581ecbfc010ec6f3e/adg/mbpt.py}{MBPT generator at a pinned revision}. After relabeling dummy indices, accounting for antisymmetric tensor-leg permutations, and interpreting AutoGraph's indexed $\epsilon$ as a reciprocal energy difference, all 43 expressions match ADG in topology, signed prefactor, and ordered cut denominators.}
+
+\CODEX{Suggested follow-up: compare the 840 fifth-order expressions term by term with an independent reference; the fifth-order comparison reported here establishes the count only.}
 
 
 \subsection{Angular-momentum-coupled expressions}

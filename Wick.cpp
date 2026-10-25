@@ -15,30 +15,6 @@ using std::vector;
 #include "Vertex.h"
 #include "Wick.h"
 
-void DiagStats::Reset() {
-    directions.clear();
-    omega_denominators = 0;
-}
-
-void DiagStats::AddDenominator(int direction) {
-    directions.push_back(direction);
-    if (direction != 0) ++omega_denominators;
-}
-
-string DiagStats::Print() const {
-    std::ostringstream output;
-    output << "DiagStats: " << (IsDynamic() ? "dynamic" : "static")
-           << "; omega denominators: " << omega_denominators
-           << "; time ordering: ";
-    if (directions.empty()) output << "none";
-    for (size_t i = 0; i < directions.size(); ++i) {
-        if (i > 0) output << " -> ";
-        output << (directions[i] > 0 ? "forward" :
-                   directions[i] < 0 ? "backward" : "static");
-    }
-    return output.str();
-}
-
 
 string FieldOp::GetString() const {
     
@@ -637,7 +613,7 @@ void Wick::Init() {
     contracted = false;
     denominator_cuts.clear();
     energy_denominators.clear();
-    diag_stats.Reset();
+    denominator_directions.clear();
     denominator_sign = 1;
 }
 
@@ -744,7 +720,7 @@ bool Wick::FindDenominators() {
 
     denominator_cuts.clear();
     energy_denominators.clear();
-    diag_stats.Reset();
+    denominator_directions.clear();
     denominator_sign = 1;
 
     vector<int> internal_vertices;
@@ -765,6 +741,7 @@ bool Wick::FindDenominators() {
     // Each contracted pair has one creation operator. Its cluster is the
     // initial endpoint of the directed line.
     for (const auto& creation : flattened_ops) {
+        
         if (!creation->IsCreation() || !creation->IsContracted()) continue;
         const int partner_index = creation->GetContractionPartner();
         const auto& annihilation = flattened_ops[partner_index];
@@ -799,7 +776,7 @@ bool Wick::FindDenominators() {
         if (record.external_crossings > 1 && !balanced_external_pair) {
             denominator_cuts.clear();
             energy_denominators.clear();
-            diag_stats.Reset();
+            denominator_directions.clear();
             denominator_sign = 1;
             return false;
         }
@@ -811,14 +788,14 @@ bool Wick::FindDenominators() {
             const int sigma = -record.external_flow;
             const string sigma_char = sigma > 0 ? "+" : "-";
             denominator_sign *= sigma;
-            diag_stats.AddDenominator(sigma);
+            denominator_directions.push_back(sigma);
             denominator = "\\Delta";
             if (!record.holes.empty()) denominator += "^{" + record.holes + "}";
             if (!record.particles.empty()) denominator += "_{" + record.particles + "}";
             denominator = "(\\omega " + sigma_char + " " + denominator +
                 " " + sigma_char + " i\\eta)^{-1}";
         } else {
-            diag_stats.AddDenominator(0);
+            denominator_directions.push_back(0);
             denominator = "\\epsilon";
             if (!record.holes.empty()) denominator += "^{" + record.holes + "}";
             if (!record.particles.empty()) denominator += "_{" + record.particles + "}";

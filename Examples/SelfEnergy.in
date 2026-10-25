@@ -1,4 +1,4 @@
-// Second-order time-ordered self-energy; use V*V*V for third order.
+// Time-ordered self-energy through third order: H2 and H3 generate 2 and 18 diagrams.
 
 Vertex {
     name = V
