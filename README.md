@@ -1,44 +1,52 @@
+<p align="center">
+  <img src="Logo_AutoGraph.png" alt="AutoGraph handwritten logo with a directed many-body diagram" width="760">
+</p>
+
 # AutoGraph
 
-AutoGraph generates connected many-body diagrams for coupled-cluster
-equations.  It represents operator contractions as directed graphs, enumerates
-the valid connected topologies, and evaluates them with Wick's theorem.  The
-resulting expressions can be written as LaTeX, `opt_einsum`-compatible Python,
-or AMC input.
+AutoGraph generates connected many-body diagrams and their algebraic expressions.
+It enumerates allowed directed graphs from operator vertices, then evaluates their
+contractions with Wick's theorem. The project supports coupled-cluster, many-body
+perturbation theory, and self-energy examples.
 
-The project is intended to make high-order coupled-cluster derivations
-reproducible while leaving numerical solvers independent of the diagram
-generator.  The accompanying paper describes the formalism and algorithms in
-detail.
+AutoGraph writes LaTeX expressions, Python contractions compatible with
+`opt_einsum`, or input for the AMC angular-momentum-coupling code. Its Python
+output is a fragment for a numerical implementation rather than a solver.
 
 ## Build
 
-AutoGraph requires a C++20 MPI compiler, Armadillo, BLAS, and LAPACK.  Adjust
-the Armadillo settings in the chosen makefile if necessary, then build on a
-GNU/OpenMPI system with:
+A C++20 compiler, Armadillo, BLAS, and LAPACK are required. On GNU/Linux or
+WSL, adjust the Armadillo settings in the makefile if needed, then run:
 
 ```bash
 make -f Makefiles/makefile_GNU
 ```
 
-This creates `Main.exe`.
+This builds `Main.exe`.
 
-## Use
+## Quick start
 
-Run an input file with the default LaTeX output:
+Generate the default LaTeX output for the CCSD example:
 
 ```bash
 ./Main.exe Examples/CCSD.in
 ```
 
-Select an output format with `--format=latex`, `--format=einsum`, or
-`--format=amc`:
+Choose a different output format with `--format=latex`, `--format=einsum`,
+or `--format=amc`. For example:
 
 ```bash
 ./Main.exe Examples/CCSD.in --format=einsum
-./Main.exe Examples/Eom_Ccsd.in --format=amc > Examples/Eom_Ccsd.amc
 ```
 
-Use `./Main.exe --help` for the command summary.  Input files define vertices
-and diagram requests; [`Examples`](Examples/) contains CCSD, EOM, and
-angular-momentum-coupled examples.
+Run `./Main.exe --help` for the command summary. Input files define the
+operator vertices and the diagrams to generate.
+
+## Examples and paper
+
+The [Examples](Examples/) folder includes [CCSD](Examples/CCSD.in),
+[time-ordered MBPT](Examples/Mbpt.in), [self-energy](Examples/SelfEnergy.in),
+and [equation-of-motion CC](Examples/Eom_Ccsd.in) inputs. 
+The
+[manuscript](diagram_generation_manuscript.tex) describes the formalism and
+algorithm in detail.

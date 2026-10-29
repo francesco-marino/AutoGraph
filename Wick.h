@@ -266,6 +266,7 @@ class Wick {
         string diag_type = "Generic";
         vector<WickCut> denominator_cuts;
         vector<string> energy_denominators;
+        vector<int> denominator_directions;
         DiagStats diag_stats;
         int denominator_sign = 1;
 
