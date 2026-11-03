@@ -23,8 +23,8 @@ struct AmcTerm {
 };
 
 const vector<string> Particle_inds = {"a", "b", "c", "d", "e", "f", "g", "h", "A", "B", "C", "D", "E", "F", "G", "H"};
-const vector<string> Hole_inds     = {"i", "j", "k", "l", "m", "n", "o", "p", "I", "J", "K", "L", "M", "N", "O", "P"};
-const vector<string> Generic_inds  = {"q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"};
+const vector<string> Hole_inds     = {"i", "j", "k", "l", "m", "n", "o", "I", "J", "K", "L", "M", "N", "O"};
+const vector<string> Generic_inds  = {"p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"};
 
 
 // This module implements Wick's theorem. It is structured in a "hierarchic" way:
@@ -110,10 +110,21 @@ class FieldOp {
 class MbOperator {
 
     public:
-        MbOperator(string name="") : name(name) {}
+        MbOperator(string name="") : name(name), is_external(false), has_fixed_signature(false) {}
 
         MbOperator(string mb_string, string name="", bool external=false);
         MbOperator(string mb_string, shared_ptr<Vertex> vertex);
+        MbOperator(
+            const vector<string>& bra_indices,
+            const vector<string>& ket_indices,
+            string name="",
+            bool external=false
+        );
+        MbOperator(
+            const vector<string>& bra_indices,
+            const vector<string>& ket_indices,
+            shared_ptr<Vertex> vertex
+        );
 
         ~MbOperator() {}
 
@@ -158,7 +169,11 @@ class MbOperator {
 
         shared_ptr<Vertex> vertex; 
 
-        void BuildFromMbString(const string& mb_string, bool external=false);
+        void BuildFromMbString(
+            const vector<string>& bra_indices,
+            const vector<string>& ket_indices,
+            bool external=false
+        );
 
         int FindPermutationSign(const vector<int>& indices) const;
         void GetCreationAndAnnihilationOperators();
@@ -286,6 +301,7 @@ class Wick {
         );
 
         bool CanMatch(const FieldOp& op1, const FieldOp& op2) const;
+        bool CanonicalizeIndices();
         void SortIndices();
         bool CheckAdjacencyMatrix(const IntMat& adj_matrix) const;
         bool IsTimeOrdered() const;

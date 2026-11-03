@@ -8,7 +8,6 @@
 using std::string;
 using std::vector;
 
-vector<string> toCharVector(const string& s);
 bool ProcessMbString(const string& mb_str, vector<string> &bra_str, vector<string> &ket_str, bool isvirtual, bool debug=false);
 
 

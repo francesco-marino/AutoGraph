@@ -10,13 +10,17 @@ using std::string;
 using std::vector;
 
 
-// Convert a vector into an array of characters
-vector<string> toCharVector(const string& s) {
+namespace {
+
+// Tokenize one side of the legacy compact many-body syntax.
+vector<string> TokenizeCompactIndexString(const string& value) {
     vector<string> result;
-    for (char c : s) {
-        result.push_back(string(1, c)); // convert char to string
+    for (char character : value) {
+        result.push_back(string(1, character));
     }
     return result;
+}
+
 }
 
 bool ProcessMbString(
@@ -26,24 +30,27 @@ bool ProcessMbString(
     bool isvirtual,
     bool debug/*=false*/
     ) {
-    // Takes a string as "pp,hh", "p,", or "a,a" as input and seprate into bra and ket, which are processed
+    // Takes a string as "pp,hh", "p,", or "a,a" as input and separate into bra and ket, which are processed
     // as vectors of characters. 
     // "isvirtual" denotes whether the string refers to external indices. In this case, it swaps left and right. 
 
-    int commaPos = mb_str.find(",");
-    if (commaPos<0) return false;
+    const size_t comma_pos = mb_str.find(',');
+    if (comma_pos == string::npos) {
+        bra_str.clear();
+        ket_str.clear();
+        return false;
+    }
 
     // Split into left and right parts
-    string left  = mb_str.substr(0, commaPos);
-    string right = mb_str.substr(commaPos + 1);
+    string left  = mb_str.substr(0, comma_pos);
+    string right = mb_str.substr(comma_pos + 1);
 
     if (isvirtual) { 
         std::swap(left, right); 
     }
 
-    // Convert to vectors and sort
-    vector<string> leftVec  = toCharVector(left);
-    vector<string> rightVec = toCharVector(right);
+    vector<string> leftVec  = TokenizeCompactIndexString(left);
+    vector<string> rightVec = TokenizeCompactIndexString(right);
 
     bra_str = leftVec;
     ket_str = rightVec;

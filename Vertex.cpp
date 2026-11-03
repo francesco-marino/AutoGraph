@@ -24,7 +24,11 @@ void Vertex::CreateFromMbString(const string& mb_str_in) {
 
     this->orig_mb_string = mb_str_in;   // Keep track of the original mb string for reference
 
-    ProcessMbString(mb_str_in, out_sign, in_sign, isvirtual);
+    if (!ProcessMbString(mb_str_in, out_sign, in_sign, isvirtual)) {
+        throw std::invalid_argument(
+            "Invalid many-body signature (expected bra,ket): " + mb_str_in
+        );
+    }
 
     this->Nout = out_sign.size();
     this->Nin  = in_sign.size();

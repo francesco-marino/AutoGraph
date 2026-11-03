@@ -116,14 +116,9 @@ bool Diagram::ComputeWickContraction() const {
         return false;
     }
 
-    std::queue<string> particle_names;
-    std::queue<string> hole_names;
-    std::queue<string> generic_names;
-
-    for (const string& name : Particle_inds) particle_names.push(name);
-    for (const string& name : Hole_inds)     hole_names.push(name);
-    for (const string& name : Generic_inds)  generic_names.push(name);
-    for (const string& name : Particle_inds) generic_names.push(name);
+    int particle_count = 0;
+    int hole_count = 0;
+    int generic_count = 0;
 
     wick->Reset();
 
@@ -139,7 +134,7 @@ bool Diagram::ComputeWickContraction() const {
 
     for (const int index : vertex_order) {
         const auto& vertex = vertices[index];
-        string vertex_string;
+        vector<string> bra_indices, ket_indices;
         vector<string> out_type, in_type;
 
         const int nout = vertex->GetNout();
@@ -147,12 +142,7 @@ bool Diagram::ComputeWickContraction() const {
         for (int counter = 0; counter < nout + nin; ++counter) {
             string type;
             if (!vertex->HasMbSignature()) {
-                if (generic_names.empty()) {
-                    cout << "Error: ran out of generic names." << endl;
-                    return false;
-                }
-                vertex_string += generic_names.front();
-                generic_names.pop();
+                type = "a";
             }
             else {
                 vertex->GetSignature(in_type, out_type);
@@ -163,41 +153,22 @@ bool Diagram::ComputeWickContraction() const {
                     // Flip in/out for external vertices.
                     type = (counter < nin) ? in_type[counter] : out_type[counter - nin];
                 }
-
-                if (type == "p") {
-                    if (particle_names.empty()) {
-                        cout << "Error: ran out of particle names." << endl;
-                        return false;
-                    }
-                    vertex_string += particle_names.front();
-                    particle_names.pop();
-                }
-                else if (type == "h") {
-                    if (hole_names.empty()) {
-                        cout << "Error: ran out of hole names." << endl;
-                        return false;
-                    }
-                    vertex_string += hole_names.front();
-                    hole_names.pop();
-                }
-                else if (type == "a") {
-                    if (generic_names.empty()) {
-                        cout << "Error: ran out of generic names." << endl;
-                        return false;
-                    }
-                    vertex_string += generic_names.front();
-                    generic_names.pop();
-                }
             }
 
-            if (counter == nout - 1 && !vertex->IsVirtual()) vertex_string += ",";
-            if (counter == nin - 1 && vertex->IsVirtual()) vertex_string += ",";
+            string index_name;
+            if (type == "p") index_name = "@p" + std::to_string(particle_count++);
+            else if (type == "h") index_name = "@h" + std::to_string(hole_count++);
+            else if (type == "a") index_name = "@g" + std::to_string(generic_count++);
+            else return false;
+
+            const int bra_count = vertex->IsVirtual() ? nin : nout;
+            if (counter < bra_count) bra_indices.push_back(index_name);
+            else ket_indices.push_back(index_name);
         }
 
-        if (!vertex->IsVirtual() && nout == 0) vertex_string = "," + vertex_string;
-        if ( vertex->IsVirtual() && nin == 0)  vertex_string = "," + vertex_string;
-
-        shared_ptr<MbOperator> mb_op = make_shared<MbOperator>(vertex_string, vertex);
+        shared_ptr<MbOperator> mb_op = make_shared<MbOperator>(
+            bra_indices, ket_indices, vertex
+        );
         wick->AddOperatorString(mb_op);
     }
 

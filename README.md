@@ -47,6 +47,3 @@ operator vertices and the diagrams to generate.
 The [Examples](Examples/) folder includes [CCSD](Examples/CCSD.in),
 [time-ordered MBPT](Examples/Mbpt.in), [self-energy](Examples/SelfEnergy.in),
 and [equation-of-motion CC](Examples/Eom_Ccsd.in) inputs. 
-The
-[manuscript](diagram_generation_manuscript.tex) describes the formalism and
-algorithm in detail.

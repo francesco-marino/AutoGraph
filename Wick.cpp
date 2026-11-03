@@ -12,6 +12,7 @@ using std::make_shared;
 using std::sort, std::find;
 using std::vector;
 
+#include "Parser.h"
 #include "Vertex.h"
 #include "Wick.h"
 
@@ -33,6 +34,9 @@ string FieldOp::GetIndexType() const {
     if ( Particle_inds.end() != find(Particle_inds.begin(), Particle_inds.end(), name) ) return "p";
     if ( Hole_inds.end() != find(Hole_inds.begin(), Hole_inds.end(), name) ) return "h";
     if ( Generic_inds.end() != find(Generic_inds.begin(), Generic_inds.end(), name) ) return "g";
+    if (name.rfind("@p", 0) == 0) return "p";
+    if (name.rfind("@h", 0) == 0) return "h";
+    if (name.rfind("@g", 0) == 0) return "g";
     return "x"; // Unknown type
 }
 
@@ -52,9 +56,15 @@ MbOperator::MbOperator(
     string name/*=""*/, 
     bool external/*=false*/
     ) : 
-        name(name), is_external(external) 
-{ 
-    BuildFromMbString(mb_string, external); 
+        name(name), is_external(external), has_fixed_signature(false)
+{
+    vector<string> bra_indices, ket_indices;
+    if (!ProcessMbString(mb_string, bra_indices, ket_indices, false)) {
+        throw std::invalid_argument(
+            "Invalid many-body operator (expected bra,ket): " + mb_string
+        );
+    }
+    BuildFromMbString(bra_indices, ket_indices, external);
     GetCreationAndAnnihilationOperators();
 }
 
@@ -64,7 +74,38 @@ MbOperator::MbOperator(string mb_string, shared_ptr<Vertex> vertex) :
     name(vertex->GetLatexSymbol()),
     is_external(vertex->IsVirtual()),
     has_fixed_signature(vertex->HasMbSignature() && !vertex->IsHVertex()) {
-    BuildFromMbString(mb_string, is_external);
+    vector<string> bra_indices, ket_indices;
+    if (!ProcessMbString(mb_string, bra_indices, ket_indices, false)) {
+        throw std::invalid_argument(
+            "Invalid many-body operator (expected bra,ket): " + mb_string
+        );
+    }
+    BuildFromMbString(bra_indices, ket_indices, is_external);
+    GetCreationAndAnnihilationOperators();
+}
+
+
+MbOperator::MbOperator(
+    const vector<string>& bra_indices,
+    const vector<string>& ket_indices,
+    string name,
+    bool external
+) : name(name), is_external(external), has_fixed_signature(false) {
+    BuildFromMbString(bra_indices, ket_indices, external);
+    GetCreationAndAnnihilationOperators();
+}
+
+
+MbOperator::MbOperator(
+    const vector<string>& bra_indices,
+    const vector<string>& ket_indices,
+    shared_ptr<Vertex> vertex
+) :
+    vertex(vertex),
+    name(vertex->GetLatexSymbol()),
+    is_external(vertex->IsVirtual()),
+    has_fixed_signature(vertex->HasMbSignature() && !vertex->IsHVertex()) {
+    BuildFromMbString(bra_indices, ket_indices, is_external);
     GetCreationAndAnnihilationOperators();
 }
 
@@ -112,30 +153,20 @@ bool MbOperator::HasMatchingSignature() const {
 
 
 void MbOperator::BuildFromMbString(
-    const string& mb_string, 
+    const vector<string>& bra_indices,
+    const vector<string>& ket_indices,
     bool external
     ) {
-    // The many-body string is something like
-    // "ac,ik" to denote the operator
-    // T = t^{ac}_{ik} c_{a}^{\dagger} c_{c}^{\dagger} c_{k}^{} c_{i}^{}
-    // So first we separate between the bra and ket parts (left and right  of the comma), then we add the operators to the list.
-    // Those on the ket side are annihilation operators and their order must be reversed when added to the list.
+    // Add complete index tokens, reversing the annihilation side as required.
 
-    string bra_part="", ket_part="";
-    size_t comma_pos = mb_string.find(",");
-    if (comma_pos>0)            bra_part = mb_string.substr(0, comma_pos);
-    if (comma_pos<string::npos) ket_part = mb_string.substr(comma_pos + 1);
-  
     if ( !external) {
         // Add bra operators (creation operators)
-        for (char c : bra_part) {
-            string op_name(1, c);
-            AddOperator(op_name, true, true);  // Assuming creation and fermionic
+        for (const string& index : bra_indices) {
+            AddOperator(index, true, true);  // Assuming creation and fermionic
         }
         // Add ket operators (annihilation operators) in reverse order
-        for (auto it = ket_part.rbegin(); it != ket_part.rend(); ++it) {
-            string op_name(1, *it);
-            AddOperator(op_name, false, true);  // Assuming annihilation and fermionic
+        for (auto it = ket_indices.rbegin(); it != ket_indices.rend(); ++it) {
+            AddOperator(*it, false, true);  // Assuming annihilation and fermionic
         }
     }
     else {
@@ -143,13 +174,11 @@ void MbOperator::BuildFromMbString(
         // {i^\dagger j^\dagger ba } 
         // Here, the ket part is already sorted in the correct order but is interpreted as creation operators.
         // The bra part is added in reverse order to the list and as annihilation operators.
-        for (char c : ket_part) {
-            string op_name(1, c);
-            AddOperator(op_name, true, true);  // Assuming creation and fermionic
+        for (const string& index : ket_indices) {
+            AddOperator(index, true, true);  // Assuming creation and fermionic
         }
-        for (auto it = bra_part.rbegin(); it != bra_part.rend(); ++it) {
-            string op_name(1, *it);
-            AddOperator(op_name, false, true);  // Assuming annihilation and fermionic
+        for (auto it = bra_indices.rbegin(); it != bra_indices.rend(); ++it) {
+            AddOperator(*it, false, true);  // Assuming annihilation and fermionic
         }
     }
 
@@ -695,6 +724,8 @@ bool Wick::Contract(const IntMat& adj_matrix) {
         }
     }
 
+    if (!this->CanonicalizeIndices()) return false;
+
     this->sign = sign;  // Store the final sign of the contraction
     this->SortIndices();  // Sort the operators within each cluster after contraction
     if (IsTimeOrdered() && !this->FindDenominators()) return false;
@@ -711,6 +742,78 @@ bool Wick::Contract(const IntMat& adj_matrix) {
         cout << GetString() << endl;
     }
 
+    return true;
+}
+
+
+// Rename complete contraction lines before character-based output processing.
+bool Wick::CanonicalizeIndices() {
+    vector<string> line_names(flattened_ops.size());
+    size_t particle_count = 0;
+    size_t hole_count = 0;
+    size_t generic_count = 0;
+
+    auto line_key = [](const shared_ptr<FieldOp>& op) {
+        if (!op->IsContracted()) return op->GetOpNum();
+        return std::min(op->GetOpNum(), op->GetContractionPartner());
+    };
+
+    auto assign_line = [&](const shared_ptr<FieldOp>& op) {
+        const int key = line_key(op);
+        if (key < 0 || key >= static_cast<int>(line_names.size())) return false;
+        if (!line_names[key].empty()) return true;
+
+        const vector<string>* names = nullptr;
+        size_t* count = nullptr;
+        const string type = op->GetIndexType();
+        if (type == "p") {
+            names = &Particle_inds;
+            count = &particle_count;
+        }
+        else if (type == "h") {
+            names = &Hole_inds;
+            count = &hole_count;
+        }
+        else if (type == "g") {
+            names = &Generic_inds;
+            count = &generic_count;
+        }
+        else {
+            cout << "Error: cannot canonicalize unknown index type." << endl;
+            return false;
+        }
+
+        if (*count >= names->size()) {
+            cout << "Error: ran out of canonical "
+                 << (type == "p" ? "particle" : type == "h" ? "hole" : "generic")
+                 << " indices." << endl;
+            return false;
+        }
+        line_names[key] = (*names)[(*count)++];
+        return true;
+    };
+
+    // External indices are named in the same bra/ket order used for output.
+    for (const auto& cluster : clusters) {
+        if (!cluster->IsExternal()) continue;
+        const auto& ops = cluster->GetOperators();
+        for (auto it = ops.rbegin(); it != ops.rend(); ++it) {
+            if (!(*it)->IsCreation() && !assign_line(*it)) return false;
+        }
+        for (const auto& op : ops) {
+            if (op->IsCreation() && !assign_line(op)) return false;
+        }
+    }
+
+    for (const auto& op : flattened_ops) {
+        if (!assign_line(op)) return false;
+    }
+
+    // Assignment is delayed until every line has a canonical name.
+    for (const auto& op : flattened_ops) {
+        const int key = line_key(op);
+        op->SetName(line_names[key]);
+    }
     return true;
 }
 
