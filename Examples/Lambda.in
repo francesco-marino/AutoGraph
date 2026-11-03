@@ -82,13 +82,24 @@ Vertex {
 }
 
 Vertex {
+    name = OutSdt
+    vertices = [S, D, T]
+}
+
+
+Vertex {
     name = LambdaSd
     vertices = [0, L1, L2]
 }
 
+Vertex {
+    name = LambdaSdt
+    vertices = [0, L1, L2, L3]
+}
 
 Diagram {
-    out = OutSd
+    out = OutSdt
     H = Ham2b
-    ampl = LambdaSd
+    ampl = LambdaSdt
+    include_disconnected = true
 }
