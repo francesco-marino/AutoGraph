@@ -1,0 +1,30 @@
+Reading input from file: Examples/Eom_Ccsd.in
+S^{a}_{i} =  \sum_{b}  h^{a}_{b} r^{b}_{i}   \\ 
+S^{a}_{i} = - \sum_{j}  h^{j}_{i} r^{a}_{j}   \\ 
+S^{a}_{i} =  \sum_{bj}  h^{j}_{b} r^{ab}_{ij}   \\ 
+S^{a}_{i} = - \sum_{bj}  h^{aj}_{bi} r^{b}_{j}   \\ 
+S^{a}_{i} =  \frac{1}{2} \sum_{bcj}  h^{aj}_{bc} r^{bc}_{ij}   \\ 
+S^{a}_{i} =  \frac{1}{2} \sum_{bjk}  h^{jk}_{bi} r^{ab}_{jk}   \\ 
+D^{ab}_{ij} =  P(ab) \sum_{c}  h^{b}_{c} r^{ac}_{ij}   \\ 
+D^{ab}_{ij} =  P(ij) \sum_{k}  h^{k}_{i} r^{ab}_{jk}   \\ 
+D^{ab}_{ij} = - P(ij) \sum_{c}  h^{ab}_{ci} r^{c}_{j}   \\ 
+D^{ab}_{ij} =  P(ab) \sum_{k}  h^{bk}_{ij} r^{a}_{k}   \\ 
+D^{ab}_{ij} =  \frac{1}{2} \sum_{cd}  h^{ab}_{cd} r^{cd}_{ij}   \\ 
+D^{ab}_{ij} =  P(ij) P(ab) \sum_{ck}  h^{bk}_{ci} r^{ac}_{jk}   \\ 
+D^{ab}_{ij} =  \frac{1}{2} \sum_{kl}  h^{kl}_{ij} r^{ab}_{kl}   \\ 
+l^{i}_{a} =  \sum_{j}  h^{i}_{j} l^{j}_{a}   \\ 
+l^{i}_{a} = - \sum_{b}  h^{b}_{a} l^{i}_{b}   \\ 
+l^{i}_{a} =  \sum_{bj}  h^{b}_{j} l^{ij}_{ab}   \\ 
+l^{i}_{a} = - \sum_{bj}  h^{bi}_{aj} l^{j}_{b}   \\ 
+l^{i}_{a} = - \frac{1}{2} \sum_{bjk}  h^{bi}_{jk} l^{jk}_{ab}   \\ 
+l^{i}_{a} = - \frac{1}{2} \sum_{bcj}  h^{bc}_{aj} l^{ij}_{bc}   \\ 
+l^{ij}_{ab} =  P(ij) \sum_{k}  h^{j}_{k} l^{ik}_{ab}   \\ 
+l^{ij}_{ab} =  P(ab) \sum_{c}  h^{c}_{a} l^{ij}_{bc}   \\ 
+l^{ij}_{ab} =  P(ab) \sum_{k}  h^{ij}_{ak} l^{k}_{b}   \\ 
+l^{ij}_{ab} = - P(ij) \sum_{c}  h^{cj}_{ab} l^{i}_{c}   \\ 
+l^{ij}_{ab} =  \frac{1}{2} \sum_{kl}  h^{ij}_{kl} l^{kl}_{ab}   \\ 
+l^{ij}_{ab} =  P(ab) P(ij) \sum_{ck}  h^{cj}_{ak} l^{ik}_{bc}   \\ 
+l^{ij}_{ab} =  \frac{1}{2} \sum_{cd}  h^{cd}_{ab} l^{ij}_{cd}   \\ 
+Total number of diagrams generated: 26
+
+Time = 0.000407566 s

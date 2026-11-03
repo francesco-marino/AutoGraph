@@ -32,6 +32,6 @@ Vertex {
 // Two-body MBPT energy diagrams through fifth order (1 + 3 + 39 + 840 = 883).
 Diagram {
     out = 0
-    ampl = [H2, H3, H4, H5, H6]
+    ampl = [H2, H3, H4, H5]
     time_ordered = true
 }

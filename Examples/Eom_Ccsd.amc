@@ -61,30 +61,30 @@ declare DL {
 DL_ijab = -P(i/j) * sum_c(V_cjab * L1_ic)
     + 1/2 * sum_cd(V_cdab * L2_ijcd)
     + 1/2 * sum_kl(V_ijkl * L2_klab)
-    + P(a/b) * P(i/j) * sum_cl(V_cjal * L2_ilbc)
+    + P(a/b) * P(i/j) * sum_ck(V_cjak * L2_ikbc)
     + P(a/b) * sum_c(F_ca * L2_ijbc)
     + P(a/b) * sum_k(V_ijak * L1_kb)
-    + P(i/j) * sum_l(F_jl * L2_ilab);
+    + P(i/j) * sum_k(F_jk * L2_ikab);
 
 D_abij = -P(i/j) * sum_c(V_abci * R1_cj)
     + 1/2 * sum_cd(V_abcd * R2_cdij)
     + 1/2 * sum_kl(V_klij * R2_abkl)
-    + P(a/b) * sum_d(F_bd * R2_adij)
+    + P(a/b) * sum_c(F_bc * R2_acij)
     + P(a/b) * sum_k(V_bkij * R1_ak)
-    + P(i/j) * P(a/b) * sum_dk(V_bkdi * R2_adjk)
+    + P(i/j) * P(a/b) * sum_ck(V_bkci * R2_acjk)
     + P(i/j) * sum_k(F_ki * R2_abjk);
 
-SL_ia = -1/2 * sum_bck(V_bcak * L2_ikbc)
+SL_ia = -1/2 * sum_bcj(V_bcaj * L2_ijbc)
     - 1/2 * sum_bjk(V_bijk * L2_jkab)
     - sum_b(F_ba * L1_ib)
     - sum_bj(V_biaj * L1_jb)
-    + sum_bk(F_bk * L2_ikab)
+    + sum_bj(F_bj * L2_ijab)
     + sum_j(F_ij * L1_ja);
 
 S_ai = -sum_bj(V_ajbi * R1_bj)
     - sum_j(F_ji * R1_aj)
     + 1/2 * sum_bcj(V_ajbc * R2_bcij)
-    + 1/2 * sum_cjk(V_jkci * R2_acjk)
+    + 1/2 * sum_bjk(V_jkbi * R2_abjk)
     + sum_b(F_ab * R1_bi)
-    + sum_cj(F_jc * R2_acij);
+    + sum_bj(F_jb * R2_abij);
 
