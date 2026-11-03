@@ -8,16 +8,16 @@ OutR^{a}_{ijk} = - P(jk|i) \sum_{l}  f^{l}_{i} r^{a}_{jkl}   \\
 OutR^{a}_{ijk} =  P(ij|k) \sum_{l}  v^{al}_{ij} r_{kl}   \\ 
 OutR^{a}_{ijk} = - P(jk|i) \sum_{bl}  v^{al}_{bi} r^{b}_{jkl}   \\ 
 OutR^{a}_{ijk} =  \frac{1}{2} P(ij|k) \sum_{lm}  v^{lm}_{ij} r^{a}_{klm}   \\ 
-OutL^{ij} =  P(ij) \sum_{l}  f^{j}_{l} l^{il}   \\ 
-OutL^{ij} =  \sum_{am}  f^{a}_{m} l^{ijm}_{a}   \\ 
+OutL^{ij} =  P(ij) \sum_{k}  f^{j}_{k} l^{ik}   \\ 
+OutL^{ij} =  \sum_{ak}  f^{a}_{k} l^{ijk}_{a}   \\ 
 OutL^{ij} =  \frac{1}{2} \sum_{kl}  v^{ij}_{kl} l^{kl}   \\ 
-OutL^{ij} = - \frac{1}{2} P(ij) \sum_{alm}  v^{aj}_{lm} l^{ilm}_{a}   \\ 
+OutL^{ij} = - \frac{1}{2} P(ij) \sum_{akl}  v^{aj}_{kl} l^{ikl}_{a}   \\ 
 OutL^{ijk}_{a} =  P(ij|k)  f^{k}_{a} l^{ij}   \\ 
-OutL^{ijk}_{a} =  P(ij|k) \sum_{n}  f^{k}_{n} l^{ijn}_{a}   \\ 
+OutL^{ijk}_{a} =  P(ij|k) \sum_{l}  f^{k}_{l} l^{ijl}_{a}   \\ 
 OutL^{ijk}_{a} = - \sum_{b}  f^{b}_{a} l^{ijk}_{b}   \\ 
-OutL^{ijk}_{a} = - P(jk|i) \sum_{m}  v^{jk}_{am} l^{im}   \\ 
-OutL^{ijk}_{a} =  \frac{1}{2} P(jk|i) \sum_{mn}  v^{jk}_{mn} l^{imn}_{a}   \\ 
-OutL^{ijk}_{a} = - P(ij|k) \sum_{bn}  v^{bk}_{an} l^{ijn}_{b}   \\ 
+OutL^{ijk}_{a} = - P(jk|i) \sum_{l}  v^{jk}_{al} l^{il}   \\ 
+OutL^{ijk}_{a} =  \frac{1}{2} P(jk|i) \sum_{lm}  v^{jk}_{lm} l^{ilm}_{a}   \\ 
+OutL^{ijk}_{a} = - P(ij|k) \sum_{bl}  v^{bk}_{al} l^{ijl}_{b}   \\ 
 Total number of diagrams generated: 19
 
-Time = 0.000515023 s
+Time = 0.000520233 s

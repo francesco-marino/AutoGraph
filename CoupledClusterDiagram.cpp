@@ -299,6 +299,21 @@ bool CoupledClusterDiagramManager::CheckVertices() const {
 
     if (n_hamiltonian!=1 || n_external>1) return false;
 
+    const string hamiltonian_signature =
+        hamiltonian->GetName() + ":" + hamiltonian->GetOrigMbString();
+    if (
+        hamiltonian->HasMbSignature() &&
+        std::find(
+            warned_hamiltonian_signatures.begin(),
+            warned_hamiltonian_signatures.end(),
+            hamiltonian_signature
+        ) == warned_hamiltonian_signatures.end()
+    ) {
+        std::cout << "Warning! Safer to declare Hamiltonian vertex with (Nout,Nin) signature."
+                  << std::endl;
+        warned_hamiltonian_signatures.push_back(hamiltonian_signature);
+    }
+
     // The max. excitation level of the Hamiltonian is given by the number of legs divided by 2
     const int hamiltonian_excitation = (hamiltonian->GetNin() + hamiltonian->GetNout()) / 2;
     const int external_excitation = (1==n_external) ? std::abs(external->GetExcitationLevel()) : 0;

@@ -185,21 +185,18 @@ bool TimeOrderedDiagram::IsConjugateToDiag(const TimeOrderedDiagram& other) {
     auto other_mat = other.GetAdjacencyMatrix();
     int n = other_mat.n_cols;
     if (adjacency_matrix.n_cols!=n) return false;
-    if (this->FindIfSelfConjugate() || other.FindIfSelfConjugate() ) return false;    // The two diagrams must not be self-conjugate
+    if (this->GetSelfConjugate() || other.GetSelfConjugate() ) return false;    // The two diagrams must not be self-conjugate
 
-    bool tmp = true;
     for (int i=0; i<n; ++i) {
-        if (!tmp) break;
         int ip = n - i - 1;
         for (int j=0; j<n; ++j) {
             int jp = n - j - 1;
             if ( adjacency_matrix(i,j)!=other_mat(jp,ip) ) {
-                tmp = false;
-                break;
+                return false;
             }
         }
     }    
-    return tmp;
+    return true;
 }
 
 
@@ -207,6 +204,7 @@ void TimeOrderedDiagram::InitNull() {
     Diagram::InitNull();
     equiv_class = -1;
     feynman_class = -1;
+    self_conjugate = false;
 }
 
 vector<vector<int>> TimeOrderedDiagram::GenerateFeynmanOrders() const {
@@ -313,7 +311,7 @@ void TimeOrderedDiagramManager::Build(
         // cout << "Feynman classes " << n_feynman_classes << endl;
     }
     else {
-        n_eqv_classes = FindEquivalentTimeOrderedDiagrams();
+        // n_eqv_classes = FindEquivalentTimeOrderedDiagrams();
     }
 }
 
@@ -355,24 +353,40 @@ int TimeOrderedDiagramManager::FindSpanningFeynmanDiagrams() {
     return class_id;
 }
 
+
+// Find equivalent diagrams connected by a time-reversal operation.
+// TODO HERE Presently, VERY slow!
 int TimeOrderedDiagramManager::FindEquivalentTimeOrderedDiagrams() {
 
     const int ndiags = diagrams.size();
-    int nclass = 0;
-
-    for (int i=0; i<ndiags; ++i) {
+    vector<int> non_self_con;
+    
+    for (int i=0; i<ndiags; ++i) {  // Precompute which diagrams are self-conjugate.
         shared_ptr<TimeOrderedDiagram> diag_i = CastToTImeOrdered(diagrams[i]);
-        if (-1!=diag_i->GetEquivClass()) continue;
+        diag_i->SetSelfConjugate( diag_i->FindIfSelfConjugate() );
+    }
+
+    int nclass = 0;
+    for (int i=0; i<ndiags; ++i) {
+
+        shared_ptr<TimeOrderedDiagram> diag_i = CastToTImeOrdered(diagrams[i]);
+        if (-1!=diag_i->GetEquivClass())  continue;
         if (diag_i->HasEmptyExpression()) continue;
 
+        //cout << "Diag " << i << endl;
         diag_i->SetEquivClass(nclass);
+        if (diag_i->GetSelfConjugate()) continue;
 
         for (int j=i+1; j<ndiags; ++j) {
             shared_ptr<TimeOrderedDiagram> diag_j = CastToTImeOrdered(diagrams[j]);
-            if (-1!=diag_j->GetEquivClass()) continue;
-            if (diag_j->HasEmptyExpression()) continue;
+            if (-1!=diag_j->GetEquivClass())   continue;
+            if (diag_j->HasEmptyExpression())  continue;
+            if (diag_j->GetSelfConjugate()) continue;
 
-            if (diag_i->IsConjugateToDiag(*diag_j)) diag_j->SetEquivClass(nclass);
+            if (diag_i->IsConjugateToDiag(*diag_j)) {
+                diag_j->SetEquivClass(nclass);
+                break;
+            }
         }
         ++nclass;
     }

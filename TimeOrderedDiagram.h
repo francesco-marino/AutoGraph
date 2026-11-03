@@ -22,14 +22,20 @@ class TimeOrderedDiagram : public Diagram {
 
         void SetEquivClass(int cl) { equiv_class = cl; }
         int GetEquivClass() const { return equiv_class; }
+
         void SetFeynmanClass(int cl) { feynman_class = cl; }
         int GetFeynmanClass() const { return feynman_class; }
+
+        void SetSelfConjugate(bool val) { self_conjugate = val; }
+        bool GetSelfConjugate() const { return self_conjugate; }
+
         const DiagStats& GetDiagStats() const { return wick->GetDiagStats(); }
 
     protected:
 
         int equiv_class;
         int feynman_class;
+        bool self_conjugate;
 
         bool CheckIsValidDiagram() override;
         string FindDiagramLatexExpression(bool show_ext=true) const override;

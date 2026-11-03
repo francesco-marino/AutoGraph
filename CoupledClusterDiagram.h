@@ -77,4 +77,7 @@ class CoupledClusterDiagramManager : public DiagramManager {
 
         bool CanVerticesConnect(int i, int j) const override;
         bool CheckVertices() const override;
+
+    private:
+        mutable vector<string> warned_hamiltonian_signatures;
 };

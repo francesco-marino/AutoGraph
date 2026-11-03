@@ -1,0 +1,99 @@
+// Bogoliubov CCSD equations.
+// See Signoracci et al., Phys. Rev. C 91, 064320 (2015).
+
+Vertex {
+    name = Omega40
+    type = (4,0)
+    symbol = \Omega
+    Hvertex = true
+}
+Vertex {
+    name = Omega31
+    type = (3,1)
+    symbol = \Omega
+    Hvertex = true
+}
+Vertex {
+    name = Omega22
+    type = (2,2)
+    symbol = \Omega
+    Hvertex = true
+}
+Vertex {
+    name = Omega13
+    type = (1,3)
+    symbol = \Omega
+    Hvertex = true
+}
+Vertex {
+    name = Omega04
+    type = (0,4)
+    symbol = \Omega
+    Hvertex = true
+}
+Vertex {
+    name = Omega_2b
+    vertices = [Omega40, Omega13, Omega22, Omega31, Omega04]
+}
+
+
+Vertex {
+    name = Omega20
+    type = (2,0)
+    symbol = \Omega
+    Hvertex = true
+}
+Vertex {
+    name = Omega11
+    type = (1,1)
+    symbol = \Omega
+    Hvertex = true
+}
+Vertex {
+    name = Omega02
+    type = (0,2)
+    symbol = \Omega
+    Hvertex = true
+}
+Vertex {
+    name = Omega_1b
+    vertices = [Omega20, Omega11, Omega02]
+}
+
+
+Vertex {
+    name = T1
+    type = aa,
+    symbol = t
+}
+Vertex {
+    name = T2
+    type = aaaa,
+    symbol = t
+}
+
+Vertex {
+    name = Out1
+    type = aa,
+    symbol = S
+    external = true
+}
+Vertex {
+    name = Out2
+    type = aaaa,
+    symbol = D
+    external = true
+}
+
+ExponentialOperator {
+    name = Bccsd
+    vertices = [T1, T2]
+}
+
+Diagram {
+    out  = [0, Out1, Out2]
+    H    = [Omega_1b, Omega_2b]
+    ampl = Bccsd
+    include_disconnected = false
+}
+
