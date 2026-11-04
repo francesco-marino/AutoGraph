@@ -146,64 +146,9 @@ void TimeOrderedDiagram::FindSkeletonStructure() {
 }
 
 
-bool TimeOrderedDiagram::FindIfSelfConjugate() const {
-    return FindIfSelfConjugate(this->adjacency_matrix);
-}
-
-
-bool TimeOrderedDiagram::FindIfSelfConjugate(const IntMat& mat) const {
-    // A MBPT diagram is either self-conjugate or has a conjugate diagram.
-    // The conjugation operation consists (Bartlett&Shavitt) in:
-    // 1. time-reversal : permute the vertices upside down; followed by
-    // 2. particle-hole inversion : invert lines direction.
-    // (1) corresponds to the vertex transformation  i' = n - i + 1   (if i starts from 1).
-    // E.g. if n=2: 1'=2, 2'=1. If n=3:   1'=3, 2'=2, 3'=1.
-    // (2) is simply a transposition.
-    // Compare a_{j'i'} directly with A.
-
-    bool tmp = true;
-    int n = mat.n_cols;
-
-    for (int i=0; i<n; ++i) {
-        if (!tmp) break;
-        int ip = n - i - 1;
-        for (int j=0; j<n; ++j) {
-            int jp = n - j - 1;
-            if (mat(jp,ip)!=mat(i,j)) {
-                tmp = false;
-                break;
-            }
-        }
-    }
-    return tmp;
-}
-
-
-bool TimeOrderedDiagram::IsConjugateToDiag(const TimeOrderedDiagram& other) {
-    
-    auto other_mat = other.GetAdjacencyMatrix();
-    int n = other_mat.n_cols;
-    if (adjacency_matrix.n_cols!=n) return false;
-    if (this->GetSelfConjugate() || other.GetSelfConjugate() ) return false;    // The two diagrams must not be self-conjugate
-
-    for (int i=0; i<n; ++i) {
-        int ip = n - i - 1;
-        for (int j=0; j<n; ++j) {
-            int jp = n - j - 1;
-            if ( adjacency_matrix(i,j)!=other_mat(jp,ip) ) {
-                return false;
-            }
-        }
-    }    
-    return true;
-}
-
-
 void TimeOrderedDiagram::InitNull() {
     Diagram::InitNull();
-    equiv_class = -1;
     feynman_class = -1;
-    self_conjugate = false;
 }
 
 vector<vector<int>> TimeOrderedDiagram::GenerateFeynmanOrders() const {
@@ -309,9 +254,6 @@ void TimeOrderedDiagramManager::Build(
         this->SortDiagrams();
         // cout << "Feynman classes " << n_feynman_classes << endl;
     }
-    else {
-        // n_eqv_classes = FindEquivalentTimeOrderedDiagrams();
-    }
 }
 
 int TimeOrderedDiagramManager::FindSpanningFeynmanDiagrams() {
@@ -352,47 +294,6 @@ int TimeOrderedDiagramManager::FindSpanningFeynmanDiagrams() {
     return class_id;
 }
 
-
-/** Find equivalent diagrams connected by time reversal. */
-// TODO HERE Presently, VERY slow!
-int TimeOrderedDiagramManager::FindEquivalentTimeOrderedDiagrams() {
-
-    const int ndiags = diagrams.size();
-    vector<int> non_self_con;
-    
-    for (int i=0; i<ndiags; ++i) {  // Precompute which diagrams are self-conjugate.
-        shared_ptr<TimeOrderedDiagram> diag_i = CastToTImeOrdered(diagrams[i]);
-        diag_i->SetSelfConjugate( diag_i->FindIfSelfConjugate() );
-    }
-
-    int nclass = 0;
-    for (int i=0; i<ndiags; ++i) {
-
-        shared_ptr<TimeOrderedDiagram> diag_i = CastToTImeOrdered(diagrams[i]);
-        if (-1!=diag_i->GetEquivClass())  continue;
-        if (diag_i->HasEmptyExpression()) continue;
-
-        //cout << "Diag " << i << endl;
-        diag_i->SetEquivClass(nclass);
-        if (diag_i->GetSelfConjugate()) continue;
-
-        for (int j=i+1; j<ndiags; ++j) {
-            shared_ptr<TimeOrderedDiagram> diag_j = CastToTImeOrdered(diagrams[j]);
-            if (-1!=diag_j->GetEquivClass())   continue;
-            if (diag_j->HasEmptyExpression())  continue;
-            if (diag_j->GetSelfConjugate()) continue;
-
-            if (diag_i->IsConjugateToDiag(*diag_j)) {
-                diag_j->SetEquivClass(nclass);
-                break;
-            }
-        }
-        ++nclass;
-    }
-
-    return nclass;
-
-}
 
 string TimeOrderedDiagramManager::FormatDiagramStatistics(
 
@@ -459,6 +360,5 @@ string TimeOrderedDiagramManager::GetLatexExpressions(bool show_ext) const {
 void TimeOrderedDiagramManager::Cleanup() {
     DiagramManager::Cleanup();
     feynman_topologies.clear();
-    n_eqv_classes = 0;
     n_feynman_classes = 0;
 }

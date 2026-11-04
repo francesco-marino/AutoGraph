@@ -48,6 +48,9 @@ and [equation-of-motion CC](Examples/Eom_Ccsd.in) inputs.
 
 ## Documentation
 
+The published documentation is available at
+[autograph.readthedocs.io](https://autograph.readthedocs.io/en/latest/).
+
 The documentation requires Doxygen and the Python packages listed in
 `docs/requirements.txt`. Build it locally with:
 
