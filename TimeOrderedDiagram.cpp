@@ -17,7 +17,7 @@ TimeOrderedDiagram::TimeOrderedDiagram(
 }
 
 
-// Find many-body signature of a vertex within the time-ordered diagram. 
+/** Find the many-body signature of a vertex in the time-ordered diagram. */
 string TimeOrderedDiagram::FindVertexSignature(int i) const {
     
     int nvertices = GetNumberOfVertices();
@@ -70,8 +70,7 @@ void TimeOrderedDiagram::PostProcess() {
 }
 
 
-// Enforce many-body signatures to all vertices.
-// This is required for standard particle/hole diagrams.
+/** Enforce many-body signatures for all vertices in particle/hole diagrams. */
 void TimeOrderedDiagram::BuildSignedVertices() {
     for (int i = 0; i < GetNumberOfVertices(); ++i) {
         const string signature = FindVertexSignature(i);
@@ -158,7 +157,7 @@ bool TimeOrderedDiagram::FindIfSelfConjugate(const IntMat& mat) const {
     // 1. time-reversal : permute the vertices upside down; followed by
     // 2. particle-hole inversion : invert lines direction.
     // (1) corresponds to the vertex transformation  i' = n - i + 1   (if i starts from 1).
-    // E.g. if n=2: 1'=2, 2'=1. If n=3:   1'=3, 2'=2, 3'=1. 
+    // E.g. if n=2: 1'=2, 2'=1. If n=3:   1'=3, 2'=2, 3'=1.
     // (2) is simply a transposition.
     // Compare a_{j'i'} directly with A.
 
@@ -354,7 +353,7 @@ int TimeOrderedDiagramManager::FindSpanningFeynmanDiagrams() {
 }
 
 
-// Find equivalent diagrams connected by a time-reversal operation.
+/** Find equivalent diagrams connected by time reversal. */
 // TODO HERE Presently, VERY slow!
 int TimeOrderedDiagramManager::FindEquivalentTimeOrderedDiagrams() {
 

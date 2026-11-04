@@ -26,11 +26,8 @@ string FieldOp::GetString() const {
     return oss.str();
 }
 
+/** Return `p`, `h`, or `g` according to the operator index name. */
 string FieldOp::GetIndexType() const {
-    // Get the name of the operator and check if it falls in:
-    // Particle_inds -> return "p"
-    // Hole_inds -> "h"
-    // Generic_inds -> "g"
     if ( Particle_inds.end() != find(Particle_inds.begin(), Particle_inds.end(), name) ) return "p";
     if ( Hole_inds.end() != find(Hole_inds.begin(), Hole_inds.end(), name) ) return "h";
     if ( Generic_inds.end() != find(Generic_inds.begin(), Generic_inds.end(), name) ) return "g";
@@ -110,7 +107,7 @@ MbOperator::MbOperator(
 }
 
 
-// Checks that operator indices have the correct many-body signature after contraction.
+/** Check that operator indices have the correct signature after contraction. */
 bool MbOperator::HasMatchingSignature() const {
     
     bool match = true;
@@ -149,16 +146,12 @@ bool MbOperator::HasMatchingSignature() const {
 
     return match;
 }
-
-
-
+/** Add complete index tokens, reversing the annihilation side as required. */
 void MbOperator::BuildFromMbString(
     const vector<string>& bra_indices,
     const vector<string>& ket_indices,
     bool external
     ) {
-    // Add complete index tokens, reversing the annihilation side as required.
-
     if ( !external) {
         // Add bra operators (creation operators)
         for (const string& index : bra_indices) {
@@ -223,7 +216,7 @@ void MbOperator::AddOperator(
     ops.push_back(make_shared<FieldOp>(op));
 }
 
-// List indices of the operator.
+/** List the operator indices. */
 string MbOperator::GetIndicesString() const {
 
     string tmp;
@@ -304,7 +297,7 @@ string MbOperator::GetAmcTensorString() const {
     return vertex ? vertex->GetName() : name;
 }
 
-// Return the Python tensor operand encoded in the selected storage convention.
+/** Return the Python tensor operand in the selected storage convention. */
 string MbOperator::GetEinsumTensorString(const string& storage_convention) const {
 
     (void)storage_convention;
@@ -476,9 +469,8 @@ void MbOperator::GetCreationAndAnnihilationOperators() {
 }
 
 
+/** Find the permutation sign for up to four indices numbered from zero. */
 int MbOperator::FindPermutationSign(const vector<int>& indices) const {
-    // Hard-coded algorithm for finding the permutation sign of a small number of indices (up to 4).
-    // Assume indices are number between 0 and n-1, where n is the size of the vector.
     
     int n = indices.size();
     if (1==n) return 1;  // A single element has a permutation sign of 1
@@ -746,7 +738,7 @@ bool Wick::Contract(const IntMat& adj_matrix) {
 }
 
 
-// Rename complete contraction lines before character-based output processing.
+/** Rename complete contraction lines before character-based output processing. */
 bool Wick::CanonicalizeIndices() {
     vector<string> line_names(flattened_ops.size());
     size_t particle_count = 0;
@@ -818,7 +810,7 @@ bool Wick::CanonicalizeIndices() {
 }
 
 
-// Find energy denominators in a time-ordered diagram.
+/** Find energy denominators in a time-ordered diagram. */
 bool Wick::FindDenominators() {
 
     denominator_cuts.clear();
@@ -910,8 +902,8 @@ bool Wick::FindDenominators() {
 }
 
 
+/** Check whether any row or column of the adjacency matrix sums to zero. */
 bool Wick::CheckAdjacencyMatrix(const IntMat& adj_matrix) const {
-    // Check if any column or row sums to zero
     for (int i=0; i<adj_matrix.n_rows; ++i) {
         int row_sum = arma::sum(adj_matrix.row(i));
         int col_sum = arma::sum(adj_matrix.col(i));
@@ -1328,7 +1320,7 @@ string Wick::WrapEinsumPermutationOperators(
 }
 
 
-// Find external cluster and store it in class member external_cluster
+/** Find the external cluster and store it in `external_cluster`. */
 void Wick::FindExternalCluster() {
     for (auto &cl: clusters) {
         if (cl->IsExternal()) {
@@ -1339,7 +1331,7 @@ void Wick::FindExternalCluster() {
 }
 
 
-// Check if the external vertex (if present) has a well-defined many-body signature.
+/** Check whether the external vertex has a well-defined signature. */
 bool Wick::HasExternalFixedSignature() {
     
     if (!HasExternalCluster()) return true;
@@ -1353,8 +1345,8 @@ string Wick::GetSignString() const {
     return res;
 }
 
+/** Count creation and annihilation operators in each internal cluster. */
 vector<int> Wick::CountVertices() const {
-    // Iterate over internal clusters and count the number of creation and annihilation operators in each cluster.
     vector<int> vertex_counts;
     bool debug = false;
     for (const auto& cluster : clusters) {

@@ -170,9 +170,10 @@ bool Vertex::IsEquivalentTo(const shared_ptr<Vertex>& other) const {
     return IsEquivalentTo(*other);
 }
 
-// A standard CC amplitude object is expected to have only particles on one side and only holes on the other side.
-// This holds for T, Lambda and R/L excitation operators. The Hamiltonian and the external lines are the exception.
-// We also for amplitudes with only "a"'s, eg in Bogoliubov CC.
+/**
+ * Check for a standard CC amplitude with particles and holes on opposite sides,
+ * or for an amplitude containing only `a` indices as in Bogoliubov CC.
+ */
 bool Vertex::IsStandardAmplitude() const {
     if (is_Hvertex) return false;
 

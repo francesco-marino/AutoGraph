@@ -11,8 +11,7 @@ using std::vector;
 bool ProcessMbString(const string& mb_str, vector<string> &bra_str, vector<string> &ket_str, bool isvirtual, bool debug=false);
 
 
-// Define a template function that takes in input a string,
-// and reads a "key = value" pair within that string.
+/** Read a `key = value` pair from an input string. */
 template <typename T>
 T ReadKeyValue(const string &input, const string &key, bool isoptional=false) {
     // Locate the key in the input string

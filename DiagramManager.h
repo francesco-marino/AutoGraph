@@ -27,7 +27,7 @@ class DiagramManager {
         DiagramManager();
         ~DiagramManager();
 
-        /// Build all valid diagrams for the supplied vertices.
+        /** Build all valid diagrams for the supplied vertices. */
         void Build(vector<Vertex> vertices_in, bool only_connected=true);
         virtual void Build(bool only_connected=true, bool allow_self_loop=false);
 
@@ -69,13 +69,13 @@ class DiagramManager {
         vector<vector<int>> GeneratePossibleColumns(int col_num);
         void PushDiagram(const IntMat& mat, bool only_connected);
 
-        // Factory method to create family-specific Diagram instances.
+        /** Create a family-specific diagram instance. */
         virtual shared_ptr<Diagram> CreateDiagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in) const = 0;
 
         void BuildAllowedConnections(bool allow_self_loop);
-        // Check if two vertices can connect to each other
+        /** Check whether two vertices can connect to each other. */
         virtual bool CanVerticesConnect(int i, int j) const = 0;
-        // Check whether the present configuration of vertices is admissible and may produce a non-zero number of diagrams.
+        /** Check whether the vertex configuration may produce diagrams. */
         virtual bool CheckVertices() const = 0;
         virtual void SortDiagrams() {};
 

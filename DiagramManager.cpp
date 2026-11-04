@@ -62,9 +62,10 @@ void DiagramManager::Build(
 }
 
 
-// Lists all possible diagrams. First the adjacency matrices are determined from the 
-// set of vertices. Then a selection procedure for the specific class of diagrams (eg coupled-cluster, mbpt)
-// is performed.
+/**
+ * List all possible diagrams by generating adjacency matrices and selecting
+ * those valid for the requested diagram class.
+ */
 void DiagramManager::EnumerateDiagrams(
     bool only_connected, 
     bool allow_self_loop
@@ -172,7 +173,7 @@ void DiagramManager::EnumerateDiagrams(
     return;
 }
 
-// Constructs a table of vertices that may be connected to each other
+/** Construct a table of vertices that may be connected to each other. */
 void DiagramManager::BuildAllowedConnections(bool allow_self_loop) {
 
     int n = vertices.size();
@@ -208,8 +209,10 @@ void DiagramManager::PushDiagram(const IntMat& mat, bool only_connected) {
 }
 
 
-// Return a list of possible values for a given column.
-// (The constraint imposed by the pivot row is implemented later.)
+/**
+ * Return the possible values for a column; the pivot-row constraint is applied
+ * later.
+ */
 vector< vector<int> > DiagramManager::GeneratePossibleColumns(int col_num) {
     
     int n = vertices.size();
@@ -275,9 +278,8 @@ void DiagramManager::PrintAdjacencyMatrices() const {
     return;
 }
 
+/** Print the adjacency matrix for each diagram. */
 void DiagramManager::PrintMatrices() const {
-
-    // Iterate over diagrams to print their adjacency matrices
     for (int ind=0; ind<diagrams.size(); ++ind) {
         cout << "Matrix " << ind+1 << ":\n";
         diagrams[ind]->PrintMat();
@@ -287,8 +289,8 @@ void DiagramManager::PrintMatrices() const {
     return;
 }
 
+/** Print details of each diagram. */
 void DiagramManager::Print() const {
-    // Print details of each diagram
     if (0==diagrams.size()) {
         cout << "No diagrams to display.\n";
         return;

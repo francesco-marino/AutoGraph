@@ -39,7 +39,7 @@ class Diagram {
 
         virtual bool CanGenerateLatexExpr() const { return false; }
         
-        /// Render this diagram in the requested symbolic representation.
+        /** Render this diagram in the requested symbolic representation. */
         virtual string GetDiagramExpression(bool show_ext=false) const;
         string GetEinsumExpression(const string& storage_convention="NuLattice") const;
         bool GetAmcTerm(AmcTerm& term) const;
@@ -120,7 +120,7 @@ class Diagram {
         virtual string FindOptEinsumExpression(const string& storage_convention) const {return "";};
         bool FindAmcTerm(AmcTerm& term) const;
 
-        // Build the Wick operator strings from vertices and contract them according to the adjacency matrix. 
+        /** Build the Wick operator strings and contract them using the adjacency matrix. */
         bool ComputeWickContraction() const;
         string AssembleWickLatexExpression(bool show_external, int denominator_sign = 1) const;
         virtual vector<int> GetWickVertexOrder() const;

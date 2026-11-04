@@ -27,7 +27,7 @@ const vector<string> Hole_inds     = {"i", "j", "k", "l", "m", "n", "o", "I", "J
 const vector<string> Generic_inds  = {"p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"};
 
 
-/// A creation or annihilation operator participating in a contraction.
+/** A creation or annihilation operator participating in a contraction. */
 class FieldOp {
     
     public:
@@ -102,7 +102,7 @@ class FieldOp {
 
 
 
-/// A many-body operator composed of field operators.
+/** A many-body operator composed of field operators. */
 class MbOperator {
 
     public:
@@ -187,7 +187,7 @@ struct WickCut {
     int external_flow = 0;
 };
 
-/// Summary of energy denominators and their time ordering.
+/** Summary of energy denominators and their time ordering. */
 class DiagStats {
     public:
         void Reset();
@@ -214,7 +214,7 @@ class Wick {
         Wick()  { Init();  }
         ~Wick() { Reset(); }
 
-        /// Contract the previously added operator clusters using `adj_matrix`.
+        /** Contract the previously added operator clusters using `adj_matrix`. */
         bool Contract(const IntMat& adj_matrix);
 
         void AddOperatorString(MbOperator& op_string) { clusters.push_back(make_shared<MbOperator>(op_string)); }

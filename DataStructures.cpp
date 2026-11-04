@@ -11,7 +11,7 @@ using std::endl;
 #include "DataStructures.h"
 
 
-// Generate sequences of integers of the specified length, where sum of elements is equal to 'sum'.
+/** Generate integer sequences of the specified length whose elements sum to `sum`. */
 vector<vector<int>> generate_sequences(
     int length, 
     int sum
@@ -45,10 +45,10 @@ vector<vector<int>> generate_sequences(
 }
 
 
-// Given a list of sequences, return the indeces of those that satisfy the condition 
-// seq[ condInd[i] ] == condValue[i] for all i.
-// For example, if condInd = {0, 2} and condValue = {1, 0}, the function will return the indeces of sequences 
-// where the first element is 1 and the third element is 0.
+/**
+ * Return the indices of sequences satisfying
+ * `seq[condInd[i]] == condValue[i]` for every `i`.
+ */
 vector<int> select_by_condition(
     const vector<vector<int>>& sequences, 
     const vector<int> condInd, 
@@ -75,10 +75,7 @@ vector<int> select_by_condition(
 }
 
 
-//
-// Returns index of element (c,r) of an upper triangular matrix (c>r).
-// Rows and columns have indeces between 0 and N-1, with N being the size of the matrix
-//
+/** Return the index of `(c,r)` in an upper triangular matrix with `c > r`. */
 int IndexUpperTriangular(int r, int c, int N) {
 	if (c<=r) return -1;		// 	c must be greater than r
 	// See https://math.stackexchange.com/questions/646117/how-to-find-a-function-mapping-matrix-indices

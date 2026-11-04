@@ -26,7 +26,7 @@ class ExponentialOperator {
         int GetMaxNumber() const { return max_number; }
         const vector<Vertex>& GetVertices() const { return vertices; }
 
-        /// Return products through `max_order`, including the empty product.
+        /** Return products through `max_order`, including the empty product. */
         vector< vector<Vertex> > GetVertexProducts(int max_order=4) const;
 
     private:
@@ -45,8 +45,6 @@ class ExponentialOperator {
  * virtual vertex.
  */
 class CoupledClusterDiagram : public Diagram {
-    // Represents a Coupled Cluster diagram with specific properties and methods
-
     public:
 
         CoupledClusterDiagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in);
@@ -70,7 +68,7 @@ class CoupledClusterDiagram : public Diagram {
 };
 
 
-/// Generate and format coupled-cluster diagrams.
+/** Generate and format coupled-cluster diagrams. */
 class CoupledClusterDiagramManager : public DiagramManager {
 
     protected:

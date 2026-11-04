@@ -26,7 +26,7 @@ struct DiagramSpecification {
     bool time_ordered = false;
 };
 
-/// Read AutoGraph vertex and diagram specifications from an input file.
+/** Read AutoGraph vertex and diagram specifications from an input file. */
 class ConfigReader {
 
     public:
@@ -35,7 +35,7 @@ class ConfigReader {
         ConfigReader(const string& filename_in) { SetFilename(filename_in); }
         ~ConfigReader() {} 
 
-        /// Parse the configured input file.
+        /** Parse the configured input file. */
         void Read();
         vector<Vertex> GetVertices() const { return vertices; }
         vector<DiagramSpecification> GetDiagramStructs() const { return diagram_structs; }

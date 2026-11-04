@@ -58,8 +58,10 @@ void Diagram::SetDiagramType(const string& diag_type) {
     this->wick->SetDiagramType(diag_type);
 }
 
-// Replace one vertex with an independent copy; call Build/PostProcess to
-// refresh adjacency-dependent state after replacement.
+/**
+ * Replace one vertex with an independent copy; call `Build` or `PostProcess`
+ * to refresh adjacency-dependent state.
+ */
 void Diagram::ReplaceVertex(int i, shared_ptr<Vertex> new_vert) {
     if (!new_vert) {
         throw std::invalid_argument("Replacement vertex cannot be null.");
@@ -84,9 +86,7 @@ void Diagram::Build(const IntMat& mat) {
 }
 
 
-//
-// Build and check if it is connected (+ other optional checks)
-//
+/** Build the diagram and check connectivity and other optional conditions. */
 void Diagram::BuildFromAdjacencyMatrix(const IntMat& mat) {
     adjacency_matrix = mat;
     CheckIsValidDiagram();     // Check vertices satisfy requirements
@@ -219,8 +219,10 @@ string Diagram::AssembleWickLatexExpression(bool show_external, int denominator_
     return diag_expr;
 }
 
-// FM: One can cancel some equivalent amplitudes in the symmetry factor by removing permutation opetaors
-// See Bartlett, 10.2, Fig. 10.1, Rule 10.
+/**
+ * Cancel equivalent amplitudes in the symmetry factor by removing permutation
+ * operators; see Bartlett, 10.2, Fig. 10.1, Rule 10.
+ */
 int Diagram::FindEquivalentAmplitudesFactor() const {
     int factor = 1;
     for (const auto& group : equivalent_vertices) {
@@ -297,12 +299,12 @@ string Diagram::GetSymmetryFactorString() const {
     return (symmetry_factor>1) ? "\\frac{1}{" + std::to_string(symmetry_factor) + "} " : ""; 
 }
 
-// Check if there exists a connection between two vertices.
+/** Check whether two vertices are connected. */
 bool Diagram::AreVerticesConnected(int i, int j) const {
     return adjacency_matrix(i,j) + adjacency_matrix(j,i) > 0;
 }
 
-// Returns (out,in) of the external vertex.
+/** Return `(out,in)` for the external vertex. */
 vector<int> Diagram::GetExternalSignature() const {
     if (!HasVirtualVertex()) return {};
     const auto& ExtVert = vertices[pos_virtual_vertex];
@@ -337,9 +339,10 @@ void Diagram::Cleanup() {
 }
 
 
-// Determines if a diagram is connected, i.e
-// it is possible to reach any vertex from any other vertex by traversing the edges of the diagram.
-// https://networkx.org/documentation/stable/_modules/networkx/algorithms/components/weakly_connected.html#is_weakly_connected
+/**
+ * Determine whether every vertex is reachable by traversing the diagram edges.
+ * See https://networkx.org/documentation/stable/_modules/networkx/algorithms/components/weakly_connected.html#is_weakly_connected.
+ */
 bool Diagram::IsAdjacencyMatrixConnected(const IntMat &adj)  {
     
     int n = adj.n_rows;
@@ -429,7 +432,7 @@ void Diagram::Print() const {
 }
 
 
-// Print the structure of the diagram in terms of vertices and the number of connections between them.
+/** Print the vertices and the number of connections between them. */
 string Diagram::PrintStructure() const{
     string structure = "";
     for (int i=0; i<vertices.size(); ++i) {
@@ -447,8 +450,8 @@ string Diagram::PrintStructure() const{
 }
 
 
+/** Write the adjacency matrix as a readable string. */
 string Diagram::GetAdjacencyMatrixString() const {
-    // Write the adjacency matrix as a string in a readable format.
     // Start and end with {,}.
     // Write line by line, and rows with semicolons.
     string mat_str = "{";
@@ -463,7 +466,7 @@ string Diagram::GetAdjacencyMatrixString() const {
 }
 
 
-// Detect equivalent amplitudes in a coupled-cluster diagram
+/** Detect equivalent amplitudes in a coupled-cluster diagram. */
 vector< vector<int> > Diagram::FindEquivalentAmplitudes() {
     
     vector< vector<int> > groups_eqv;

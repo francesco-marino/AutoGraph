@@ -13,6 +13,8 @@ changing AutoGraph's runtime behavior or public C++ interfaces.
 - Added Doxygen XML generation for the root C++ headers and sources.
 - Promoted existing comments for the main configuration, vertex, diagram,
   manager, and Wick types into compact Doxygen documentation.
+- Standardized class descriptions and converted existing function-level
+  comments across the C++ headers and sources to Doxygen blocks.
 - Added reproducible Python documentation dependencies and local Make targets.
 - Added GitHub Actions validation and Read the Docs configuration.
 - Added documentation build instructions to the project README.

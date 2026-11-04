@@ -10,7 +10,7 @@ using std::string;
 using std::vector;
 
 
-/// An operator vertex with incoming and outgoing many-body lines.
+/** An operator vertex with incoming and outgoing many-body lines. */
 class Vertex {
 
     public:
@@ -54,7 +54,7 @@ class Vertex {
         bool IsEquivalentTo(const Vertex& other) const;
         bool IsEquivalentTo(const shared_ptr<Vertex>& other) const;
 
-        /// Return whether particles and holes occupy opposite sides of an amplitude.
+        /** Return whether particles and holes occupy opposite sides of an amplitude. */
         bool IsStandardAmplitude() const;
 
         string GetLatexSymbol() const { return this->latex_symbol; }
@@ -69,7 +69,7 @@ class Vertex {
         string GetMbString() const { return mb_string; }  
         string GetOrigMbString() const { return orig_mb_string; } 
 
-        /// Return an independent copy with a new many-body signature.
+        /** Return an independent copy with a new many-body signature. */
         shared_ptr<Vertex> SetMbSignature(const string& mb_signature) const;
 
         bool HasMbSignature() const { return (mb_string.size()>0); }

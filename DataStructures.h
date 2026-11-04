@@ -14,7 +14,7 @@ vector<int> select_by_condition(const vector<vector<int>>& sequences, const vect
 int IndexUpperTriangular(int r, int c, int N) ;
 
 
-// Generate the Cartesian product of a vector of vectors
+/** Generate the Cartesian product of a vector of vectors. */
 template <typename T>
 vector<vector<T>> cartesian_product(const vector<vector<T>>& input) {
     vector<vector<T>> result;

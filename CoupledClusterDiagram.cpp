@@ -212,8 +212,10 @@ vector<int> CoupledClusterDiagram::GetWickVertexOrder() const {
 }
 
 
-// Determine the expression of the diagram using Wick's theorem.
-// The contraction pattern is determined by the adjacency matrix.
+/**
+ * Determine the diagram expression using Wick's theorem, with the contraction
+ * pattern specified by the adjacency matrix.
+ */
 string CoupledClusterDiagram::FindDiagramLatexExpression(
     bool show_ext/*=true*/
     ) const 

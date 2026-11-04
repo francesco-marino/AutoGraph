@@ -5,7 +5,7 @@
 #include "Diagram.h"
 #include "DiagramManager.h"
 
-/// Represent a time-ordered topology used by MBPT and self-energy diagrams.
+/** Represent a time-ordered topology used by MBPT and self-energy diagrams. */
 class TimeOrderedDiagram : public Diagram {
 
     public:
@@ -58,7 +58,7 @@ class TimeOrderedDiagram : public Diagram {
 };
 
 
-/// Generate, classify, and format time-ordered diagrams.
+/** Generate, classify, and format time-ordered diagrams. */
 class TimeOrderedDiagramManager : public DiagramManager {
 
     public:

@@ -12,7 +12,7 @@ using std::vector;
 
 namespace {
 
-// Tokenize one side of the legacy compact many-body syntax.
+/** Tokenize one side of the legacy compact many-body syntax. */
 vector<string> TokenizeCompactIndexString(const string& value) {
     vector<string> result;
     for (char character : value) {
@@ -23,6 +23,10 @@ vector<string> TokenizeCompactIndexString(const string& value) {
 
 }
 
+/**
+ * Separate inputs such as `pp,hh`, `p,`, or `a,a` into bra and ket indices.
+ * Virtual indices swap the left and right sides.
+ */
 bool ProcessMbString(
     const string& mb_str, 
     vector<string> &bra_str, 
@@ -30,10 +34,6 @@ bool ProcessMbString(
     bool isvirtual,
     bool debug/*=false*/
     ) {
-    // Takes a string as "pp,hh", "p,", or "a,a" as input and separate into bra and ket, which are processed
-    // as vectors of characters. 
-    // "isvirtual" denotes whether the string refers to external indices. In this case, it swaps left and right. 
-
     const size_t comma_pos = mb_str.find(',');
     if (comma_pos == string::npos) {
         bra_str.clear();
