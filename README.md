@@ -45,3 +45,16 @@ operator vertices and the diagrams to generate.
 The [Examples](Examples/) folder includes [CCSD](Examples/CCSD.in),
 [time-ordered MBPT](Examples/Mbpt.in), [self-energy](Examples/SelfEnergy.in),
 and [equation-of-motion CC](Examples/Eom_Ccsd.in) inputs. 
+
+## Documentation
+
+The documentation requires Doxygen and the Python packages listed in
+`docs/requirements.txt`. Build it locally with:
+
+```bash
+python3 -m pip install -r docs/requirements.txt
+make -C docs html
+```
+
+Open `docs/_build/html/index.html` in a browser. Run `make -C docs clean` to
+remove generated documentation.

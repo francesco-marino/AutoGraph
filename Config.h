@@ -9,7 +9,7 @@
 
 using std::string;
 
-// Command-line settings accepted by the AutoGraph executable.
+/// Command-line settings accepted by the AutoGraph executable.
 struct ProgramOptions {
     string input_filename;
     string format = "latex";
@@ -19,12 +19,14 @@ struct ProgramOptions {
     bool PrintHelp() const;
 };
 
+/// Parsed vertices and options for one requested family of diagrams.
 struct DiagramSpecification {
     vector<Vertex> vertices;
     bool include_disconnected = false;
     bool time_ordered = false;
 };
 
+/// Read AutoGraph vertex and diagram specifications from an input file.
 class ConfigReader {
 
     public:
@@ -33,6 +35,7 @@ class ConfigReader {
         ConfigReader(const string& filename_in) { SetFilename(filename_in); }
         ~ConfigReader() {} 
 
+        /// Parse the configured input file.
         void Read();
         vector<Vertex> GetVertices() const { return vertices; }
         vector<DiagramSpecification> GetDiagramStructs() const { return diagram_structs; }

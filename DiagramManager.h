@@ -14,9 +14,12 @@ using std::string;
 using std::vector; 
 
 
-// Owns the candidate adjacency matrices and the valid Diagram instances for a
-// particular diagram family.  Subclasses provide the family-specific factory
-// and connection rules; callers use the formatters to obtain complete output.
+/**
+ * Own candidate adjacency matrices and valid diagrams for one diagram family.
+ *
+ * Subclasses provide family-specific factories and connection rules; callers
+ * use the formatters to obtain complete output.
+ */
 class DiagramManager {
 
     public:
@@ -24,8 +27,7 @@ class DiagramManager {
         DiagramManager();
         ~DiagramManager();
 
-        // Build all valid diagrams for the supplied vertices.  Implement a new
-        // family by overriding the protected factory and validation hooks.
+        /// Build all valid diagrams for the supplied vertices.
         void Build(vector<Vertex> vertices_in, bool only_connected=true);
         virtual void Build(bool only_connected=true, bool allow_self_loop=false);
 

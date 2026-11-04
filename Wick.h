@@ -27,12 +27,7 @@ const vector<string> Hole_inds     = {"i", "j", "k", "l", "m", "n", "o", "I", "J
 const vector<string> Generic_inds  = {"p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"};
 
 
-// This module implements Wick's theorem. It is structured in a "hierarchic" way:
-// - FieldOp describes a field operator (c/c^dagger).
-// - MbOperator embeds field operators to form a "cluster" or many-body operator.
-// - Wick takes an adjacency matrix and performs the contractions.
-    
-
+/// A creation or annihilation operator participating in a contraction.
 class FieldOp {
     
     public:
@@ -107,6 +102,7 @@ class FieldOp {
 
 
 
+/// A many-body operator composed of field operators.
 class MbOperator {
 
     public:
@@ -191,6 +187,7 @@ struct WickCut {
     int external_flow = 0;
 };
 
+/// Summary of energy denominators and their time ordering.
 class DiagStats {
     public:
         void Reset();
@@ -205,18 +202,19 @@ class DiagStats {
         int omega_denominators = 0;
 };
 
+/**
+ * Perform Wick contractions for the operators associated with a diagram.
+ *
+ * Operator clusters are added first and then contracted according to an
+ * adjacency matrix.
+ */
 class Wick {
-    // Represents a Wick contraction of operators in a diagram
-    // We specify a string of already labeled operators.
-    // For example, 
-    // <\Phi^{a}_{i} | t^{a}_{j} c_a^{\dagger} c_{j} f^{j}_{i} c_{j}^{} |0>
 
     public:
         Wick()  { Init();  }
         ~Wick() { Reset(); }
 
-        // Contract the previously added operator clusters according to adj_matrix.
-        // Call HasMatchingSignature() separately when a compatible diagram is required.
+        /// Contract the previously added operator clusters using `adj_matrix`.
         bool Contract(const IntMat& adj_matrix);
 
         void AddOperatorString(MbOperator& op_string) { clusters.push_back(make_shared<MbOperator>(op_string)); }

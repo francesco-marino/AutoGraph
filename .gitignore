@@ -2,3 +2,4 @@
 *.d
 diagram_generation_manuscript.tex
 test/
+docs/_build/
