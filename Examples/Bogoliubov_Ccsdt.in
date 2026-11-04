@@ -1,4 +1,4 @@
-// Bogoliubov CCSD equations.
+// Bogoliubov CCSDT equations.
 // See Signoracci et al., Phys. Rev. C 91, 064320 (2015).
 
 Vertex {
@@ -71,6 +71,21 @@ Vertex {
     type = aaaa,
     symbol = t
 }
+Vertex {
+    name = T3
+    type = aaaaaa,
+    symbol = t
+}
+Vertex {
+    name = T4
+    type = aaaaaaaa,
+    symbol = t
+}
+Vertex {
+    name = T5
+    type = aaaaaaaaaa,
+    symbol = t
+}
 
 Vertex {
     name = Out1
@@ -84,14 +99,63 @@ Vertex {
     symbol = D
     external = true
 }
+Vertex {
+    name = Out3
+    type = aaaaaa,
+    symbol = T
+    external = true
+}
+Vertex {
+    name = Out4
+    type = aaaaaaaa,
+    symbol = Q
+    external = true
+}
+Vertex {
+    name = Out5
+    type = aaaaaaaaaa,
+    symbol = P
+    external = true
+}
 
 ExponentialOperator {
     name = Bccsd
     vertices = [T1, T2]
 }
+ExponentialOperator {
+    name = Bccsdt
+    vertices = [T1, T2, T3]
+}
+ExponentialOperator {
+    name = Bccsdtq
+    vertices = [T1, T2, T3, T4]
+}
+ExponentialOperator {
+    name = Bccsdtqp
+    vertices = [T1, T2, T3, T4, T5]
+}
+
+
+Vertex {
+    name = Out_ccsd
+    vertices = [0, Out1, Out2]
+}
+Vertex {
+    name = Out_ccsdt
+    vertices = [0, Out1, Out2, Out3]
+}
+Vertex {
+    name = Out_ccsdtq
+    vertices = [0, Out1, Out2, Out3, Out4]
+}
+Vertex {
+    name = Out_ccsdtqp
+    vertices = [0, Out1, Out2, Out3, Out4, Out5]
+}
+
 
 Diagram {
-    out  = [0, Out1, Out2]
+    out  = Out_ccsd
     H    = [Omega_1b, Omega_2b]
     ampl = Bccsd
     include_disconnected = false

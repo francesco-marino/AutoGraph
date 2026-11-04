@@ -9,9 +9,7 @@ It enumerates allowed directed graphs from operator vertices, then evaluates the
 contractions with Wick's theorem. The project supports coupled-cluster, many-body
 perturbation theory, and self-energy examples.
 
-AutoGraph writes LaTeX expressions, Python contractions compatible with
-`opt_einsum`, or input for the AMC angular-momentum-coupling code. Its Python
-output is a fragment for a numerical implementation rather than a solver.
+AutoGraph writes LaTeX expressions, Python contractions compatible with `opt_einsum`, or input for the AMC angular-momentum-coupling code. 
 
 ## Build
 
