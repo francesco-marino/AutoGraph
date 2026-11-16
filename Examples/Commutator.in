@@ -1,0 +1,45 @@
+// Simple test of the Product and Commutator input blocks.
+// A*B of two normal-ordered operators, projected onto a doubles output.
+
+Vertex {
+    name = F
+    type = (1,1)
+    symbol = f
+    Hvertex = true
+}
+
+Vertex {
+    name = V
+    type = (2,2)
+    symbol = v
+    Hvertex = true
+}
+
+Vertex {
+    name = T2
+    type = pp,hh
+    symbol = t
+}
+
+// External doubles output.
+Vertex {
+    name = D
+    type = pp,hh
+    symbol = D
+    external = true
+}
+
+// Commutator [V, T2]: connected terms only (disconnected pieces cancel).
+Commutator {
+    A = V
+    B = T2
+    out = D
+}
+
+// Product V*T2 keeping the disconnected term as well.
+Product {
+    A = V
+    B = T2
+    out = D
+    include_disconnected = true
+}

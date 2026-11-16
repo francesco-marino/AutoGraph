@@ -1,4 +1,5 @@
-#include "Config.h" 
+#include "Config.h"
+#include "Commutator.h"
 #include "Parser.h"
 
 #include <fstream>
@@ -335,6 +336,76 @@ vector<string> ConfigReader::ReadDiagrams() {
 }
 
 
+vector<string> ConfigReader::ReadNamedBlocks(const string& start_str) const {
+    string content = ReadFullFile();
+    vector<string> blocks;
+    size_t pos = 0;
+    while (true) {
+        size_t start_pos = content.find(start_str, pos);
+        if (start_pos == string::npos) break;
+        size_t end_pos = content.find("}", start_pos);
+        if (end_pos == string::npos) {
+            throw std::runtime_error("Malformed config file: missing closing '}' for a '" + start_str + "' block.");
+        }
+
+        string sub = content.substr(start_pos + start_str.length(), end_pos - start_pos - start_str.length());
+        sub.erase(0, sub.find_first_not_of(" \t"));
+        sub.erase(sub.find_last_not_of(" \t") + 1);
+
+        blocks.push_back(sub);
+        pos = end_pos + 1;
+    }
+    return blocks;
+}
+
+vector<string> ConfigReader::ReadProducts() const {
+    return ReadNamedBlocks("Product {");
+}
+
+vector<string> ConfigReader::ReadCommutators() const {
+    return ReadNamedBlocks("Commutator {");
+}
+
+vector<DiagramSpecification> ConfigReader::ReadProductString(const string& product_string) const {
+    const bool include_disconnected = ReadOptionalBool(product_string, "include_disconnected", false);
+    const string a_name   = ReadRawValue(product_string, "A", false);
+    const string b_name   = ReadRawValue(product_string, "B", false);
+    const string out_name = ReadRawValue(product_string, "out", true);
+
+    const auto FindVertex = [&](const string& name) -> const Vertex& {
+        for (const auto& vertex : vertices) {
+            if (vertex.GetName() == name) return vertex;
+        }
+        throw std::runtime_error("Unknown vertex in Product definition: '" + name + "'.");
+    };
+
+    OperatorProduct product(FindVertex(a_name), FindVertex(b_name), include_disconnected);
+    if (!out_name.empty()) {
+        product.SetOutput(FindVertex(out_name));
+    }
+    return product.GetDiagramSpecifications();
+}
+
+vector<DiagramSpecification> ConfigReader::ReadCommutatorString(const string& commutator_string) const {
+    const string a_name   = ReadRawValue(commutator_string, "A", false);
+    const string b_name   = ReadRawValue(commutator_string, "B", false);
+    const string out_name = ReadRawValue(commutator_string, "out", true);
+
+    const auto FindVertex = [&](const string& name) -> const Vertex& {
+        for (const auto& vertex : vertices) {
+            if (vertex.GetName() == name) return vertex;
+        }
+        throw std::runtime_error("Unknown vertex in Commutator definition: '" + name + "'.");
+    };
+
+    Commutator commutator(FindVertex(a_name), FindVertex(b_name));
+    if (!out_name.empty()) {
+        commutator.SetOutput(FindVertex(out_name));
+    }
+    return commutator.GetDiagramSpecifications();
+}
+
+
 void ConfigReader::ReadLegacyOptions() {
     // Legacy CC input compatibility: Options.include_3n is parsed but has no
     // effect. Hamiltonian membership now selects the product expansion limit.
@@ -381,6 +452,16 @@ void ConfigReader::Read() {
     for (const auto& block : diagram_blocks) {
         vector<DiagramSpecification> expanded_diags = ReadDiagramString(block);
         diagram_structs.insert(diagram_structs.end(), expanded_diags.begin(), expanded_diags.end());
+    }
+
+    for (const auto& block : ReadProducts()) {
+        vector<DiagramSpecification> expanded = ReadProductString(block);
+        diagram_structs.insert(diagram_structs.end(), expanded.begin(), expanded.end());
+    }
+
+    for (const auto& block : ReadCommutators()) {
+        vector<DiagramSpecification> expanded = ReadCommutatorString(block);
+        diagram_structs.insert(diagram_structs.end(), expanded.begin(), expanded.end());
     }
 
     return;

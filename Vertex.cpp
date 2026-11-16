@@ -189,6 +189,48 @@ std::pair<int, int> Vertex::GetMode() const {
 }
 
 
+VertexCatalog::VertexCatalog(int body_rank, Formalism formalism) {
+    Generate(body_rank, formalism);
+}
+
+/** Distinct leg compositions of one side, canonical p-before-h (all `a` in Bogoliubov). */
+vector<string> VertexCatalog::SideCompositions(int n_legs, Formalism formalism) {
+    vector<string> compositions;
+    if (formalism == Formalism::Bogoliubov) {
+        compositions.push_back(string(n_legs, 'a'));
+        return compositions;
+    }
+    for (int n_p = n_legs; n_p >= 0; --n_p) {
+        compositions.push_back(string(n_p, 'p') + string(n_legs - n_p, 'h'));
+    }
+    return compositions;
+}
+
+/** Enumerate all vertex signatures of the requested body rank and formalism. */
+void VertexCatalog::Generate(int body_rank, Formalism formalism) {
+    vertices.clear();
+    if (body_rank < 0) return;
+
+    if (formalism == Formalism::Bogoliubov) {
+        // Rank-2k quasiparticle operator: split 2k `a` legs across the two sides.
+        const int total_legs = 2 * body_rank;
+        for (int n_out = total_legs; n_out >= 0; --n_out) {
+            const string mb = string(n_out, 'a') + "," + string(total_legs - n_out, 'a');
+            vertices.push_back(Vertex(mb, false, false, mb));
+        }
+        return;
+    }
+
+    // Particle-hole: mode (k,k), deduplicated by Hermitian conjugation (side swap).
+    const vector<string> sides = SideCompositions(body_rank, formalism);
+    for (size_t i = 0; i < sides.size(); ++i) {
+        for (size_t j = i; j < sides.size(); ++j) {
+            const string mb = sides[i] + "," + sides[j];
+            vertices.push_back(Vertex(mb, false, false, mb));
+        }
+    }
+}
+
 void TestVertices() {
     vector<Vertex> vertices;
     vertices.push_back( Vertex("p,h") );

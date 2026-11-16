@@ -59,6 +59,12 @@ class ConfigReader {
         
         vector<string> ReadDiagrams();
         vector<DiagramSpecification> ReadDiagramString(const string& diagram_string) const;
+
+        vector<string> ReadNamedBlocks(const string& start_str) const;
+        vector<string> ReadProducts() const;
+        vector<string> ReadCommutators() const;
+        vector<DiagramSpecification> ReadProductString(const string& product_string) const;
+        vector<DiagramSpecification> ReadCommutatorString(const string& commutator_string) const;
         vector<string> ResolveVertexChoices(const vector<string>& raw_choices) const;
         void ReadLegacyOptions();
 };

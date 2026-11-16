@@ -52,6 +52,9 @@ class Diagram {
         void ReplaceVertex(int i, shared_ptr<Vertex> new_vert);
         const vector< shared_ptr<Vertex> >& GetVertices() const { return vertices; }
 
+        /** Enumerate the admissible external output vertices of a product A*B. */
+        vector<Vertex> EnumerateOutputVertices(Vertex A, Vertex B) const;
+
         int GetNumberOfVertices() const { return vertices.size(); }
         int GetPerturbativeOrder() const; 
 

@@ -53,6 +53,18 @@ void Diagram::SetVertices(const vector<Vertex>& vertices_in) {
     }
 }
 
+/** Stub: only valid for a two-operator product (optionally with an output vertex). */
+vector<Vertex> Diagram::EnumerateOutputVertices(Vertex A, Vertex B) const {
+    // Defined only when the diagram holds the two operators A and B, optionally
+    // followed by a third vertex that fixes the output rank.
+    if (vertices.size() != 2 && vertices.size() != 3) return {};
+
+    // TODO: enumerate admissible external output vertices from A and B (VertexCatalog).
+    (void) A;
+    (void) B;
+    return {};
+}
+
 void Diagram::SetDiagramType(const string& diag_type) {
     this->diag_type = diag_type;
     this->wick->SetDiagramType(diag_type);

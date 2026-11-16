@@ -117,4 +117,40 @@ class Vertex {
 };
 
 
+/** Single-particle basis convention used when enumerating vertex signatures. */
+enum class Formalism { ParticleHole, Bogoliubov };
+
+
+/**
+ * Enumerate and store every vertex signature of a given body rank.
+ *
+ * Particle-hole: mode (k,k) over p/h legs, deduplicated by Hermitian conjugation.
+ * Bogoliubov: 2k all-`a` legs split across the two sides in every way.
+ */
+class VertexCatalog {
+
+    public:
+
+        VertexCatalog() = default;
+        VertexCatalog(int body_rank, Formalism formalism = Formalism::ParticleHole);
+
+        /** Build and store the signatures for a body rank and formalism. */
+        void Generate(int body_rank, Formalism formalism = Formalism::ParticleHole);
+
+        int Size() const { return static_cast<int>(vertices.size()); }
+        const Vertex& At(int i) const { return vertices.at(i); }
+        const vector<Vertex>& GetVertices() const { return vertices; }
+
+        vector<Vertex>::const_iterator begin() const { return vertices.begin(); }
+        vector<Vertex>::const_iterator end()   const { return vertices.end(); }
+
+    private:
+
+        vector<Vertex> vertices;
+
+        /** Return the distinct leg compositions of one side (canonical p-before-h order). */
+        static vector<string> SideCompositions(int n_legs, Formalism formalism);
+};
+
+
 void TestVertices();
