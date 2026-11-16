@@ -23,6 +23,7 @@ Vertex {
     symbol = r
     Hvertex = false
     external = false
+    scalar = false
 }
 
 Vertex {
@@ -31,6 +32,7 @@ Vertex {
     symbol = r
     Hvertex = false
     external = false
+    scalar = false
 }
 
 
@@ -41,6 +43,7 @@ Vertex {
     symbol = D
     Hvertex = false
     external = true
+    scalar = false
 }
 
 Vertex {
@@ -49,6 +52,7 @@ Vertex {
     symbol = D
     Hvertex = false
     external = true
+    scalar = false
 }
 
 Vertex {

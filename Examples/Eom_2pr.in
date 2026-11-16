@@ -31,24 +31,28 @@ Vertex {
     name = R1
     type = ,hh
     symbol = r
+    scalar = false
 }
 
 Vertex {
     name = R2
     type = p,hhh
     symbol = r
+    scalar = false
 }
 
 Vertex {
     name = L1
     type = hh,
     symbol = l
+    scalar = false
 }
 
 Vertex {
     name = L2
     type = hhh,p
     symbol = l
+    scalar = false
 }
 
 
@@ -60,6 +64,7 @@ Vertex {
     type = ,hh
     symbol = OutR
     external = true
+    scalar = false
 }
 
 Vertex {
@@ -67,6 +72,7 @@ Vertex {
     type = p,hhh
     symbol = OutR
     external = true
+    scalar = false
 }
 
 Vertex {
@@ -74,6 +80,7 @@ Vertex {
     type = hh,
     symbol = OutL
     external = true
+    scalar = false
 }
 
 Vertex {
@@ -81,6 +88,7 @@ Vertex {
     type = hhh,p
     symbol = OutL
     external = true
+    scalar = false
 }
 
 Vertex {
