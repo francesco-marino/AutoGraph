@@ -10,6 +10,15 @@ using std::string;
 using std::vector;
 
 
+/** Whether a `//` comment precedes `token_pos` on the same line. */
+bool IsCommentedOut(const string& content, size_t token_pos) {
+    size_t line_start = content.rfind('\n', token_pos);
+    line_start = (line_start == string::npos) ? 0 : line_start + 1;
+    size_t comment = content.find("//", line_start);
+    return comment != string::npos && comment <= token_pos;
+}
+
+
 namespace {
 
 /** Tokenize one side of the legacy compact many-body syntax. */

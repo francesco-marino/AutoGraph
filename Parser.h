@@ -10,6 +10,9 @@ using std::vector;
 
 bool ProcessMbString(const string& mb_str, vector<string> &bra_str, vector<string> &ket_str, bool isvirtual, bool debug=false);
 
+/** Whether a `//` comment precedes `token_pos` on the same line. */
+bool IsCommentedOut(const string& content, size_t token_pos);
+
 
 /** Read a `key = value` pair from an input string. */
 template <typename T>

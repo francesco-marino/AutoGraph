@@ -42,6 +42,7 @@ int main(int argc, char** argv) {
         const bool time_diags = true;
         double time_start = GetTime();
        
+        // Diagram/Product/Commutator specs share this loop; time_ordered=false runs on cc_manager.
         for (const auto& diag_struct : diagram_structs) {
             DiagramManager& manager = diag_struct.time_ordered
                 ? static_cast<DiagramManager&>(time_ordered_manager)

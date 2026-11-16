@@ -322,6 +322,7 @@ vector<string> ConfigReader::ReadDiagrams() {
         if (end_pos == string::npos) {
             throw std::runtime_error("Malformed config file: missing closing '}' for Diagram block.");
         }
+        if (IsCommentedOut(content, start_pos)) { pos = end_pos + 1; continue; }  // skip disabled block
 
 
         string sub = content.substr(start_pos + start_str.length(), end_pos - start_pos - start_str.length());
@@ -347,6 +348,7 @@ vector<string> ConfigReader::ReadNamedBlocks(const string& start_str) const {
         if (end_pos == string::npos) {
             throw std::runtime_error("Malformed config file: missing closing '}' for a '" + start_str + "' block.");
         }
+        if (IsCommentedOut(content, start_pos)) { pos = end_pos + 1; continue; }  // skip disabled block
 
         string sub = content.substr(start_pos + start_str.length(), end_pos - start_pos - start_str.length());
         sub.erase(0, sub.find_first_not_of(" \t"));
