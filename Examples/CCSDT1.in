@@ -1,0 +1,98 @@
+// CCSDT-1a approximation
+
+Vertex {
+    name = F
+    type = (1,1)
+    symbol = f
+    scalar = true
+    Hvertex = true
+}
+
+Vertex {
+    name = V
+    type = (2,2)
+    symbol = v
+    scalar = true
+    Hvertex = true
+}
+
+Vertex {
+    name = W
+    type = (3,3)
+    symbol = w
+    scalar = true
+    Hvertex = true
+}
+
+Vertex {
+    name = T1
+    type = p,h
+    symbol = t
+    scalar = true
+}
+Vertex {
+    name = T2
+    type = pp,hh
+    symbol = t
+    scalar = true
+}
+Vertex {
+    name = T3
+    type = ppp,hhh
+    symbol = t
+    scalar = true
+}
+
+Vertex {
+    name = S
+    type = p,h
+    symbol = S
+    scalar = true
+    external = true
+}
+Vertex {
+    name = D
+    type = pp,hh
+    symbol = D
+    scalar = true
+    external = true
+}
+
+Vertex {
+    name = T
+    type = ppp,hhh
+    symbol = T
+    scalar = true
+    external = true
+}
+
+
+ExponentialOperator {
+    name = Ccsd
+    vertices = [T1, T2]
+}
+ExponentialOperator {
+    name = Ccsdt
+    vertices = [T1, T2, T3]
+}
+
+Vertex {
+    name = Ham2b
+    vertices = [F, V]
+}
+
+// CCSDT-1a [see Shavitt&Bartlett]: T3 contributes in full to singles and doubles equation. T3 is approximated at leading order
+// as D3*T3 = (V*T2)_C where D3 is the energy denominator. 
+
+// Amplitude eqs.
+Diagram {
+    out = [0, S, D]
+    H = Ham2b
+    ampl = Ccsdt
+}
+// Leading-order T3
+Diagram {
+    out = T
+    H = Ham2b
+    ampl = [T1, T2]
+}
