@@ -1,7 +1,4 @@
-//
-// One- and two-body terms of the effective Hamiltonian
-// at the CCSD level. 
-//
+// One- and two-body terms of the CCSD effective Hamiltonian (Hbar).
 
 
 Vertex {

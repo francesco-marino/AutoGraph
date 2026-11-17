@@ -1,4 +1,3 @@
-//
 // Generation of coupled-cluster equations up to high orders.
 // You only have to modify the Diagram block at the end.
 //

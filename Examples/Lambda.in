@@ -1,8 +1,4 @@
-//
-// Lambda equations
-// <\Phi_0|(1+\Lambda) \bar{H} = 0
-// They are expressed in terms of \bar{H}.
-// 
+// Coupled-cluster Lambda equations <Phi_0|(1+Lambda) Hbar = 0, in terms of Hbar.
 
 Vertex {
     name = F

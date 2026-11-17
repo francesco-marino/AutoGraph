@@ -1,3 +1,5 @@
+// Right and left EOM-CCSD amplitude equations with a two-body Hamiltonian.
+
 // Hamiltonian
 Vertex {
     name = F
