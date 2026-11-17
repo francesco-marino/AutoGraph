@@ -2,7 +2,7 @@
 # Provide the location of a locally installed Armadillo distribution, e.g.:
 #   make -f Makefiles/makefile_dial3 ARMADILLO_HOME=/path/to/armadillo
 
-ARMADILLO_HOME ?=
+ARMADILLO_HOME ?=/lustre/project/ki-manybody/francesco_marino/armadillo
 ARMADILLO_INC = $(ARMADILLO_HOME)/include
 ARMADILLO_LINK = -L$(ARMADILLO_HOME)/lib64 -Wl,-rpath,$(ARMADILLO_HOME)/lib64 -larmadillo
 ARMA_FLAGS = -DARMA_ALLOW_FAKE_GCC -DARMA_DONT_USE_WRAPPER -DARMA_USE_BLAS -DARMA_USE_LAPACK -DARMA_64BIT_WORD
@@ -11,7 +11,7 @@ EXE ?= Main
 OLEVEL ?= -O3
 ARCH ?= -mavx2 -march=core-avx2 -mtune=core-avx2
 
-CXX = icpc
+CXX = icpx
 CXXFLAGS = -std=c++20 -no-multibyte-chars -qopenmp -DUSE_MKL
 LINK = $(OLEVEL) -lstdc++fs -qmkl=parallel -qopenmp -pthread -lifcore -lifport -limf $(ARMADILLO_LINK)
 
