@@ -15,7 +15,9 @@ struct ProgramOptions {
     string format = "latex";
     bool show_help = false;
     string error;
+    /// Parse command-line arguments into program options.
     static ProgramOptions Parse(int argc, char** argv);
+    /// Print the usage summary and report whether help was requested.
     bool PrintHelp() const;
 };
 
@@ -37,7 +39,9 @@ class ConfigReader {
 
         /** Parse the configured input file. */
         void Read();
+        /// Return the vertices parsed from the input file.
         vector<Vertex> GetVertices() const { return vertices; }
+        /// Return the diagram specifications parsed from the input file.
         vector<DiagramSpecification> GetDiagramStructs() const { return diagram_structs; }
 
     protected:

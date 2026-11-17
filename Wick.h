@@ -40,10 +40,12 @@ class FieldOp {
             Init(name_in, is_creation_in, is_fermionic_in);
         }
 
+        /// Return the operator's symbolic string.
         string GetString() const;
         string GetName() const { return name; }
         void SetName(const string& name_in) { name = name_in; }
-        
+
+        /// Return the index kind (particle, hole, or generic).
         string GetIndexType() const;
 
         bool IsCreation() const { return is_creation; }
@@ -65,6 +67,7 @@ class FieldOp {
         void SetExternal(bool flag) { is_external = flag; }
         bool IsExternal() const { return is_external; }
 
+        /// Record a contraction between this operator and another.
         void ContractedWith(const FieldOp& other);
         void SetContracted(bool flag) { is_contracted = flag; }
 
@@ -124,28 +127,38 @@ class MbOperator {
 
         ~MbOperator() {}
 
+        /// Return whether incoming and outgoing lines carry a consistent signature.
         bool HasMatchingSignature() const;
         bool HasFixedMbSignature() const { return has_fixed_signature; }
 
+        /// Return the operator's symbolic string.
         string GetString() const;
         vector< shared_ptr<FieldOp> >& GetOperators() { return ops; }
 
         vector< shared_ptr<FieldOp> > GetCreationOperators() const      { return creation_ops; };
         vector< shared_ptr<FieldOp> > GetAnnihilationOperators() const  { return annihilation_ops; };
 
+        /// Sort the creation or annihilation operators by name, tracking the sign.
         void SortOperatorsByName(bool are_creation, int &sign);
 
+        /// Return the LaTeX tensor string, optionally including field operators.
         string GetTensorString(bool include_field_ops=false) const;
+        /// Return the LaTeX index string.
         string GetIndicesString() const;
+        /// Return the `opt_einsum` index string for the given storage convention.
         string GetEinsumIndicesString(const string& storage_convention="NuLattice") const;
+        /// Return the `opt_einsum` tensor string for the given storage convention.
         string GetEinsumTensorString(const string& storage_convention="NuLattice") const;
+        /// Return the AMC tensor string.
         string GetAmcTensorString() const;
+        /// Return the AMC index string.
         string GetAmcIndicesString() const;
 
         void SetName(const string& name_in) { name = name_in; }
 
         bool IsExternal() const { return is_external; }
 
+        /// Append a field operator to this many-body operator.
         void AddOperator(FieldOp& op);
         void AddOperator(const string& name, bool is_creation=true, bool is_fermionic=true);
 
@@ -191,10 +204,13 @@ struct WickCut {
 class DiagStats {
     public:
         void Reset();
+        /// Record one energy denominator with its time direction.
         void AddDenominator(int direction);
+        /// Return whether any denominator depends on the external frequency.
         bool IsDynamic() const { return omega_denominators > 0; }
         int GetOmegaDenominatorCount() const { return omega_denominators; }
         const vector<int>& GetTimeOrdering() const { return directions; }
+        /// Return a human-readable summary of the denominators.
         string Print() const;
 
     private:
@@ -227,7 +243,9 @@ class Wick {
         const DiagStats& GetDiagStats() const { return diag_stats; }
         int GetDenominatorSign() const { return denominator_sign; }
 
+        /// Return the contracted expression as a single string.
         string GetContractionString(bool show_external=false) const;
+        /// Produce the LaTeX pieces of the contracted expression.
         void GetDiagramStrings(
             string &contraction_string,
             string &permutation_string,
@@ -237,6 +255,7 @@ class Wick {
             bool show_external=false
         );
 
+        /// Produce the `opt_einsum` pieces of the contracted expression.
         void GetEinsumString(
             string &contraction_string,
             string &tensor_arguments,
@@ -248,6 +267,7 @@ class Wick {
             const string& storage_convention="NuLattice"
         );
 
+        /// Produce the AMC pieces of the contracted expression.
         void GetAmcString(
             vector<string>& tensor_terms,
             string& output_indices,
@@ -262,6 +282,7 @@ class Wick {
         ) const;
 
         bool Ready() const { return contracted; }
+        /// Return whether every operator found a contraction partner.
         bool IsFullyContracted() const;
         int GetSign() const { return sign; }
         bool HasMatchingSignature() const;

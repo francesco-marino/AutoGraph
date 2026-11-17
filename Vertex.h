@@ -41,16 +41,19 @@ class Vertex {
 
         int GetNin()  const { return Nin; }
         int GetNout() const { return Nout; }
+        /// Return the (outgoing, incoming) line counts as a mode pair.
         std::pair<int, int> GetMode() const;
 
         bool IsVirtual() const { return isvirtual; }
         bool IsHVertex() const { return is_Hvertex; }
         void SetHVertex(bool value) { is_Hvertex = value; }
+        /// Return whether the vertex is an amplitude (neither virtual nor Hamiltonian).
         bool IsAmplitude() const { return (!isvirtual) && (!is_Hvertex); }
 
         bool IsScalar() const { return scalar; }
         void SetScalar(bool value) { scalar = value; }
 
+        /// Return whether two vertices share the same many-body signature.
         bool IsEquivalentTo(const Vertex& other) const;
         bool IsEquivalentTo(const shared_ptr<Vertex>& other) const;
 
@@ -73,8 +76,10 @@ class Vertex {
         shared_ptr<Vertex> SetMbSignature(const string& mb_signature) const;
 
         bool HasMbSignature() const { return (mb_string.size()>0); }
+        /// Split the vertex into its incoming and outgoing many-body index labels.
         void GetSignature(vector<string> &In, vector<string> &Out) const;
 
+        /// Count the vertex lines, resolved into particle, hole, or generic kinds.
         void GetSignature(int &na_out, int &na_in) const;
         void GetSignature(int &np_out, int &nh_out, int &np_in, int &nh_in) const;
         void GetSignature(int &np_out, int &nh_out, int &na_out, int &np_in, int &nh_in, int &na_in) const;

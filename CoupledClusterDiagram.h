@@ -20,7 +20,9 @@ class ExponentialOperator {
         ExponentialOperator() = default;
         explicit ExponentialOperator(const vector<Vertex>& vertices);
 
+        /// Set the cluster vertices, ordered by increasing excitation level.
         void SetVertices(const vector<Vertex>& vertices);
+        /// Cap the number of vertex products kept per expansion.
         void SetMaxNumber(int max_number);
 
         int GetMaxNumber() const { return max_number; }

@@ -34,11 +34,16 @@ class DiagramManager {
         void PrintAdjacencyMatrices() const;
         void PrintMatrices() const;
         void Print() const;
+        /// Print a count of the generated diagrams and timing to stdout.
         void SummarizeDiagrams() const;
-        
+
+        /// Format every diagram as a LaTeX expression.
         virtual string GetLatexExpressions(bool show_ext=false) const;
+        /// Format every diagram as a Python `opt_einsum` contraction.
         virtual string GetEinsumExpressions(const string& storage_convention="NuLattice") const;
+        /// Format every diagram as AMC angular-momentum-coupling input.
         virtual string GetAmcExpressions() const;
+        /// Collect the AMC terms and their vertices for every diagram.
         void CollectAmcTerms(vector<AmcTerm>& terms, vector<Vertex>& vertices) const;
         static string FormatAmcExpressions(
             const vector<AmcTerm>& terms, const vector<Vertex>& vertices

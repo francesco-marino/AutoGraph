@@ -8,9 +8,12 @@ using namespace std;
 template <typename T>
 vector<vector<T>> cartesian_product(const vector<vector<T>>& input);
 
+/// Enumerate all non-negative integer sequences of the given length that sum to `sum`.
 vector<vector<int>> generate_sequences(int length, int sum);
+/// Keep the sequences whose entries at `contInd` equal the matching `contValue`.
 vector<int> select_by_condition(const vector<vector<int>>& sequences, const vector<int> contInd, const vector<int> contValue);
 
+/// Map a strictly-upper-triangular (r, c) position to its linear index in an N x N matrix.
 int IndexUpperTriangular(int r, int c, int N) ;
 
 
