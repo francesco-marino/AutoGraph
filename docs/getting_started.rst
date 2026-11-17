@@ -45,3 +45,17 @@ Install Doxygen and the Python dependencies, then build the HTML site:
    make -C docs html
 
 The result is written to ``docs/_build/html``.
+
+Keep the docs updated
+---------------------
+
+The C++ reference is generated from Doxygen comments, and ``EXTRACT_ALL`` is
+off, so a class or member appears only when it carries one. To document code,
+add a one-line ``///`` or ``/** ... */`` comment above the declaration. To add
+a new class to the reference, add a ``.. doxygenclass:: Name`` directive in
+``docs/api.rst``; edit the prose pages (``index.rst``, ``getting_started.rst``)
+directly.
+
+Every push rebuilds the site on Read the Docs and in the GitHub Actions
+``Documentation`` workflow. Both fail on warnings, so a broken reference must be
+fixed before it can merge.
