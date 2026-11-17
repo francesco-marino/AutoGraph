@@ -3,3 +3,5 @@
 diagram_generation_manuscript.tex
 test/
 docs/_build/
+Main.exe
+tmp.log

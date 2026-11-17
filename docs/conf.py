@@ -15,7 +15,7 @@ breathe_default_project = "AutoGraph"
 
 primary_domain = "cpp"
 highlight_language = "cpp"
-exclude_patterns = ["_build", "REPORT.md"]
+exclude_patterns = ["_build"]
 
 html_theme = "sphinx_rtd_theme"
 html_logo = "../Logo_AutoGraph.png"
