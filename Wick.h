@@ -281,6 +281,11 @@ class Wick {
             const vector<string>& bra_ket_perm
         ) const;
 
+        /// Return Python definitions of the einsum permutation operators
+        /// (pAB, pIJ, singleton-aware one-vs-pair, and full three-index pABC,
+        /// pIJK). Emitted once before the diagrams in `einsum` mode.
+        static string GetEinsumPermutationDefinitions();
+
         bool Ready() const { return contracted; }
         /// Return whether every operator found a contraction partner.
         bool IsFullyContracted() const;

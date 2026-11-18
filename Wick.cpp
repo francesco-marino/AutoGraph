@@ -1280,13 +1280,9 @@ string Wick::WrapEinsumPermutationOperators(
 
         const string permutation_class = permutation.substr(2, permutation.size() - 3);
         const size_t separator = permutation_class.find('|');
-        const bool pairwise = separator == string::npos && permutation_class.size() == 2;
-        const bool one_vs_pair =
-            separator != string::npos &&
-            permutation_class.find('|', separator + 1) == string::npos &&
-            ((separator == 1 && permutation_class.size() - separator - 1 == 2) ||
-             (separator == 2 && permutation_class.size() - separator - 1 == 1));
 
+        // Index letters without the group separators; used only to confirm the
+        // whole class is particles or holes (so we never mix the two).
         string indices = permutation_class;
         indices.erase(std::remove(indices.begin(), indices.end(), '|'), indices.end());
         const bool particles = std::all_of(
@@ -1303,20 +1299,87 @@ string Wick::WrapEinsumPermutationOperators(
                 ) != Hole_inds.end();
             }
         );
+        if (!particles && !holes) continue;
 
+        auto upper = [](string text) {
+            std::transform(text.begin(), text.end(), text.begin(),
+                [](unsigned char ch) { return std::toupper(ch); });
+            return text;
+        };
+
+        // Class strings use no separator for a single group of equivalent
+        // indices ("ab" = P(a/b), "abc" = P(a/b/c)) and a '|' between the two
+        // sets of a one-vs-pair permutation ("ab|c" = P(ab/c), "bc|a" = P(bc/a)).
         string helper;
-        if (pairwise) {
-            if (particles) helper = "pAB";
-            else if (holes) helper = "pIJ";
+        if (separator == string::npos) {
+            if (indices.size() == 2) helper = "p" + upper(indices);         // pAB / pIJ
+            else if (indices.size() == 3) helper = "p" + upper(indices);    // pABC / pIJK
         }
-        else if (one_vs_pair) {
-            if (particles) helper = "pA_BC";
-            else if (holes) helper = "pI_JK";
+        else if (permutation_class.find('|', separator + 1) == string::npos) {
+            const string left = permutation_class.substr(0, separator);
+            const string right = permutation_class.substr(separator + 1);
+            if ((left.size() == 2 && right.size() == 1) ||
+                (left.size() == 1 && right.size() == 2)) {
+                // The singleton is encoded in the helper name, so P(ab/c) and
+                // P(bc/a) map to distinct operators (pC_AB vs pA_BC).
+                const string single = (left.size() == 1) ? left : right;
+                string pair = (left.size() == 2) ? left : right;
+                std::sort(pair.begin(), pair.end());
+                helper = "p" + upper(single) + "_" + upper(pair);
+            }
         }
         if (!helper.empty()) rhs = helper + "(" + rhs + ")";
     }
 
     return rhs;
+}
+
+
+/**
+ * Python definitions of the antisymmetrizers used by the `einsum` output.
+ *
+ * Doubles residuals have axes (a, b, i, j); triples residuals (a, b, c, i, j,
+ * k). Each operator is the signed sum of index permutations following the AMC
+ * convention P(ij/k) = 1 - P(ik) - P(jk) and P(i/j/k) = the six permutations of
+ * {i, j, k}. The one-vs-pair helpers encode the singleton (pA_BC vs pC_AB).
+ */
+string Wick::GetEinsumPermutationDefinitions() {
+    std::ostringstream oss;
+    oss <<
+"# --- Permutation (antisymmetrizer) operators for the einsum equations ---\n"
+"# Doubles axes: (a, b, i, j).  Triples axes: (a, b, c, i, j, k).\n"
+"def pAB(x):\n"
+"    return x - x.transpose(1, 0, 2, 3)\n"
+"def pIJ(x):\n"
+"    return x - x.transpose(0, 1, 3, 2)\n"
+"def pA_BC(x):\n"
+"    return x - x.transpose(1, 0, 2, 3, 4, 5) - x.transpose(2, 1, 0, 3, 4, 5)\n"
+"def pB_AC(x):\n"
+"    return x - x.transpose(1, 0, 2, 3, 4, 5) - x.transpose(0, 2, 1, 3, 4, 5)\n"
+"def pC_AB(x):\n"
+"    return x - x.transpose(2, 1, 0, 3, 4, 5) - x.transpose(0, 2, 1, 3, 4, 5)\n"
+"def pI_JK(x):\n"
+"    return x - x.transpose(0, 1, 2, 4, 3, 5) - x.transpose(0, 1, 2, 5, 4, 3)\n"
+"def pJ_IK(x):\n"
+"    return x - x.transpose(0, 1, 2, 4, 3, 5) - x.transpose(0, 1, 2, 3, 5, 4)\n"
+"def pK_IJ(x):\n"
+"    return x - x.transpose(0, 1, 2, 5, 4, 3) - x.transpose(0, 1, 2, 3, 5, 4)\n"
+"def pABC(x):\n"
+"    return (x\n"
+"            - x.transpose(1, 0, 2, 3, 4, 5)\n"
+"            - x.transpose(2, 1, 0, 3, 4, 5)\n"
+"            - x.transpose(0, 2, 1, 3, 4, 5)\n"
+"            + x.transpose(1, 2, 0, 3, 4, 5)\n"
+"            + x.transpose(2, 0, 1, 3, 4, 5))\n"
+"def pIJK(x):\n"
+"    return (x\n"
+"            - x.transpose(0, 1, 2, 4, 3, 5)\n"
+"            - x.transpose(0, 1, 2, 5, 4, 3)\n"
+"            - x.transpose(0, 1, 2, 3, 5, 4)\n"
+"            + x.transpose(0, 1, 2, 4, 5, 3)\n"
+"            + x.transpose(0, 1, 2, 5, 3, 4))\n"
+"# --- End permutation operators ---\n";
+    return oss.str();
 }
 
 

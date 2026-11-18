@@ -7,6 +7,7 @@
 #include "Parallel.h"
 #include "TimeOrderedDiagram.h"
 #include "Vertex.h"
+#include "Wick.h"
 
 using namespace std;
 
@@ -41,7 +42,12 @@ int main(int argc, char** argv) {
 
         const bool time_diags = true;
         double time_start = GetTime();
-       
+
+        // Emit the permutation-operator definitions once, before the diagrams.
+        if (format == "einsum") {
+            cout << Wick::GetEinsumPermutationDefinitions();
+        }
+
         for (const auto& diag_struct : diagram_structs) {
             DiagramManager& manager = diag_struct.time_ordered
                 ? static_cast<DiagramManager&>(time_ordered_manager)

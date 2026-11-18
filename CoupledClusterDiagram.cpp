@@ -249,21 +249,24 @@ string CoupledClusterDiagram::FindOptEinsumExpression(
         return "";
     }
 
-    string rhs = sign_expr;
+    // Build the contraction and wrap only it in the permutation operators, so
+    // the sign and numerical factor stay exposed in front:
+    //   O += <sign><factor> * pAB(pIJ(contract(...))).
+    string contraction = "contract('" + contraction_string + "'";
+    if (!tensor_arguments.empty()) {
+        contraction += ", " + tensor_arguments;
+    }
+    contraction += ")";
+    contraction = wick->WrapEinsumPermutationOperators(contraction, bra_ket_perm);
+
+    string prefactor = sign_expr;
     if (symmetry_factor > 1) {
         std::ostringstream coefficient;
         coefficient << 1.0 / static_cast<double>(symmetry_factor);
-        rhs += coefficient.str() + " * ";
+        prefactor += coefficient.str() + " * ";
     }
-    rhs += "contract('" + contraction_string + "'";
-    if (!tensor_arguments.empty()) {
-        rhs += ", " + tensor_arguments;
-    }
-    rhs += ")";
 
-    rhs = wick->WrapEinsumPermutationOperators(rhs, bra_ket_perm);
-
-    return output_name + " += " + rhs;
+    return output_name + " += " + prefactor + contraction;
 }
 
 

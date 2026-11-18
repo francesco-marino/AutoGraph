@@ -206,7 +206,7 @@ ExponentialOperator {
 //
 
 Diagram {
-    out  = OutCcsdtqph
+    out  = OutCcsdt
     H    = Ham2b
-    ampl = Ccsdtqph
+    ampl = Ccsdt
 }

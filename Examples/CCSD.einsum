@@ -1,4 +1,37 @@
 Reading input from file: Examples/CCSD.in
+# --- Permutation (antisymmetrizer) operators for the einsum equations ---
+# Doubles axes: (a, b, i, j).  Triples axes: (a, b, c, i, j, k).
+def pAB(x):
+    return x - x.transpose(1, 0, 2, 3)
+def pIJ(x):
+    return x - x.transpose(0, 1, 3, 2)
+def pA_BC(x):
+    return x - x.transpose(1, 0, 2, 3, 4, 5) - x.transpose(2, 1, 0, 3, 4, 5)
+def pB_AC(x):
+    return x - x.transpose(1, 0, 2, 3, 4, 5) - x.transpose(0, 2, 1, 3, 4, 5)
+def pC_AB(x):
+    return x - x.transpose(2, 1, 0, 3, 4, 5) - x.transpose(0, 2, 1, 3, 4, 5)
+def pI_JK(x):
+    return x - x.transpose(0, 1, 2, 4, 3, 5) - x.transpose(0, 1, 2, 5, 4, 3)
+def pJ_IK(x):
+    return x - x.transpose(0, 1, 2, 4, 3, 5) - x.transpose(0, 1, 2, 3, 5, 4)
+def pK_IJ(x):
+    return x - x.transpose(0, 1, 2, 5, 4, 3) - x.transpose(0, 1, 2, 3, 5, 4)
+def pABC(x):
+    return (x
+            - x.transpose(1, 0, 2, 3, 4, 5)
+            - x.transpose(2, 1, 0, 3, 4, 5)
+            - x.transpose(0, 2, 1, 3, 4, 5)
+            + x.transpose(1, 2, 0, 3, 4, 5)
+            + x.transpose(2, 0, 1, 3, 4, 5))
+def pIJK(x):
+    return (x
+            - x.transpose(0, 1, 2, 4, 3, 5)
+            - x.transpose(0, 1, 2, 5, 4, 3)
+            - x.transpose(0, 1, 2, 3, 5, 4)
+            + x.transpose(0, 1, 2, 4, 5, 3)
+            + x.transpose(0, 1, 2, 5, 3, 4))
+# --- End permutation operators ---
 E += contract('ai, ai', np.conj(f_ph), t1)
 E += 0.25 * contract('abij, abij', np.conj(v_pphh), t2)
 E += 0.5 * contract('abij, ai, bj', np.conj(v_pphh), t1, t1)
@@ -19,34 +52,34 @@ O_ph += -contract('bcjk, bj, ci, ak -> ai', np.conj(v_pphh), t1, t1, t1)
 O_pphh += pAB(contract('bc, acij -> abij', f_pp, t2))
 O_pphh += pIJ(contract('ki, abjk -> abij', f_hh, t2))
 O_pphh += pIJ(contract('ck, ci, abjk -> abij', np.conj(f_ph), t1, t2))
-O_pphh += pAB(-contract('ck, bk, acij -> abij', np.conj(f_ph), t1, t2))
+O_pphh += -pAB(contract('ck, bk, acij -> abij', np.conj(f_ph), t1, t2))
 O_pphh += contract('abij -> abij', v_pphh)
 O_pphh += 0.5 * contract('abcd, cdij -> abij', v_pppp, t2)
 O_pphh += pAB(pIJ(contract('bkci, acjk -> abij', v_phph, t2)))
 O_pphh += 0.5 * contract('klij, abkl -> abij', v_hhhh, t2)
-O_pphh += pIJ(-contract('abci, cj -> abij', v_ppph, t1))
+O_pphh += -pIJ(contract('abci, cj -> abij', v_ppph, t1))
 O_pphh += pAB(contract('bkij, ak -> abij', v_phhh, t1))
 O_pphh += 0.25 * contract('cdkl, cdij, abkl -> abij', np.conj(v_pphh), t2, t2)
-O_pphh += pAB(pIJ(-0.5 * contract('cdkl, bcik, adjl -> abij', np.conj(v_pphh), t2, t2)))
-O_pphh += pIJ(-0.5 * contract('cdkl, cdik, abjl -> abij', np.conj(v_pphh), t2, t2))
-O_pphh += pAB(0.5 * contract('cdkl, bckl, adij -> abij', np.conj(v_pphh), t2, t2))
-O_pphh += pAB(pIJ(-contract('cdbk, ci, adjk -> abij', np.conj(v_ppph), t1, t2)))
-O_pphh += pIJ(-0.5 * contract('cikl, cj, abkl -> abij', np.conj(v_phhh), t1, t2))
-O_pphh += pAB(0.5 * contract('cdbk, ak, cdij -> abij', np.conj(v_ppph), t1, t2))
-O_pphh += pAB(-contract('cdbk, ck, adij -> abij', np.conj(v_ppph), t1, t2))
-O_pphh += pAB(pIJ(-contract('cikl, bk, acjl -> abij', np.conj(v_phhh), t1, t2)))
+O_pphh += -0.5 * pAB(pIJ(contract('cdkl, bcik, adjl -> abij', np.conj(v_pphh), t2, t2)))
+O_pphh += -0.5 * pIJ(contract('cdkl, cdik, abjl -> abij', np.conj(v_pphh), t2, t2))
+O_pphh += 0.5 * pAB(contract('cdkl, bckl, adij -> abij', np.conj(v_pphh), t2, t2))
+O_pphh += -pAB(pIJ(contract('cdbk, ci, adjk -> abij', np.conj(v_ppph), t1, t2)))
+O_pphh += -0.5 * pIJ(contract('cikl, cj, abkl -> abij', np.conj(v_phhh), t1, t2))
+O_pphh += 0.5 * pAB(contract('cdbk, ak, cdij -> abij', np.conj(v_ppph), t1, t2))
+O_pphh += -pAB(contract('cdbk, ck, adij -> abij', np.conj(v_ppph), t1, t2))
+O_pphh += -pAB(pIJ(contract('cikl, bk, acjl -> abij', np.conj(v_phhh), t1, t2)))
 O_pphh += pIJ(contract('cikl, ck, abjl -> abij', np.conj(v_phhh), t1, t2))
-O_pphh += pIJ(0.5 * contract('abcd, ci, dj -> abij', v_pppp, t1, t1))
-O_pphh += pAB(pIJ(-contract('bkci, cj, ak -> abij', v_phph, t1, t1)))
-O_pphh += pAB(-0.5 * contract('klij, bk, al -> abij', v_hhhh, t1, t1))
-O_pphh += pIJ(0.25 * contract('cdkl, ci, dj, abkl -> abij', np.conj(v_pphh), t1, t1, t2))
+O_pphh += 0.5 * pIJ(contract('abcd, ci, dj -> abij', v_pppp, t1, t1))
+O_pphh += -pAB(pIJ(contract('bkci, cj, ak -> abij', v_phph, t1, t1)))
+O_pphh += -0.5 * pAB(contract('klij, bk, al -> abij', v_hhhh, t1, t1))
+O_pphh += 0.25 * pIJ(contract('cdkl, ci, dj, abkl -> abij', np.conj(v_pphh), t1, t1, t2))
 O_pphh += pAB(pIJ(contract('cdkl, ci, bk, adjl -> abij', np.conj(v_pphh), t1, t1, t2)))
 O_pphh += pIJ(contract('cdkl, ck, di, abjl -> abij', np.conj(v_pphh), t1, t1, t2))
-O_pphh += pAB(-0.25 * contract('cdkl, bk, al, cdij -> abij', np.conj(v_pphh), t1, t1, t2))
-O_pphh += pAB(-contract('cdkl, ck, bl, adij -> abij', np.conj(v_pphh), t1, t1, t2))
-O_pphh += pAB(pIJ(0.5 * contract('cdbk, ci, dj, ak -> abij', np.conj(v_ppph), t1, t1, t1)))
-O_pphh += pAB(pIJ(0.5 * contract('cikl, cj, bk, al -> abij', np.conj(v_phhh), t1, t1, t1)))
-O_pphh += pAB(pIJ(-0.25 * contract('cdkl, ci, dj, bk, al -> abij', np.conj(v_pphh), t1, t1, t1, t1)))
+O_pphh += -0.25 * pAB(contract('cdkl, bk, al, cdij -> abij', np.conj(v_pphh), t1, t1, t2))
+O_pphh += -pAB(contract('cdkl, ck, bl, adij -> abij', np.conj(v_pphh), t1, t1, t2))
+O_pphh += 0.5 * pAB(pIJ(contract('cdbk, ci, dj, ak -> abij', np.conj(v_ppph), t1, t1, t1)))
+O_pphh += 0.5 * pAB(pIJ(contract('cikl, cj, bk, al -> abij', np.conj(v_phhh), t1, t1, t1)))
+O_pphh += -0.25 * pAB(pIJ(contract('cdkl, ci, dj, bk, al -> abij', np.conj(v_pphh), t1, t1, t1, t1)))
 Total number of diagrams generated: 48
 
-Time = 0.00157046 s
+Time = 0.00157561 s
