@@ -154,10 +154,11 @@ Vertex {
 }
 
 
+// This is CCSDT. Change the truncation by modifying out and ampl.
 Diagram {
-    out  = Out_ccsd
+    out  = Out_ccsdt
     H    = [Omega_1b, Omega_2b]
-    ampl = Bccsd
+    ampl = Bccsdt
     include_disconnected = false
 }
 

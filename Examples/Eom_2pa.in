@@ -1,0 +1,126 @@
+// Two-particle-attached EOM (DEA, A+2 sector).
+// Particle-hole mirror of Examples/Eom_2pr.in.
+// Benchmark against the two-particle-attached references (cf. Jansen et al.,
+// Phys. Rev. C 83, 054306 (2011); Phys. Rev. C 88, 054306 (2013)); the
+// right-hand amplitudes should coincide with the DEA-EOM-CCSD equations.
+
+
+Vertex {
+    name = F
+    type = (1,1)
+    symbol = f
+    Hvertex = true
+}
+
+Vertex {
+    name = V
+    type = (2,2)
+    symbol = v
+    Hvertex = true
+}
+
+Vertex {
+    name = W
+    type = (3,3)
+    symbol = w
+    Hvertex = true
+    external = false
+}
+
+
+// Amplitudes
+
+Vertex {
+    name = R1
+    type = pp,
+    symbol = r
+}
+
+Vertex {
+    name = R2
+    type = ppp,h
+    symbol = r
+}
+
+Vertex {
+    name = L1
+    type = ,pp
+    symbol = l
+}
+
+Vertex {
+    name = L2
+    type = h,ppp
+    symbol = l
+}
+
+
+
+// External lines
+
+Vertex {
+    name = OutR1
+    type = pp,
+    symbol = OutR
+    external = true
+}
+
+Vertex {
+    name = OutR2
+    type = ppp,h
+    symbol = OutR
+    external = true
+}
+
+Vertex {
+    name = OutL1
+    type = ,pp
+    symbol = OutL
+    external = true
+}
+
+Vertex {
+    name = OutL2
+    type = h,ppp
+    symbol = OutL
+    external = true
+}
+
+Vertex {
+    name = Ham2b
+    vertices = [F, V]
+}
+
+Vertex {
+    name = Out3p1h
+    vertices = [OutR1, OutR2]
+}
+
+Vertex {
+    name = Out1h3p
+    vertices = [OutL1, OutL2]
+}
+
+Vertex {
+    name = Rampls3p1h
+    vertices = [R1, R2]
+}
+
+Vertex {
+    name = Lampls1h3p
+    vertices = [L1, L2]
+}
+
+Diagram {
+    out  = Out3p1h
+    H    = Ham2b
+    ampl = Rampls3p1h
+    include_disconnected = false
+}
+
+Diagram {
+    out  = Out1h3p
+    H    = Ham2b
+    ampl = Lampls1h3p
+    include_disconnected = true
+}
