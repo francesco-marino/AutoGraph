@@ -298,7 +298,7 @@ class Wick {
         const vector<WickCut>& GetDenominatorCuts() const { return denominator_cuts; }
         /// Return the LaTeX energy denominators, one per non-empty cut.
         const vector<string>& GetEnergyDenominators() const { return energy_denominators; }
-        /// Return the denominator directions recorded in the `DiagStats` summary.
+        /// Return the direction of each energy denominator (+1/-1 frequency-dependent, 0 static).
         const vector<int>& GetDenominatorDirections() const { return diag_stats.GetTimeOrdering(); }
         /// Return the energy-denominator statistics.
         const DiagStats& GetDiagStats() const { return diag_stats; }
@@ -372,7 +372,6 @@ class Wick {
         string diag_type = "Generic";
         vector<WickCut> denominator_cuts;
         vector<string> energy_denominators;
-        vector<int> denominator_directions;
         DiagStats diag_stats;
         int denominator_sign = 1;
 
