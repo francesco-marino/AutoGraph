@@ -4,7 +4,7 @@
 #include "CoupledClusterDiagram.h"
 #include "DiagramManager.h"
 #include "Config.h"
-#include "Parallel.h"
+#include "Timer.h"
 #include "TimeOrderedDiagram.h"
 #include "Vertex.h"
 #include "Wick.h"

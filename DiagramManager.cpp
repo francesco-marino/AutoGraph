@@ -9,7 +9,7 @@
 
 #include "DataStructures.h"
 #include "DiagramManager.h"
-#include "Parallel.h"
+#include "Timer.h"
 
 using std::cout;
 using namespace arma;

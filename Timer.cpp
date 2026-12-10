@@ -1,4 +1,4 @@
-#include "Parallel.h"
+#include "Timer.h"
 
 #include <chrono>
 

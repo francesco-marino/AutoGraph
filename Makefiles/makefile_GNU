@@ -10,8 +10,8 @@ OLEVEL ?= -O3
 ARCH ?= -march=native
 
 CXX = g++
-CXXFLAGS = -std=c++20 -fopenmp -DUSE_CBLAS
-LINK = $(OLEVEL) -fopenmp -pthread -lgfortran $(ARMADILLO_LINK)
+CXXFLAGS = -std=c++20 -DUSE_CBLAS
+LINK = $(OLEVEL) -lgfortran $(ARMADILLO_LINK)
 
 DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 include $(DIR)makefile.common
