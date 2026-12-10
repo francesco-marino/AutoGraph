@@ -17,18 +17,28 @@ using std::shared_ptr;
 class ExponentialOperator {
     public:
 
+        /// Create an empty operator; it yields no products.
         ExponentialOperator() = default;
+        /// Create an operator from cluster vertices ordered by increasing excitation level.
         explicit ExponentialOperator(const vector<Vertex>& vertices);
 
         /// Set the cluster vertices, ordered by increasing excitation level.
         void SetVertices(const vector<Vertex>& vertices);
-        /// Cap the number of vertex products kept per expansion.
+        /**
+         * Cap the number of copies of the last (highest-level) vertex in each
+         * product. Throws `std::runtime_error` if negative. Default 50.
+         */
         void SetMaxNumber(int max_number);
 
+        /// Return the cap on copies of the last vertex per product.
         int GetMaxNumber() const { return max_number; }
+        /// Return the cluster vertices.
         const vector<Vertex>& GetVertices() const { return vertices; }
 
-        /** Return products through `max_order`, including the empty product. */
+        /**
+         * Return every product of the cluster vertices with 0 to `max_order`
+         * factors, including the empty product, in order of increasing length.
+         */
         vector< vector<Vertex> > GetVertexProducts(int max_order=4) const;
 
     private:
@@ -49,10 +59,13 @@ class ExponentialOperator {
 class CoupledClusterDiagram : public Diagram {
     public:
 
+        /// Create a diagram from an adjacency matrix and its vertices.
         CoupledClusterDiagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in);
 
+        /// Return the vertex names as `{H, T, ...} -> X`, where `X` is the external vertex or `0`.
         string GetVertexString() const override;
 
+        /// Coupled-cluster diagrams always support LaTeX output.
         bool CanGenerateLatexExpr() const override { return true; }
         
     protected:
@@ -70,7 +83,12 @@ class CoupledClusterDiagram : public Diagram {
 };
 
 
-/** Generate and format coupled-cluster diagrams. */
+/**
+ * Generate and format coupled-cluster diagrams.
+ *
+ * Each vertex set needs exactly one Hamiltonian vertex and at most one
+ * external vertex. Amplitudes may not connect directly to each other.
+ */
 class CoupledClusterDiagramManager : public DiagramManager {
 
     protected:

@@ -65,6 +65,7 @@ bool ProgramOptions::PrintHelp() const {
 
 namespace {
 
+// Return `in` without leading and trailing spaces and tabs.
 string TrimCopy(const string& in) {
     size_t first = in.find_first_not_of(" \t");
     if (first == string::npos) {
@@ -74,6 +75,7 @@ string TrimCopy(const string& in) {
     return in.substr(first, last - first + 1);
 }
 
+// Parse a value that is either a single entry or a bracketed list `[a, b, ...]`.
 vector<string> ParseVertexChoices(const string& raw_value) {
     string value = TrimCopy(raw_value);
     if (value.empty()) {
@@ -114,6 +116,7 @@ vector<string> ParseVertexChoices(const string& raw_value) {
     return choices;
 }
 
+// Recursive helper for CartesianProduct.
 void CartesianProductRecursive(
     const vector< vector<string> >& dimensions,
     size_t index,
@@ -131,6 +134,7 @@ void CartesianProductRecursive(
     }
 }
 
+// Return every combination that picks one value from each dimension.
 vector< vector<string> > CartesianProduct(const vector< vector<string> >& dimensions) {
     vector< vector<string> > result;
     if (dimensions.empty()) {
@@ -142,6 +146,8 @@ vector< vector<string> > CartesianProduct(const vector< vector<string> >& dimens
     return result;
 }
 
+// Return the position of the `=` on the first line that reads `key = ...`, or npos.
+// Only lines starting with the key match, so `// key = ...` comments are skipped.
 size_t FindAssignment(const string& input, const string& key) {
     size_t line_start = 0;
     while (line_start < input.size()) {
@@ -160,6 +166,7 @@ size_t FindAssignment(const string& input, const string& key) {
     return string::npos;
 }
 
+// Return the trimmed text after `key =` up to the end of the line.
 string ReadRawValue(const string& input, const string& key, bool isoptional=false) {
     size_t equal_pos = FindAssignment(input, key);
     if (equal_pos == string::npos) {
@@ -175,6 +182,7 @@ string ReadRawValue(const string& input, const string& key, bool isoptional=fals
     return TrimCopy(value);
 }
 
+// Read `key = true|false`, returning `default_value` when the key is absent.
 bool ReadOptionalBool(const string& input, const string& key, bool default_value) {
     const string value = ReadRawValue(input, key, true);
     if (value.empty()) {
@@ -192,6 +200,7 @@ bool ReadOptionalBool(const string& input, const string& key, bool default_value
     throw std::runtime_error("Boolean value for '" + key + "' must be true or false.");
 }
 
+// Read an integer value, returning `default_value` when the key is absent.
 int ReadPositiveInt(const string& input, const string& key, int default_value) {
     string value = ReadRawValue(input, key, true);
     if (value.empty()) {
@@ -204,6 +213,7 @@ int ReadPositiveInt(const string& input, const string& key, int default_value) {
     }
 }
 
+// Expand a vertex-group name into its members, recursively, rejecting cycles.
 void ResolveVertexChoiceRecursive(
     const string& choice,
     const std::unordered_map<string, vector<string>>& vertex_groups,
@@ -227,6 +237,7 @@ void ResolveVertexChoiceRecursive(
     active_groups.erase(choice);
 }
 
+// Split a product such as `T1*T2` into its factors.
 vector<string> SplitProductFactors(const string& token) {
     string value = TrimCopy(token);
     if (value.empty()) {
@@ -268,16 +279,8 @@ string ConfigReader::ReadFullFile() const {
     return file_content;
 }
 
+// Return the body of every `Vertex { ... }` block, in file order.
 vector<string> ConfigReader::ReadVertices() {
-
-    // The file will be structured as:
-    // Vertex [name] {
-    // }
-    // I want to subdivide this "Vertex" blocks that will
-    // be then processed separately to create the Vertex objects.
-
-    // Focus on content betweeb { and } that follow the "Vertex" keyword.
-
 
     string content = ReadFullFile();
     vector<string> vertex_blocks;
@@ -304,11 +307,8 @@ vector<string> ConfigReader::ReadVertices() {
 }
 
 
+// Return the body of every `Diagram { ... }` block, in file order.
 vector<string> ConfigReader::ReadDiagrams() {
-
-    // FM: Define the possibility of passing alist of vertices.
-    // Eg, as H vertex, I could pass both 1b and 2b,
-    // and then code should do a sort of cartesian product of the vertices to generate all diagrams.
 
     string content = ReadFullFile();
     vector<string> diagram_blocks;
@@ -539,6 +539,9 @@ vector<string> ConfigReader::ResolveVertexChoices(const vector<string>& raw_choi
 }
 
 
+// Expand one Diagram block into a specification for every combination of its
+// out, H, ampl, and ampl_left alternatives. Exponential operators in ampl expand
+// to products of up to 4 factors, or 6 for a three-body Hamiltonian.
 vector<DiagramSpecification> ConfigReader::ReadDiagramString(const string& diagram_string) const {
     const bool include_disconnected = ReadOptionalBool(
         diagram_string, "include_disconnected", false

@@ -29,12 +29,20 @@ class DiagramManager {
 
         /** Build all valid diagrams for the supplied vertices. */
         void Build(vector<Vertex> vertices_in, bool only_connected=true);
+        /**
+         * Build all valid diagrams for the vertices already assigned: enumerate
+         * every adjacency matrix allowed by the connection rules and keep the
+         * valid diagrams. Records the elapsed time.
+         */
         virtual void Build(bool only_connected=true, bool allow_self_loop=false);
 
+        /// Print each diagram's adjacency matrix on one line.
         void PrintAdjacencyMatrices() const;
+        /// Print each diagram's adjacency matrix as a numbered block.
         void PrintMatrices() const;
+        /// Print a description of each diagram.
         void Print() const;
-        /// Print a count of the generated diagrams and timing to stdout.
+        /// Print the vertex list of each generated diagram to stdout.
         void SummarizeDiagrams() const;
 
         /// Format every diagram as a LaTeX expression.
@@ -45,17 +53,28 @@ class DiagramManager {
         virtual string GetAmcExpressions() const;
         /// Collect the AMC terms and their vertices for every diagram.
         void CollectAmcTerms(vector<AmcTerm>& terms, vector<Vertex>& vertices) const;
+        /**
+         * Format collected AMC terms as tensor declarations followed by one
+         * equation per result tensor. Throws `std::invalid_argument` on
+         * conflicting declarations or invalid identifiers.
+         */
         static string FormatAmcExpressions(
             const vector<AmcTerm>& terms, const vector<Vertex>& vertices
         );
 
+        /// Discard all vertices and diagrams so the manager can be reused.
         void Reset() { Cleanup(); }
 
+        /// Return the vertices the diagrams are built from.
         vector< shared_ptr<Vertex> >& GetVertices() { return vertices; }
 
+        /// Return the generated diagrams.
         vector< shared_ptr<Diagram> >& GetDiagrams() { return diagrams; }
+        /// Return the diagram at `index`.
         shared_ptr<Diagram>& GetDiagram(int index) { return diagrams[index]; }
+        /// Return the number of generated diagrams.
         int GetNumberOfDiagrams() const { return diagrams.size(); }
+        /// Return the time spent in the last `Build`, in seconds.
         double GetElapsedTime() const { return elapsed_time; }
 
 

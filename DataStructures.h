@@ -10,14 +10,22 @@ vector<vector<T>> cartesian_product(const vector<vector<T>>& input);
 
 /// Enumerate all non-negative integer sequences of the given length that sum to `sum`.
 vector<vector<int>> generate_sequences(int length, int sum);
-/// Keep the sequences whose entries at `contInd` equal the matching `contValue`.
+/**
+ * Return the indices of the sequences whose entry at `contInd[i]` equals
+ * `contValue[i]` for every `i`.
+ */
 vector<int> select_by_condition(const vector<vector<int>>& sequences, const vector<int> contInd, const vector<int> contValue);
 
-/// Map a strictly-upper-triangular (r, c) position to its linear index in an N x N matrix.
+/// Map a strictly-upper-triangular (r, c) position to its linear index in an N x N matrix; returns -1 if `c` is not greater than `r`.
 int IndexUpperTriangular(int r, int c, int N) ;
 
 
-/** Generate the Cartesian product of a vector of vectors. */
+/**
+ * Generate the Cartesian product of a vector of vectors.
+ *
+ * Each result picks one element from every input vector, in order. An empty
+ * input gives an empty result.
+ */
 template <typename T>
 vector<vector<T>> cartesian_product(const vector<vector<T>>& input) {
     vector<vector<T>> result;

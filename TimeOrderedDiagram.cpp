@@ -122,6 +122,10 @@ string TimeOrderedDiagram::FindDiagramLatexExpression(bool show_ext) const {
         show_ext, self_energy_phase * wick->GetDenominatorSign());
 }
 
+/**
+ * Return the number of lines between the first vertex and each other vertex
+ * (only lines leaving the first vertex with `upward_only`).
+ */
 vector<int> TimeOrderedDiagram::FindSkeletonStructure(
     const IntMat& mat,
     bool upward_only/*=false*/
@@ -151,6 +155,10 @@ void TimeOrderedDiagram::InitNull() {
     feynman_class = -1;
 }
 
+/**
+ * List the vertex orderings that leave a Feynman topology unchanged: every
+ * permutation among vertices with the same name, with the external vertex last.
+ */
 vector<vector<int>> TimeOrderedDiagram::GenerateFeynmanOrders() const {
     std::map<string, vector<int>> vertex_groups;
     const int external = GetVirtualVertexPosition();
@@ -256,6 +264,7 @@ void TimeOrderedDiagramManager::Build(
     }
 }
 
+/** Group the diagrams by Feynman topology, number the classes, and return their count. */
 int TimeOrderedDiagramManager::FindSpanningFeynmanDiagrams() {
 
     const int nvertices= vertices.size();

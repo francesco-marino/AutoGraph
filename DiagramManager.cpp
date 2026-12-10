@@ -191,10 +191,11 @@ void DiagramManager::BuildAllowedConnections(bool allow_self_loop) {
 }
 
 
+/** Build a diagram from `mat` and keep it if it is valid, connected when required, and non-empty. */
 void DiagramManager::PushDiagram(const IntMat& mat, bool only_connected) {
     
     shared_ptr<Diagram> diag = CreateDiagram(mat, this->vertices);
-    diag->SetWantConnected(only_connected); // FM: Set if we want just connected diagrams or not. This is used in the validity check of the diagram.
+    diag->SetWantConnected(only_connected); // Used by the diagram's own connectivity check.
     diag->Build();
 
     if (!diag->IsValid()) { return; }

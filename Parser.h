@@ -8,10 +8,26 @@
 using std::string;
 using std::vector;
 
+/**
+ * Split a compact many-body signature such as `pp,hh` into one-character
+ * index labels.
+ *
+ * Characters left of the comma go to `bra_str` (outgoing lines) and those right
+ * of it to `ket_str` (incoming lines); for a virtual (external) vertex the two
+ * sides are swapped. Returns false, with both outputs cleared, if `mb_str` has
+ * no comma. With `debug` set, the split is printed to stdout.
+ */
 bool ProcessMbString(const string& mb_str, vector<string> &bra_str, vector<string> &ket_str, bool isvirtual, bool debug=false);
 
 
-/** Read a `key = value` pair from an input string. */
+/**
+ * Read a `key = value` pair from an input string.
+ *
+ * The first occurrence of `key` anywhere in `input` is used, and the value is
+ * the first whitespace-delimited token after the `=`, converted to `T`. A
+ * missing key returns `T{}` when `isoptional` is set and throws
+ * `std::runtime_error` otherwise.
+ */
 template <typename T>
 T ReadKeyValue(const string &input, const string &key, bool isoptional=false) {
     // Locate the key in the input string

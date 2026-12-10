@@ -27,6 +27,10 @@ void ExponentialOperator::SetMaxNumber(int max_number_in) {
     max_number = max_number_in;
 }
 
+/**
+ * Each product is a multiset of cluster vertices, built from the integer
+ * sequences giving how many copies of each level enter.
+ */
 vector< vector<Vertex> > ExponentialOperator::GetVertexProducts(int max_order) const {
     if (max_level == 0) {
         return {};
@@ -149,6 +153,11 @@ bool CoupledClusterDiagram::CheckIsValidDiagram() {
 
 
 
+/**
+ * Connected in the coupled-cluster sense: besides graph connectivity, every
+ * amplitude must share at least one line with the Hamiltonian, as in
+ * `(H e^T)_C`.
+ */
 bool CoupledClusterDiagram::CheckIsConnected() {
     
     bool connected = Diagram::CheckIsConnected();
@@ -177,6 +186,7 @@ bool CoupledClusterDiagram::CheckIsConnected() {
     return connected;
 }
 
+/** Find equivalent amplitudes and set the symmetry factor from them and the internal lines. */
 void CoupledClusterDiagram::PostProcess() {
     Diagram::PostProcess();
     this->equivalent_vertices = FindEquivalentAmplitudes();
@@ -197,6 +207,7 @@ std::string CoupledClusterDiagram::GetVertexString() const {
 }
 
 
+/** Order the operator strings for Wick's theorem: external vertex, Hamiltonian, then amplitudes. */
 vector<int> CoupledClusterDiagram::GetWickVertexOrder() const {
     vector<int> indices;
     if (HasVirtualVertex()) indices.push_back(GetVirtualVertexPosition());
@@ -279,6 +290,11 @@ bool CoupledClusterDiagramManager::CanVerticesConnect(int i, int j) const {
     return true;
 }
 
+/**
+ * Accept a vertex set with exactly one Hamiltonian and at most one external
+ * vertex, skipping sets whose amplitudes excite more than the Hamiltonian can
+ * de-excite down to the external excitation level.
+ */
 bool CoupledClusterDiagramManager::CheckVertices() const {
     
     const Vertex* hamiltonian = nullptr;

@@ -14,16 +14,24 @@ typedef arma::Mat<int> IntMat;
 
 class Vertex;
 
+/// Output syntax for antisymmetrizing permutation operators.
 enum class PermutationFormat { Latex, Amc };
 
+/** One term of an AMC equation, as produced by a single diagram. */
 struct AmcTerm {
+    /// Name of the result tensor: the external vertex, or `DE` for the energy.
     string result;
+    /// Open indices of the result tensor; empty for the energy.
     string indices;
+    /// Right-hand side: sign, permutation operators, and the summed tensor product.
     string rhs;
 };
 
+/// Index labels assigned to particle lines.
 const vector<string> Particle_inds = {"a", "b", "c", "d", "e", "f", "g", "h", "A", "B", "C", "D", "E", "F", "G", "H"};
+/// Index labels assigned to hole lines.
 const vector<string> Hole_inds     = {"i", "j", "k", "l", "m", "n", "o", "I", "J", "K", "L", "M", "N", "O"};
+/// Index labels assigned to generic lines (particle or hole).
 const vector<string> Generic_inds  = {"p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"};
 
 
@@ -31,47 +39,66 @@ const vector<string> Generic_inds  = {"p", "q", "r", "s", "t", "u", "v", "w", "x
 class FieldOp {
     
     public:
+        /// Create an operator with index label `name_in`.
         FieldOp(
-            const string& name_in="x", 
-            bool is_creation_in=true, 
+            const string& name_in="x",
+            bool is_creation_in=true,
             bool is_fermionic_in=true
-            ) 
+            )
         {
             Init(name_in, is_creation_in, is_fermionic_in);
         }
 
         /// Return the operator's symbolic string.
         string GetString() const;
+        /// Return the index label.
         string GetName() const { return name; }
+        /// Set the index label.
         void SetName(const string& name_in) { name = name_in; }
 
-        /// Return the index kind (particle, hole, or generic).
+        /// Return the index kind from the label: `p` (particle), `h` (hole), `g` (generic), or `x` if unknown.
         string GetIndexType() const;
 
+        /// Return whether this is a creation operator.
         bool IsCreation() const { return is_creation; }
+        /// Return whether the operator is fermionic.
         bool IsFermionic() const { return is_fermionic; }
+        /// Return whether the operator has been contracted.
         bool IsContracted() const { return is_contracted; }
 
+        /// Set the index of the cluster (vertex) the operator belongs to.
         void SetClusterNum(int num) { cluster_num = num; }
+        /// Return the index of the cluster (vertex) the operator belongs to.
         int GetClusterNum() const { return cluster_num; }
 
+        /// Set the operator's position in the flattened operator list.
         void SetOpNum(int num) { op_num = num; }
+        /// Return the operator's position in the flattened operator list.
         int GetOpNum() const { return op_num; }
 
+        /// Set the operator's position within its cluster.
         void SetPosInCluster(int pos) { pos_in_cluster = pos; }
+        /// Return the operator's position within its cluster.
         int GetPosInCluster() const { return pos_in_cluster; }
 
+        /// Set the equivalence class used to build permutation operators.
         void SetEquivNum(int num) { equiv_num = num; }
+        /// Return the equivalence class used to build permutation operators.
         int GetEquivNum() const { return equiv_num; }
 
+        /// Mark the operator as belonging to the external vertex.
         void SetExternal(bool flag) { is_external = flag; }
+        /// Return whether the operator belongs to the external vertex.
         bool IsExternal() const { return is_external; }
 
         /// Record a contraction between this operator and another.
         void ContractedWith(const FieldOp& other);
+        /// Set whether the operator has been contracted.
         void SetContracted(bool flag) { is_contracted = flag; }
 
+        /// Set the flattened-list index of the contraction partner.
         void SetContractionPartner(int index) { contraction_partner = index; }
+        /// Return the flattened-list index of the contraction partner.
         int GetContractionPartner() const { return contraction_partner; }
         
     private:
@@ -109,16 +136,25 @@ class FieldOp {
 class MbOperator {
 
     public:
+        /// Create an empty operator.
         MbOperator(string name="") : name(name), is_external(false), has_fixed_signature(false) {}
 
+        /// Create an operator from a compact `bra,ket` string such as `ab,ij`.
         MbOperator(string mb_string, string name="", bool external=false);
+        /**
+         * Create an operator for `vertex` from a compact `bra,ket` string. The
+         * name and external flag come from the vertex, and a non-Hamiltonian
+         * vertex with a many-body signature fixes the allowed line kinds.
+         */
         MbOperator(string mb_string, shared_ptr<Vertex> vertex);
+        /// Create an operator from separate bra (creation) and ket (annihilation) index labels.
         MbOperator(
             const vector<string>& bra_indices,
             const vector<string>& ket_indices,
             string name="",
             bool external=false
         );
+        /// Create an operator for `vertex` from separate bra and ket index labels.
         MbOperator(
             const vector<string>& bra_indices,
             const vector<string>& ket_indices,
@@ -127,15 +163,19 @@ class MbOperator {
 
         ~MbOperator() {}
 
-        /// Return whether incoming and outgoing lines carry a consistent signature.
+        /// Return whether the contracted indices match the vertex's particle/hole signature (always true without a fixed signature).
         bool HasMatchingSignature() const;
+        /// Return whether the vertex fixes which line kinds this operator accepts.
         bool HasFixedMbSignature() const { return has_fixed_signature; }
 
         /// Return the operator's symbolic string.
         string GetString() const;
+        /// Return all field operators, in order.
         vector< shared_ptr<FieldOp> >& GetOperators() { return ops; }
 
+        /// Return the creation operators.
         vector< shared_ptr<FieldOp> > GetCreationOperators() const      { return creation_ops; };
+        /// Return the annihilation operators.
         vector< shared_ptr<FieldOp> > GetAnnihilationOperators() const  { return annihilation_ops; };
 
         /// Sort the creation or annihilation operators by name, tracking the sign.
@@ -154,12 +194,15 @@ class MbOperator {
         /// Return the AMC index string.
         string GetAmcIndicesString() const;
 
+        /// Set the tensor name.
         void SetName(const string& name_in) { name = name_in; }
 
+        /// Return whether the operator belongs to the external vertex.
         bool IsExternal() const { return is_external; }
 
         /// Append a field operator to this many-body operator.
         void AddOperator(FieldOp& op);
+        /// Append a new field operator with the given index label.
         void AddOperator(const string& name, bool is_creation=true, bool is_fermionic=true);
 
     private:
@@ -193,22 +236,33 @@ class MbOperator {
 };
 
 
+/**
+ * Lines crossing one cut between consecutive vertices of a time-ordered
+ * diagram; each cut gives one energy denominator.
+ */
 struct WickCut {
+    /// Index labels of the hole lines crossing the cut.
     string holes;
+    /// Index labels of the particle lines crossing the cut.
     string particles;
+    /// Number of external lines crossing the cut.
     int external_crossings = 0;
+    /// Net direction of the external lines crossing the cut (+1 per forward line, -1 per backward line).
     int external_flow = 0;
 };
 
 /** Summary of energy denominators and their time ordering. */
 class DiagStats {
     public:
+        /// Clear all recorded denominators.
         void Reset();
         /// Record one energy denominator with its time direction.
         void AddDenominator(int direction);
         /// Return whether any denominator depends on the external frequency.
         bool IsDynamic() const { return omega_denominators > 0; }
+        /// Return the number of denominators that contain the external frequency.
         int GetOmegaDenominatorCount() const { return omega_denominators; }
+        /// Return the direction of each denominator: +1 or -1 for frequency-dependent ones, 0 otherwise.
         const vector<int>& GetTimeOrdering() const { return directions; }
         /// Return a human-readable summary of the denominators.
         string Print() const;
@@ -233,14 +287,22 @@ class Wick {
         /** Contract the previously added operator clusters using `adj_matrix`. */
         bool Contract(const IntMat& adj_matrix);
 
+        /// Add a copy of an operator cluster; clusters follow the row order of the matrix passed to `Contract`.
         void AddOperatorString(MbOperator& op_string) { clusters.push_back(make_shared<MbOperator>(op_string)); }
+        /// Add a shared operator cluster; clusters follow the row order of the matrix passed to `Contract`.
         void AddOperatorString(shared_ptr<MbOperator> op_string_ptr) { clusters.push_back(op_string_ptr); }
 
+        /// Set the diagram type label; `TimeOrdered` enables energy denominators.
         void SetDiagramType(string diag_type) {this->diag_type = diag_type; }
+        /// Return the cuts between consecutive vertices used for the energy denominators.
         const vector<WickCut>& GetDenominatorCuts() const { return denominator_cuts; }
+        /// Return the LaTeX energy denominators, one per non-empty cut.
         const vector<string>& GetEnergyDenominators() const { return energy_denominators; }
+        /// Return the denominator directions recorded in the `DiagStats` summary.
         const vector<int>& GetDenominatorDirections() const { return diag_stats.GetTimeOrdering(); }
+        /// Return the energy-denominator statistics.
         const DiagStats& GetDiagStats() const { return diag_stats; }
+        /// Return the overall sign contributed by frequency-dependent denominators.
         int GetDenominatorSign() const { return denominator_sign; }
 
         /// Return the contracted expression as a single string.
@@ -276,6 +338,7 @@ class Wick {
             string& sum_indices_string
         );
 
+        /// Wrap an einsum right-hand side in the bra and ket permutation-operator calls given in `bra_ket_perm`.
         string WrapEinsumPermutationOperators(
             string rhs,
             const vector<string>& bra_ket_perm
@@ -286,12 +349,16 @@ class Wick {
         /// pIJK). Emitted once before the diagrams in `einsum` mode.
         static string GetEinsumPermutationDefinitions();
 
+        /// Return whether `Contract` has completed.
         bool Ready() const { return contracted; }
         /// Return whether every operator found a contraction partner.
         bool IsFullyContracted() const;
+        /// Return the fermionic sign of the contraction.
         int GetSign() const { return sign; }
+        /// Return whether every cluster's contracted indices match its vertex signature.
         bool HasMatchingSignature() const;
 
+        /// Remove all clusters and contraction results.
         void Reset() { Init(); }
     
 
@@ -345,4 +412,5 @@ class Wick {
         
 };
 
+// Contract a small hard-coded example and print it (development check).
 void ExampleWick();
