@@ -1,7 +1,7 @@
 CXXFLAGS_ALL = $(CXXFLAGS) $(OLEVEL) $(ARCH) $(ARMA_FLAGS) $(if $(ARMADILLO_INC),-I$(ARMADILLO_INC))
 DEPFLAGS = -MMD -MP
 
-coupled_cluster_objs = CoupledClusterDiagram.o Factorize.o
+coupled_cluster_objs = CoupledClusterDiagram.o
 time_ordered_objs = TimeOrderedDiagram.o
 cpp_objects = Main.o Vertex.o Parser.o DataStructures.o Wick.o Config.o \
 	DiagramManager.o Diagram.o Timer.o $(coupled_cluster_objs) $(time_ordered_objs)
@@ -18,7 +18,6 @@ $(EXE).exe: $(cpp_objects)
 	$(CXX) $(CXXFLAGS_ALL) $(DEPFLAGS) -c $< -o $@
 
 Main.o: Main.cpp CoupledClusterDiagram.h Config.h DiagramManager.h Timer.h TimeOrderedDiagram.h Vertex.h
-Factorize.o: CoupledClusterDiagram.o
 CoupledClusterDiagram.o: CoupledClusterDiagram.cpp CoupledClusterDiagram.h Diagram.h DiagramManager.h
 TimeOrderedDiagram.o: TimeOrderedDiagram.cpp TimeOrderedDiagram.h Diagram.h DiagramManager.h
 Config.o: Config.cpp Config.h CoupledClusterDiagram.h Vertex.h
