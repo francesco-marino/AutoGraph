@@ -72,9 +72,9 @@ class TimeOrderedDiagramManager : public DiagramManager {
         void Build(bool only_connected=true, bool allow_self_loop=false) override;
 
         /// Return the number of distinct Feynman topologies found.
-        int GetNumberOfFeynmanClasses() const { return n_feynman_classes; }
+        int GetNumberOfFeynmanClasses() const { return n_feynman_classes; }  // Unused: not called anywhere in AutoGraph.
         /// Return the Feynman topologies keyed by their class index.
-        const std::map<int, IntMat>& GetFeynmanTopologies() const { return feynman_topologies; }
+        const std::map<int, IntMat>& GetFeynmanTopologies() const { return feynman_topologies; }  // Unused: not called anywhere in AutoGraph.
 
         /// Format every diagram as LaTeX, grouped by Feynman topology when topologies were found.
         string GetLatexExpressions(bool show_ext=false) const override;

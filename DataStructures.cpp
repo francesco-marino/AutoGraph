@@ -76,6 +76,7 @@ vector<int> select_by_condition(
 
 
 /** Return the index of `(c,r)` in an upper triangular matrix with `c > r`. */
+// Unused: not called anywhere in AutoGraph.
 int IndexUpperTriangular(int r, int c, int N) {
 	if (c<=r) return -1;		// 	c must be greater than r
 	// See https://math.stackexchange.com/questions/646117/how-to-find-a-function-mapping-matrix-indices

@@ -71,7 +71,7 @@ void DiagramManager::EnumerateDiagrams(
     bool allow_self_loop
     ) {
     
-    bool debug = false;
+    bool debug = false;  // Development: set to true for diagnostic output.
     int n = vertices.size();
 
     // Sum( Row(i) ) = Nout(i)
@@ -241,6 +241,7 @@ vector< vector<int> > DiagramManager::GeneratePossibleColumns(int col_num) {
 }
 
 
+// Unused: not called anywhere in AutoGraph.
 void DiagramManager::AssignVertices(const vector< shared_ptr<Vertex> >& vertices_in) {
     vertices.clear();
     for (const auto& v : vertices_in) {
@@ -268,6 +269,7 @@ void DiagramManager::Build(
 }
 
 
+// Development: diagnostic helper, not called in the main workflow.
 void DiagramManager::PrintAdjacencyMatrices() const {
     
     for (int ind=0; ind<diagrams.size(); ++ind) {
@@ -280,6 +282,7 @@ void DiagramManager::PrintAdjacencyMatrices() const {
 }
 
 /** Print the adjacency matrix for each diagram. */
+// Development: diagnostic helper, not called in the main workflow.
 void DiagramManager::PrintMatrices() const {
     for (int ind=0; ind<diagrams.size(); ++ind) {
         cout << "Matrix " << ind+1 << ":\n";
@@ -291,6 +294,7 @@ void DiagramManager::PrintMatrices() const {
 }
 
 /** Print details of each diagram. */
+// Development: diagnostic helper, not called in the main workflow.
 void DiagramManager::Print() const {
     if (0==diagrams.size()) {
         cout << "No diagrams to display.\n";
@@ -304,6 +308,7 @@ void DiagramManager::Print() const {
     return;
 }
 
+// Development: diagnostic helper, not called in the main workflow.
 void DiagramManager::SummarizeDiagrams() const {
     for (auto & diag: diagrams) {
         cout << diag->GetVertexString() << "\n";

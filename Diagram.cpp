@@ -14,6 +14,7 @@ Diagram::Diagram() {
     InitNull(); 
 }
 
+// Unused: not called anywhere in AutoGraph.
 Diagram::Diagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in) { 
     InitDiagram(mat, vertices_in);
 }
@@ -34,6 +35,7 @@ void Diagram::InitDiagram(const IntMat& mat, const vector< shared_ptr<Vertex> >&
     SetVertices(vertices_in); 
 }
 
+// Unused: not called anywhere in AutoGraph.
 void Diagram::InitDiagram(const IntMat& mat, const vector<Vertex>& vertices_in) {
     InitDiagram(mat);
     SetVertices(vertices_in); 
@@ -46,6 +48,7 @@ void Diagram::SetVertices(const vector< shared_ptr<Vertex> >& vertices_in) {
     }
 }
 
+// Unused: not called anywhere in AutoGraph.
 void Diagram::SetVertices(const vector<Vertex>& vertices_in) {
     vertices.clear();
     for (const auto& v : vertices_in) {
@@ -300,6 +303,7 @@ string Diagram::GetSymmetryFactorString() const {
 }
 
 /** Check whether two vertices are connected. */
+// Unused: not called anywhere in AutoGraph.
 bool Diagram::AreVerticesConnected(int i, int j) const {
     return adjacency_matrix(i,j) + adjacency_matrix(j,i) > 0;
 }
@@ -311,6 +315,7 @@ vector<int> Diagram::GetExternalSignature() const {
     return { ExtVert->GetNout(), ExtVert->GetNin() };
 }
 
+// Unused: not called anywhere in AutoGraph.
 bool Diagram::HasEmptyExpression() const {
     if (!IsValid()) return true;
     if (!CanGenerateLatexExpr()) return true;
@@ -414,6 +419,7 @@ std::string Diagram::GetVertexString() const {
     return vstr;
 }
 
+// Development: diagnostic helper, not called in the main workflow.
 void Diagram::Print() const {
     
     cout << "Diagram Type: " << GetDiagramType() << "\n";
@@ -433,6 +439,7 @@ void Diagram::Print() const {
 
 
 /** Print the vertices and the number of connections between them. */
+// Development: diagnostic helper, not called in the main workflow.
 string Diagram::PrintStructure() const{
     string structure = "";
     for (int i=0; i<vertices.size(); ++i) {
@@ -451,6 +458,7 @@ string Diagram::PrintStructure() const{
 
 
 /** Write the adjacency matrix as a readable string. */
+// Development: diagnostic helper, not called in the main workflow.
 string Diagram::GetAdjacencyMatrixString() const {
     // Start and end with {,}.
     // Write line by line, and rows with semicolons.
@@ -471,7 +479,7 @@ vector< vector<int> > Diagram::FindEquivalentAmplitudes() {
     
     vector< vector<int> > groups_eqv;
     int group_counter = 0;
-    bool debug = false;
+    bool debug = false;  // Development: set to true for diagnostic output.
 
     if (!this->HasHVertex()) return groups_eqv;  // If there is no Hamiltonian vertex, there are no equivalent amplitudes.
     

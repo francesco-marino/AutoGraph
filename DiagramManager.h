@@ -69,7 +69,7 @@ class DiagramManager {
         vector< shared_ptr<Vertex> >& GetVertices() { return vertices; }
 
         /// Return the generated diagrams.
-        vector< shared_ptr<Diagram> >& GetDiagrams() { return diagrams; }
+        vector< shared_ptr<Diagram> >& GetDiagrams() { return diagrams; }  // Unused: not called anywhere in AutoGraph.
         /// Return the diagram at `index`.
         shared_ptr<Diagram>& GetDiagram(int index) { return diagrams[index]; }
         /// Return the number of generated diagrams.

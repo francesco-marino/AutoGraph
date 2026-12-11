@@ -5,8 +5,8 @@
 #include <string>
 #include <vector>
 
-#include "Wick.h"
 #include "Vertex.h"
+#include "Wick.h"
 
 using std::vector;
 using std::string;
@@ -31,9 +31,9 @@ class Diagram {
         /// Create an empty diagram.
         Diagram();
         /// Create a diagram from an adjacency matrix; vertices are set later.
-        Diagram(const IntMat& mat);
+        Diagram(const IntMat& mat);  // Unused: declared but not defined.
         /// Create a diagram from an adjacency matrix and copies of the vertices.
-        Diagram(const IntMat& mat, const vector<Vertex>& vertices_in);
+        Diagram(const IntMat& mat, const vector<Vertex>& vertices_in);  // Unused: declared but not defined.
         /// Create a diagram from an adjacency matrix and shared vertices.
         Diagram(const IntMat& mat, const vector< shared_ptr<Vertex> >& vertices_in);
 
@@ -99,7 +99,7 @@ class Diagram {
         /// Return whether the diagram passed all validity checks.
         bool IsValid() const { return is_valid; }
         /// Return the skeleton structure used to classify time-ordered diagrams.
-        vector<int> GetSkeletonStructure() const { return skeleton_structure; }
+        vector<int> GetSkeletonStructure() const { return skeleton_structure; }  // Unused: not called anywhere in AutoGraph.
         /// Return whether the diagram is invalid or renders to an empty expression.
         bool HasEmptyExpression() const;
 
@@ -123,7 +123,7 @@ class Diagram {
         /// Print a description of the diagram to stdout.
         virtual void Print() const;
         /// Print the adjacency matrix to stdout.
-        void PrintMat() const { adjacency_matrix.print(); }
+        void PrintMat() const { adjacency_matrix.print(); }  // Development: diagnostic helper, not called in the main workflow.
 
         /// Return the symmetry factor that divides the diagram's expression.
         int GetSymmetryFactor() const { return symmetry_factor; }

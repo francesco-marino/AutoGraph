@@ -130,11 +130,13 @@ void Vertex::GetSignature(vector<string> &In, vector<string> &Out) const {
     In  = this->in_sign;
 }
 
+// Unused: not called anywhere in AutoGraph.
 void Vertex::GetSignature(int &na_out, int &na_in) const {
     na_out = this->na_out;
     na_in = this->na_in;
 }
 
+// Unused: not called anywhere in AutoGraph.
 void Vertex::GetSignature(
     int &np_out, int &nh_out, 
     int &np_in, int &nh_in
@@ -189,6 +191,7 @@ std::pair<int, int> Vertex::GetMode() const {
 }
 
 
+// Development: diagnostic helper, not called in the main workflow.
 void TestVertices() {
     vector<Vertex> vertices;
     vertices.push_back( Vertex("p,h") );

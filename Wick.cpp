@@ -26,6 +26,7 @@ void DiagStats::AddDenominator(int direction) {
     if (direction != 0) ++omega_denominators;
 }
 
+// Development: diagnostic helper, not called in the main workflow.
 string DiagStats::Print() const {
     std::ostringstream output;
     output << "DiagStats: " << (IsDynamic() ? "dynamic" : "static")
@@ -72,6 +73,7 @@ string MbOperator::GetString() const {
     return oss.str();
 }
 
+// Development: used only by ExampleWick.
 MbOperator::MbOperator(
     string mb_string, 
     string name/*=""*/, 
@@ -90,6 +92,7 @@ MbOperator::MbOperator(
 }
 
 
+// Unused: not called anywhere in AutoGraph.
 MbOperator::MbOperator(string mb_string, shared_ptr<Vertex> vertex) :
     vertex(vertex),
     name(vertex->GetLatexSymbol()),
@@ -106,6 +109,7 @@ MbOperator::MbOperator(string mb_string, shared_ptr<Vertex> vertex) :
 }
 
 
+// Unused: not called anywhere in AutoGraph.
 MbOperator::MbOperator(
     const vector<string>& bra_indices,
     const vector<string>& ket_indices,
@@ -225,6 +229,7 @@ void MbOperator::CountOperatorTypes(
 }
 
 
+// Unused: not called anywhere in AutoGraph.
 void MbOperator::AddOperator(FieldOp& op) { 
     op.SetPosInCluster(ops.size());  // Set the position of the operator within the cluster
     ops.push_back( make_shared<FieldOp>(op) ); 
@@ -387,6 +392,7 @@ string MbOperator::GetEinsumTensorString(const string& storage_convention) const
 
 
 
+// Unused: not called anywhere in AutoGraph.
 void MbOperator::GetCreationAndAnnihilationStrings(
     string &cre_str, 
     string &ann_str
@@ -666,13 +672,14 @@ void Wick::Init() {
 bool Wick::Contract(const IntMat& adj_matrix) {
 
     int sign = 1;  // Initialize the sign of the contraction
-    bool debug = false;
+    bool debug = false;  // Development: set to true for diagnostic output.
 
     if ( adj_matrix.n_cols!=clusters.size()) return false;
     if ( !this->CheckAdjacencyMatrix(adj_matrix) ) return false;
 
     this->PrepareForContraction();  
 
+    // Development: the counts are only printed when debug is set in CountVertices.
     CountVertices();  // Count the number of vertices in each cluster for debugging
 
     // Print cluster names
@@ -1103,7 +1110,7 @@ string Wick::GetSumIndicesString() const {
 
 vector<string> Wick::FindPermutationClasses(PermutationFormat format) {
 
-    bool debug = false;
+    bool debug = false;  // Development: set to true for diagnostic output.
     vector<string> perm_strings_(2);
 
     auto &external_cluster = clusters[0];
@@ -1433,9 +1440,10 @@ string Wick::GetSignString() const {
 }
 
 /** Count creation and annihilation operators in each internal cluster. */
+// Development: diagnostic helper, not called in the main workflow.
 vector<int> Wick::CountVertices() const {
     vector<int> vertex_counts;
-    bool debug = false;
+    bool debug = false;  // Development: set to true for diagnostic output.
     for (const auto& cluster : clusters) {
         if (cluster->IsExternal()) continue;
         int nlegs=0, tmp=0;
@@ -1546,6 +1554,7 @@ void Wick::GetEinsumString(
 }
 
 
+// Development: diagnostic helper, not called in the main workflow.
 void ExampleWick() {
     
     Wick wick;

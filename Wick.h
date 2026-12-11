@@ -261,7 +261,7 @@ class DiagStats {
         /// Return whether any denominator depends on the external frequency.
         bool IsDynamic() const { return omega_denominators > 0; }
         /// Return the number of denominators that contain the external frequency.
-        int GetOmegaDenominatorCount() const { return omega_denominators; }
+        int GetOmegaDenominatorCount() const { return omega_denominators; }  // Unused: not called anywhere in AutoGraph.
         /// Return the direction of each denominator: +1 or -1 for frequency-dependent ones, 0 otherwise.
         const vector<int>& GetTimeOrdering() const { return directions; }
         /// Return a human-readable summary of the denominators.
@@ -288,18 +288,18 @@ class Wick {
         bool Contract(const IntMat& adj_matrix);
 
         /// Add a copy of an operator cluster; clusters follow the row order of the matrix passed to `Contract`.
-        void AddOperatorString(MbOperator& op_string) { clusters.push_back(make_shared<MbOperator>(op_string)); }
+        void AddOperatorString(MbOperator& op_string) { clusters.push_back(make_shared<MbOperator>(op_string)); }  // Development: used only by ExampleWick.
         /// Add a shared operator cluster; clusters follow the row order of the matrix passed to `Contract`.
         void AddOperatorString(shared_ptr<MbOperator> op_string_ptr) { clusters.push_back(op_string_ptr); }
 
         /// Set the diagram type label; `TimeOrdered` enables energy denominators.
         void SetDiagramType(string diag_type) {this->diag_type = diag_type; }
         /// Return the cuts between consecutive vertices used for the energy denominators.
-        const vector<WickCut>& GetDenominatorCuts() const { return denominator_cuts; }
+        const vector<WickCut>& GetDenominatorCuts() const { return denominator_cuts; }  // Unused: not called anywhere in AutoGraph.
         /// Return the LaTeX energy denominators, one per non-empty cut.
         const vector<string>& GetEnergyDenominators() const { return energy_denominators; }
         /// Return the direction of each energy denominator (+1/-1 frequency-dependent, 0 static).
-        const vector<int>& GetDenominatorDirections() const { return diag_stats.GetTimeOrdering(); }
+        const vector<int>& GetDenominatorDirections() const { return diag_stats.GetTimeOrdering(); }  // Unused: not called anywhere in AutoGraph.
         /// Return the energy-denominator statistics.
         const DiagStats& GetDiagStats() const { return diag_stats; }
         /// Return the overall sign contributed by frequency-dependent denominators.

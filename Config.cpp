@@ -1,4 +1,4 @@
-#include "Config.h" 
+#include "Config.h"
 #include "Parser.h"
 
 #include <fstream>
@@ -117,6 +117,7 @@ vector<string> ParseVertexChoices(const string& raw_value) {
 }
 
 // Recursive helper for CartesianProduct.
+// Unused: not called anywhere in AutoGraph.
 void CartesianProductRecursive(
     const vector< vector<string> >& dimensions,
     size_t index,
@@ -135,6 +136,7 @@ void CartesianProductRecursive(
 }
 
 // Return every combination that picks one value from each dimension.
+// Unused: not called anywhere in AutoGraph.
 vector< vector<string> > CartesianProduct(const vector< vector<string> >& dimensions) {
     vector< vector<string> > result;
     if (dimensions.empty()) {
@@ -335,6 +337,7 @@ vector<string> ConfigReader::ReadDiagrams() {
 }
 
 
+// Unused (legacy): parsed for compatibility, has no effect.
 void ConfigReader::ReadLegacyOptions() {
     // Legacy CC input compatibility: Options.include_3n is parsed but has no
     // effect. Hamiltonian membership now selects the product expansion limit.
@@ -464,6 +467,7 @@ Vertex ConfigReader::ReadVertexString(const string& vertex_string) const {
 
     scalar = ReadOptionalBool(vertex_string, "scalar", true);
 
+    // Unused (legacy): parsed for compatibility, has no effect.
     must_be_connected_str = ReadRawValue(vertex_string, "must_be_connected", true);
     if (must_be_connected_str == "false") must_be_connected = false;
 

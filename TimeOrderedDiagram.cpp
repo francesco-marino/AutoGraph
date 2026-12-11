@@ -304,6 +304,7 @@ int TimeOrderedDiagramManager::FindSpanningFeynmanDiagrams() {
 }
 
 
+// Development: only reached when debug is set in GetLatexExpressions.
 string TimeOrderedDiagramManager::FormatDiagramStatistics(
 
     const vector<shared_ptr<TimeOrderedDiagram>>& emitted) const {
@@ -339,7 +340,7 @@ string TimeOrderedDiagramManager::GetLatexExpressions(bool show_ext) const {
     }
     ostringstream tmp;
     vector<shared_ptr<TimeOrderedDiagram>> emitted;
-    bool debug = false;
+    bool debug = false;  // Development: set to true for diagnostic output.
 
     for (const auto& [class_id, topology] : feynman_topologies) {
         vector<string> expressions;

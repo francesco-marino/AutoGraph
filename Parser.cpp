@@ -32,7 +32,7 @@ bool ProcessMbString(
     vector<string> &bra_str, 
     vector<string> &ket_str, 
     bool isvirtual,
-    bool debug/*=false*/
+    bool debug/*=false*/  // Development: set to true for diagnostic output.
     ) {
     const size_t comma_pos = mb_str.find(',');
     if (comma_pos == string::npos) {
