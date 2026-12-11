@@ -1,3 +1,6 @@
+% Right (2h, 3h1p) and left two-particle-removed EOM-CC equations with a two-body
+% Hamiltonian; 19 diagrams.
+% Command: ./Main.exe Examples/Eom_2pr.in
 Reading input from file: Examples/Eom_2pr.in
 OutR_{ij} =  P(ij) \sum_{k}  f^{k}_{i} r_{jk}   \\ 
 OutR_{ij} =  \sum_{ak}  f^{k}_{a} r^{a}_{ijk}   \\ 
@@ -20,4 +23,4 @@ OutL^{ijk}_{a} =  \frac{1}{2} P(jk|i) \sum_{lm}  v^{jk}_{lm} l^{ilm}_{a}   \\
 OutL^{ijk}_{a} = - P(ij|k) \sum_{bl}  v^{bk}_{al} l^{ijl}_{b}   \\ 
 Total number of diagrams generated: 19
 
-Time = 0.000520233 s
+Time = 0.000406261 s

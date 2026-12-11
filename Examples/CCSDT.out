@@ -1,3 +1,6 @@
+% CCSDT energy, singles, doubles, and triples equations with a normal-ordered
+% one- plus two-body Hamiltonian (f, v); 102 diagrams.
+% Command: ./Main.exe Examples/Coupled_Cluster_Eqs.in
 Reading input from file: Examples/Coupled_Cluster_Eqs.in
 E =  \sum_{ai} f^{i}_{a} t^{a}_{i}   \\ 
 E =  \frac{1}{4} \sum_{abij} v^{ij}_{ab} t^{ab}_{ij}   \\ 
@@ -103,4 +106,4 @@ T^{abc}_{ijk} = - \frac{1}{2} P(ijk) P(ab|c) \sum_{delm}  v^{lm}_{de} t^{d}_{i} 
 T^{abc}_{ijk} =  \frac{1}{2} P(jk|i) P(abc) \sum_{delm}  v^{lm}_{de} t^{d}_{i} t^{c}_{l} t^{b}_{m} t^{ae}_{jk}   \\ 
 Total number of diagrams generated: 102
 
-Time = 0.00495667 s
+Time = 0.00384168 s

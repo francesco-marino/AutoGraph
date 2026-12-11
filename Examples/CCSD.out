@@ -1,3 +1,6 @@
+% CCSD energy, singles, and doubles equations with a normal-ordered one- plus
+% two-body Hamiltonian (f, v); 48 diagrams.
+% Command: ./Main.exe Examples/CCSD.in
 Reading input from file: Examples/CCSD.in
 E =  \sum_{ai} f^{i}_{a} t^{a}_{i}   \\ 
 E =  \frac{1}{4} \sum_{abij} v^{ij}_{ab} t^{ab}_{ij}   \\ 
@@ -49,4 +52,4 @@ D^{ab}_{ij} =  \frac{1}{2} P(ij) P(ab) \sum_{ckl}  v^{kl}_{ci} t^{c}_{j} t^{b}_{
 D^{ab}_{ij} = - \frac{1}{4} P(ij) P(ab) \sum_{cdkl}  v^{kl}_{cd} t^{c}_{i} t^{d}_{j} t^{b}_{k} t^{a}_{l}   \\ 
 Total number of diagrams generated: 48
 
-Time = 0.00129888 s
+Time = 0.00137946 s

@@ -1,3 +1,6 @@
+# CCSD energy, singles, and doubles equations as Python opt_einsum contractions;
+# 48 diagrams. The permutation operators are defined first.
+# Command: ./Main.exe Examples/CCSD.in --format=einsum
 Reading input from file: Examples/CCSD.in
 # --- Permutation (antisymmetrizer) operators for the einsum equations ---
 # Doubles axes: (a, b, i, j).  Triples axes: (a, b, c, i, j, k).
@@ -82,4 +85,4 @@ O_pphh += 0.5 * pAB(pIJ(contract('cikl, cj, bk, al -> abij', np.conj(v_phhh), t1
 O_pphh += -0.25 * pAB(pIJ(contract('cdkl, ci, dj, bk, al -> abij', np.conj(v_pphh), t1, t1, t1, t1)))
 Total number of diagrams generated: 48
 
-Time = 0.00157561 s
+Time = 0.00408204 s

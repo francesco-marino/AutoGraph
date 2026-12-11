@@ -29,7 +29,7 @@ Vertex {
     vertices = V*V*V*V*V*V
 }
 
-// Two-body MBPT energy diagrams through sixth order (1 + 3 + 39 + 840 + 27300 = 883).
+// Two-body MBPT energy diagrams through sixth order (1 + 3 + 39 + 840 + 27300 = 28183).
 Diagram {
     out = 0
     ampl = [H2, H3, H4, H5, H6]
