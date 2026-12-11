@@ -1,5 +1,6 @@
-% Right and left EOM-CCSD equations with a two-body Hamiltonian h; 26 diagrams.
-% Command: ./Main.exe Examples/Eom_Ccsd.in
+% Right and left EOM-CCSD equations with a two-body Hamiltonian; 26 diagrams.
+% Eom_Ccsd.amc contains the same equations as AMC input.
+% Generated with: ./Main.exe Examples/Eom_Ccsd.in
 Reading input from file: Examples/Eom_Ccsd.in
 S^{a}_{i} =  \sum_{b}  h^{a}_{b} r^{b}_{i}   \\ 
 S^{a}_{i} = - \sum_{j}  h^{j}_{i} r^{a}_{j}   \\ 
@@ -29,4 +30,4 @@ l^{ij}_{ab} =  P(ab) P(ij) \sum_{ck}  h^{cj}_{ak} l^{ik}_{bc}   \\
 l^{ij}_{ab} =  \frac{1}{2} \sum_{cd}  h^{cd}_{ab} l^{ij}_{cd}   \\ 
 Total number of diagrams generated: 26
 
-Time = 0.000473861 s
+Time = 0.00101601 s

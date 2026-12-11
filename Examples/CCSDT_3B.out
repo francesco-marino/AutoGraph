@@ -1,7 +1,9 @@
-% CCSDT energy, singles, doubles, and triples equations with a normal-ordered
-% one-, two-, and three-body Hamiltonian (f, v, w); 376 diagrams.
-% Command: ./Main.exe Examples/CCSDT_3N.in
-Reading input from file: Examples/CCSDT_3N.in
+% CCSDT equations (energy through triples) with a normal-ordered one-, two-, and
+% three-body Hamiltonian; 376 diagrams.
+% Generated with: ./Main.exe Examples/Coupled_Cluster_Eqs.in
+% after setting, in its Diagram block,
+%     out = OutCcsdt, H = Ham3b, ampl = Ccsdt
+Reading input from file: Examples/Coupled_Cluster_Eqs.in
 E =  \sum_{ai} f^{i}_{a} t^{a}_{i}   \\ 
 E =  \frac{1}{4} \sum_{abij} v^{ij}_{ab} t^{ab}_{ij}   \\ 
 E =  \frac{1}{2} \sum_{abij} v^{ij}_{ab} t^{a}_{i} t^{b}_{j}   \\ 
@@ -380,4 +382,4 @@ T^{abc}_{ijk} =  \frac{1}{12} P(ijk) P(abc) \sum_{delmn}  w^{lmn}_{dei} t^{d}_{j
 T^{abc}_{ijk} =  \frac{1}{36} P(ijk) P(abc) \sum_{deflmn}  w^{lmn}_{def} t^{d}_{i} t^{e}_{j} t^{f}_{k} t^{c}_{l} t^{b}_{m} t^{a}_{n}   \\ 
 Total number of diagrams generated: 376
 
-Time = 0.0544621 s
+Time = 0.514793 s

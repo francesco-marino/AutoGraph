@@ -1,0 +1,35 @@
+% Time-ordered self-energy diagrams at second and third order (2 + 18 = 20
+% diagrams), grouped by Feynman topology.
+% Generated with: ./Main.exe Examples/SelfEnergy.in
+Reading input from file: Examples/SelfEnergy.in
+Feynman class 0
+Number of diagrams: 2
+Sigma^{p}_{q} =  \frac{1}{2} \sum_{aij}  v^{ap}_{ij} v^{ij}_{aq} (\omega - \Delta^{ij}_{a} - i\eta)^{-1}   \\ 
+Sigma^{p}_{q} =  \frac{1}{2} \sum_{abi}  v^{ab}_{iq} v^{ip}_{ab} (\omega + \Delta^{i}_{ab} + i\eta)^{-1}   \\ 
+Feynman class 0
+Number of diagrams: 6
+Sigma^{p}_{q} =  \frac{1}{2} \sum_{abijk}  v^{ap}_{iq} v^{bi}_{jk} v^{jk}_{ab} \epsilon^{i}_{a} \epsilon^{jk}_{ab}   \\ 
+Sigma^{p}_{q} =  \frac{1}{2} \sum_{abijk}  v^{ab}_{ij} v^{ip}_{kq} v^{jk}_{ab} \epsilon^{ij}_{ab} \epsilon^{jk}_{ab}   \\ 
+Sigma^{p}_{q} =  \frac{1}{2} \sum_{abcij}  v^{ap}_{iq} v^{bc}_{aj} v^{ij}_{bc} \epsilon^{i}_{a} \epsilon^{ij}_{bc}   \\ 
+Sigma^{p}_{q} = - \frac{1}{2} \sum_{abcij}  v^{ab}_{ij} v^{cp}_{aq} v^{ij}_{bc} \epsilon^{ij}_{ab} \epsilon^{ij}_{bc}   \\ 
+Sigma^{p}_{q} = - \frac{1}{2} \sum_{abijk}  v^{ab}_{ij} v^{ij}_{ak} v^{kp}_{bq} \epsilon^{ij}_{ab} \epsilon^{k}_{b}   \\ 
+Sigma^{p}_{q} = - \frac{1}{2} \sum_{abcij}  v^{ab}_{ij} v^{ci}_{ab} v^{jp}_{cq} \epsilon^{ij}_{ab} \epsilon^{j}_{c}   \\ 
+Feynman class 1
+Number of diagrams: 6
+Sigma^{p}_{q} = - \sum_{abijk}  v^{ap}_{ij} v^{bi}_{kq} v^{jk}_{ab} (\omega - \Delta^{ij}_{a} - i\eta)^{-1} \epsilon^{jk}_{ab}   \\ 
+Sigma^{p}_{q} = - \sum_{abijk}  v^{ap}_{ij} v^{bi}_{ak} v^{jk}_{bq} (\omega - \Delta^{ij}_{a} - i\eta)^{-1} (\omega - \Delta^{jk}_{b} - i\eta)^{-1}   \\ 
+Sigma^{p}_{q} =  \sum_{abcij}  v^{ab}_{iq} v^{cp}_{aj} v^{ij}_{bc} (\omega + \Delta^{i}_{ab} + i\eta)^{-1} \epsilon^{ij}_{bc}   \\ 
+Sigma^{p}_{q} =  \sum_{abcij}  v^{ab}_{iq} v^{ci}_{aj} v^{jp}_{bc} (\omega + \Delta^{i}_{ab} + i\eta)^{-1} (\omega + \Delta^{j}_{bc} + i\eta)^{-1}   \\ 
+Sigma^{p}_{q} = - \sum_{abcij}  v^{ab}_{ij} v^{ci}_{aq} v^{jp}_{bc} \epsilon^{ij}_{ab} (\omega + \Delta^{j}_{bc} + i\eta)^{-1}   \\ 
+Sigma^{p}_{q} =  \sum_{abijk}  v^{ab}_{ij} v^{ip}_{ak} v^{jk}_{bq} \epsilon^{ij}_{ab} (\omega - \Delta^{jk}_{b} - i\eta)^{-1}   \\ 
+Feynman class 2
+Number of diagrams: 6
+Sigma^{p}_{q} = - \frac{1}{4} \sum_{aijkl}  v^{ap}_{ij} v^{ij}_{kl} v^{kl}_{aq} (\omega - \Delta^{ij}_{a} - i\eta)^{-1} (\omega - \Delta^{kl}_{a} - i\eta)^{-1}   \\ 
+Sigma^{p}_{q} =  \frac{1}{4} \sum_{abijk}  v^{ab}_{iq} v^{ip}_{jk} v^{jk}_{ab} (\omega + \Delta^{i}_{ab} + i\eta)^{-1} \epsilon^{jk}_{ab}   \\ 
+Sigma^{p}_{q} =  \frac{1}{4} \sum_{abijk}  v^{ab}_{ij} v^{ij}_{kq} v^{kp}_{ab} \epsilon^{ij}_{ab} (\omega + \Delta^{k}_{ab} + i\eta)^{-1}   \\ 
+Sigma^{p}_{q} =  \frac{1}{4} \sum_{abcij}  v^{ap}_{ij} v^{bc}_{aq} v^{ij}_{bc} (\omega - \Delta^{ij}_{a} - i\eta)^{-1} \epsilon^{ij}_{bc}   \\ 
+Sigma^{p}_{q} =  \frac{1}{4} \sum_{abcdi}  v^{ab}_{iq} v^{cd}_{ab} v^{ip}_{cd} (\omega + \Delta^{i}_{ab} + i\eta)^{-1} (\omega + \Delta^{i}_{cd} + i\eta)^{-1}   \\ 
+Sigma^{p}_{q} =  \frac{1}{4} \sum_{abcij}  v^{ab}_{ij} v^{cp}_{ab} v^{ij}_{cq} \epsilon^{ij}_{ab} (\omega - \Delta^{ij}_{c} - i\eta)^{-1}   \\ 
+Total number of diagrams generated: 20
+
+Time = 0.000747273 s

@@ -1,0 +1,36 @@
+% Coupled-cluster Lambda (left) equations, singles through triples projections,
+% with a two-body Hamiltonian; 29 diagrams.
+% Generated with: ./Main.exe Examples/Lambda.in
+Reading input from file: Examples/Lambda.in
+S^{i}_{a} =   f^{i}_{a}   \\ 
+S^{i}_{a} =  \sum_{j}  f^{i}_{j} l^{j}_{a}   \\ 
+S^{i}_{a} = - \sum_{b}  f^{b}_{a} l^{i}_{b}   \\ 
+S^{i}_{a} =  \sum_{bj}  f^{b}_{j} l^{ij}_{ab}   \\ 
+S^{i}_{a} = - \sum_{bj}  v^{bi}_{aj} l^{j}_{b}   \\ 
+S^{i}_{a} = - \frac{1}{2} \sum_{bjk}  v^{bi}_{jk} l^{jk}_{ab}   \\ 
+S^{i}_{a} = - \frac{1}{2} \sum_{bcj}  v^{bc}_{aj} l^{ij}_{bc}   \\ 
+S^{i}_{a} =  \frac{1}{4} \sum_{bcjk}  v^{bc}_{jk} l^{ijk}_{abc}   \\ 
+D^{ij}_{ab} = - P(ab) P(ij)  f^{j}_{a} l^{i}_{b}   \\ 
+D^{ij}_{ab} =  P(ij) \sum_{k}  f^{j}_{k} l^{ik}_{ab}   \\ 
+D^{ij}_{ab} =  P(ab) \sum_{c}  f^{c}_{a} l^{ij}_{bc}   \\ 
+D^{ij}_{ab} =  \sum_{ck}  f^{c}_{k} l^{ijk}_{abc}   \\ 
+D^{ij}_{ab} =   v^{ij}_{ab}   \\ 
+D^{ij}_{ab} =  P(ab) \sum_{k}  v^{ij}_{ak} l^{k}_{b}   \\ 
+D^{ij}_{ab} = - P(ij) \sum_{c}  v^{cj}_{ab} l^{i}_{c}   \\ 
+D^{ij}_{ab} =  \frac{1}{2} \sum_{kl}  v^{ij}_{kl} l^{kl}_{ab}   \\ 
+D^{ij}_{ab} =  P(ab) P(ij) \sum_{ck}  v^{cj}_{ak} l^{ik}_{bc}   \\ 
+D^{ij}_{ab} =  \frac{1}{2} \sum_{cd}  v^{cd}_{ab} l^{ij}_{cd}   \\ 
+D^{ij}_{ab} = - \frac{1}{2} P(ij) \sum_{ckl}  v^{cj}_{kl} l^{ikl}_{abc}   \\ 
+D^{ij}_{ab} =  \frac{1}{2} P(ab) \sum_{cdk}  v^{cd}_{ak} l^{ijk}_{bcd}   \\ 
+T^{ijk}_{abc} =  P(bc|a) P(ij|k)  f^{k}_{a} l^{ij}_{bc}   \\ 
+T^{ijk}_{abc} =  P(ij|k) \sum_{l}  f^{k}_{l} l^{ijl}_{abc}   \\ 
+T^{ijk}_{abc} = - P(bc|a) \sum_{d}  f^{d}_{a} l^{ijk}_{bcd}   \\ 
+T^{ijk}_{abc} =  P(ab|c) P(jk|i)  v^{jk}_{ab} l^{i}_{c}   \\ 
+T^{ijk}_{abc} = - P(bc|a) P(jk|i) \sum_{l}  v^{jk}_{al} l^{il}_{bc}   \\ 
+T^{ijk}_{abc} = - P(ab|c) P(ij|k) \sum_{d}  v^{dk}_{ab} l^{ij}_{cd}   \\ 
+T^{ijk}_{abc} =  \frac{1}{2} P(jk|i) \sum_{lm}  v^{jk}_{lm} l^{ilm}_{abc}   \\ 
+T^{ijk}_{abc} = - P(bc|a) P(ij|k) \sum_{dl}  v^{dk}_{al} l^{ijl}_{bcd}   \\ 
+T^{ijk}_{abc} =  \frac{1}{2} P(ab|c) \sum_{de}  v^{de}_{ab} l^{ijk}_{cde}   \\ 
+Total number of diagrams generated: 29
+
+Time = 0.00081163 s

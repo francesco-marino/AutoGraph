@@ -1,0 +1,36 @@
+% Bogoliubov CCSD equations (energy, 2- and 4-quasiparticle projections) with a
+% one- plus two-body grand-canonical potential Omega; 27 diagrams.
+% Generated with: ./Main.exe Examples/Bogoliubov_Ccsdt.in
+% after setting, in its Diagram block,
+%     out = Out_ccsd, H = [Omega_1b, Omega_2b], ampl = Bccsd
+Reading input from file: Examples/Bogoliubov_Ccsdt.in
+E =  \frac{1}{2} \sum_{pq} \Omega_{pq} t^{pq}   \\ 
+E =  \frac{1}{24} \sum_{pqrs} \Omega_{pqrs} t^{pqrs}   \\ 
+E =  \frac{1}{8} \sum_{pqrs} \Omega_{pqrs} t^{pq} t^{rs}   \\ 
+S^{pq} =   \Omega^{pq}   \\ 
+S^{pq} =  P(pq) \sum_{r}  \Omega^{q}_{r} t^{pr}   \\ 
+S^{pq} =  \frac{1}{2} \sum_{rs}  \Omega_{rs} t^{pqrs}   \\ 
+S^{pq} =  \frac{1}{2} P(pq) \sum_{rs}  \Omega_{rs} t^{qr} t^{ps}   \\ 
+S^{pq} =  \frac{1}{6} P(pq) \sum_{rst}  \Omega^{q}_{rst} t^{prst}   \\ 
+S^{pq} =  \frac{1}{2} P(pq) \sum_{rst}  \Omega^{q}_{rst} t^{rs} t^{pt}   \\ 
+S^{pq} =  \frac{1}{2} \sum_{rs}  \Omega^{pq}_{rs} t^{rs}   \\ 
+S^{pq} =  \frac{1}{6} P(pq) \sum_{rstu}  \Omega_{rstu} t^{qr} t^{pstu}   \\ 
+S^{pq} =  \frac{1}{4} \sum_{rstu}  \Omega_{rstu} t^{rs} t^{pqtu}   \\ 
+S^{pq} =  \frac{1}{4} P(pq) \sum_{rstu}  \Omega_{rstu} t^{rs} t^{qt} t^{pu}   \\ 
+D^{pqrs} =  P(pqr|s) \sum_{t}  \Omega^{s}_{t} t^{pqrt}   \\ 
+D^{pqrs} =  P(pqr|s) \sum_{tu}  \Omega_{tu} t^{st} t^{pqru}   \\ 
+D^{pqrs} =   \Omega^{pqrs}   \\ 
+D^{pqrs} =  \frac{1}{2} P(pq|r|s) \sum_{tuv}  \Omega^{s}_{tuv} t^{rt} t^{pquv}   \\ 
+D^{pqrs} =  \frac{1}{2} P(pqr|s) \sum_{tuv}  \Omega^{s}_{tuv} t^{tu} t^{pqrv}   \\ 
+D^{pqrs} =  \frac{1}{6} P(pqrs) \sum_{tuv}  \Omega^{s}_{tuv} t^{rt} t^{qu} t^{pv}   \\ 
+D^{pqrs} =  \frac{1}{2} P(pq|rs) \sum_{tu}  \Omega^{rs}_{tu} t^{pqtu}   \\ 
+D^{pqrs} =  \frac{1}{2} P(rs|p|q) \sum_{tu}  \Omega^{rs}_{tu} t^{qt} t^{pu}   \\ 
+D^{pqrs} =  P(qrs|p) \sum_{t}  \Omega^{qrs}_{t} t^{pt}   \\ 
+D^{pqrs} =  \frac{1}{8} P(pq|rs) \sum_{tuvw}  \Omega_{tuvw} t^{rstu} t^{pqvw}   \\ 
+D^{pqrs} =  \frac{1}{6} P(pqr|s) \sum_{tuvw}  \Omega_{tuvw} t^{stuv} t^{pqrw}   \\ 
+D^{pqrs} =  \frac{1}{4} P(pq|r|s) \sum_{tuvw}  \Omega_{tuvw} t^{st} t^{ru} t^{pqvw}   \\ 
+D^{pqrs} =  \frac{1}{2} P(pqr|s) \sum_{tuvw}  \Omega_{tuvw} t^{tu} t^{sv} t^{pqrw}   \\ 
+D^{pqrs} =  \frac{1}{24} P(pqrs) \sum_{tuvw}  \Omega_{tuvw} t^{st} t^{ru} t^{qv} t^{pw}   \\ 
+Total number of diagrams generated: 27
+
+Time = 0.0182664 s

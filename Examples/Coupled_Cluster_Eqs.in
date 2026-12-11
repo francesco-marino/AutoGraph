@@ -200,9 +200,17 @@ ExponentialOperator {
 }
 
 
-// 
-// Coupled-cluster equations: vary H between Ham2b and Ham3b and choose truncation level,
-// up to 6p6h contributions (CCSDTQPH) 
+//
+// Coupled-cluster equations: vary H between Ham2b and Ham3b and choose the
+// truncation level, up to 6p6h contributions (CCSDTQPH). Settings and
+// diagram counts:
+//
+//   Truncation   out           ampl        H = Ham2b   H = Ham3b
+//   CCSD         OutCcsd       Ccsd               48         116
+//   CCSDT        OutCcsdt      Ccsdt             102         376
+//   CCSDTQ       OutCcsdtq     Ccsdtq            183         822
+//   CCSDTQP      OutCcsdtqp    Ccsdtqp           289
+//   CCSDTQPH     OutCcsdtqph   Ccsdtqph          431
 //
 
 Diagram {

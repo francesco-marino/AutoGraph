@@ -1,7 +1,7 @@
-% Bogoliubov CCSDTQ equations (energy and S, D, T, Q projections) for quasiparticle
-% cluster amplitudes with a one- plus two-body Hamiltonian Omega; 81 diagrams.
-% Command: ./Main.exe Examples/Bogoliubov_Ccsdtq.in
-Reading input from file: Examples/Bogoliubov_Ccsdtq.in
+% Bogoliubov CCSDT equations (energy through 6-quasiparticle projections) with a
+% one- plus two-body grand-canonical potential Omega; 50 diagrams.
+% Generated with: ./Main.exe Examples/Bogoliubov_Ccsdt.in
+Reading input from file: Examples/Bogoliubov_Ccsdt.in
 E =  \frac{1}{2} \sum_{pq} \Omega_{pq} t^{pq}   \\ 
 E =  \frac{1}{24} \sum_{pqrs} \Omega_{pqrs} t^{pqrs}   \\ 
 E =  \frac{1}{8} \sum_{pqrs} \Omega_{pqrs} t^{pq} t^{rs}   \\ 
@@ -27,7 +27,6 @@ D^{pqrs} =  \frac{1}{6} P(pqrs) \sum_{tuv}  \Omega^{s}_{tuv} t^{rt} t^{qu} t^{pv
 D^{pqrs} =  \frac{1}{2} P(pq|rs) \sum_{tu}  \Omega^{rs}_{tu} t^{pqtu}   \\ 
 D^{pqrs} =  \frac{1}{2} P(rs|p|q) \sum_{tu}  \Omega^{rs}_{tu} t^{qt} t^{pu}   \\ 
 D^{pqrs} =  P(qrs|p) \sum_{t}  \Omega^{qrs}_{t} t^{pt}   \\ 
-D^{pqrs} = - \frac{1}{24} \sum_{tuvw}  \Omega_{tuvw} t^{pqrstuvw}   \\ 
 D^{pqrs} =  \frac{1}{8} P(pq|rs) \sum_{tuvw}  \Omega_{tuvw} t^{rstu} t^{pqvw}   \\ 
 D^{pqrs} =  \frac{1}{6} P(pqr|s) \sum_{tuvw}  \Omega_{tuvw} t^{stuv} t^{pqrw}   \\ 
 D^{pqrs} = - \frac{1}{6} P(pqr|s) \sum_{tuvw}  \Omega_{tuvw} t^{st} t^{pqruvw}   \\ 
@@ -36,10 +35,8 @@ D^{pqrs} =  \frac{1}{4} P(pq|r|s) \sum_{tuvw}  \Omega_{tuvw} t^{st} t^{ru} t^{pq
 D^{pqrs} =  \frac{1}{2} P(pqr|s) \sum_{tuvw}  \Omega_{tuvw} t^{tu} t^{sv} t^{pqrw}   \\ 
 D^{pqrs} =  \frac{1}{24} P(pqrs) \sum_{tuvw}  \Omega_{tuvw} t^{st} t^{ru} t^{qv} t^{pw}   \\ 
 T^{pqrstu} = - P(pqrst|u) \sum_{v}  \Omega^{u}_{v} t^{pqrstv}   \\ 
-T^{pqrstu} = - \frac{1}{2} \sum_{vw}  \Omega_{vw} t^{pqrstuvw}   \\ 
 T^{pqrstu} = - \frac{1}{2} P(pqr|stu) \sum_{vw}  \Omega_{vw} t^{stuv} t^{pqrw}   \\ 
 T^{pqrstu} = - P(pqrst|u) \sum_{vw}  \Omega_{vw} t^{uv} t^{pqrstw}   \\ 
-T^{pqrstu} = - \frac{1}{6} P(pqrst|u) \sum_{vwx}  \Omega^{u}_{vwx} t^{pqrstvwx}   \\ 
 T^{pqrstu} = - \frac{1}{2} P(pqr|st|u) \sum_{vwx}  \Omega^{u}_{vwx} t^{stvw} t^{pqrx}   \\ 
 T^{pqrstu} = - \frac{1}{2} P(pqrs|t|u) \sum_{vwx}  \Omega^{u}_{vwx} t^{tv} t^{pqrswx}   \\ 
 T^{pqrstu} = - \frac{1}{2} P(pqrst|u) \sum_{vwx}  \Omega^{u}_{vwx} t^{vw} t^{pqrstx}   \\ 
@@ -50,39 +47,11 @@ T^{pqrstu} = - P(pqr|stu) \sum_{v}  \Omega^{stu}_{v} t^{pqrv}   \\
 T^{pqrstu} = - \frac{1}{6} P(pqr|stu) \sum_{vwxy}  \Omega_{vwxy} t^{stuv} t^{pqrwxy}   \\ 
 T^{pqrstu} = - \frac{1}{4} P(pqrs|tu) \sum_{vwxy}  \Omega_{vwxy} t^{tuvw} t^{pqrsxy}   \\ 
 T^{pqrstu} = - \frac{1}{6} P(pqrst|u) \sum_{vwxy}  \Omega_{vwxy} t^{uvwx} t^{pqrsty}   \\ 
-T^{pqrstu} = - \frac{1}{6} P(pqrst|u) \sum_{vwxy}  \Omega_{vwxy} t^{uv} t^{pqrstwxy}   \\ 
-T^{pqrstu} = - \frac{1}{4} \sum_{vwxy}  \Omega_{vwxy} t^{vw} t^{pqrstuxy}   \\ 
 T^{pqrstu} = - \frac{1}{2} P(pqr|st|u) \sum_{vwxy}  \Omega_{vwxy} t^{uv} t^{stwx} t^{pqry}   \\ 
 T^{pqrstu} = - \frac{1}{4} P(pqr|stu) \sum_{vwxy}  \Omega_{vwxy} t^{vw} t^{stux} t^{pqry}   \\ 
 T^{pqrstu} = - \frac{1}{4} P(pqrs|t|u) \sum_{vwxy}  \Omega_{vwxy} t^{uv} t^{tw} t^{pqrsxy}   \\ 
 T^{pqrstu} = - \frac{1}{2} P(pqrst|u) \sum_{vwxy}  \Omega_{vwxy} t^{vw} t^{ux} t^{pqrsty}   \\ 
 T^{pqrstu} = - \frac{1}{6} P(pqr|s|t|u) \sum_{vwxy}  \Omega_{vwxy} t^{uv} t^{tw} t^{sx} t^{pqry}   \\ 
-Q^{pqrstuvw} = - P(pqrstuv|w) \sum_{x}  \Omega^{w}_{x} t^{pqrstuvx}   \\ 
-Q^{pqrstuvw} = - P(pqrst|uvw) \sum_{xy}  \Omega_{xy} t^{uvwx} t^{pqrsty}   \\ 
-Q^{pqrstuvw} = - P(pqrstuv|w) \sum_{xy}  \Omega_{xy} t^{wx} t^{pqrstuvy}   \\ 
-Q^{pqrstuvw} = - \frac{1}{2} P(pqrs|tuv|w) \sum_{xyz}  \Omega^{w}_{xyz} t^{tuvx} t^{pqrsyz}   \\ 
-Q^{pqrstuvw} = - \frac{1}{2} P(pqrst|uv|w) \sum_{xyz}  \Omega^{w}_{xyz} t^{uvxy} t^{pqrstz}   \\ 
-Q^{pqrstuvw} = - \frac{1}{2} P(pqrstu|v|w) \sum_{xyz}  \Omega^{w}_{xyz} t^{vx} t^{pqrstuyz}   \\ 
-Q^{pqrstuvw} = - \frac{1}{2} P(pqrstuv|w) \sum_{xyz}  \Omega^{w}_{xyz} t^{xy} t^{pqrstuvz}   \\ 
-Q^{pqrstuvw} = - \frac{1}{2} P(pqr|stu|v|w) \sum_{xyz}  \Omega^{w}_{xyz} t^{vx} t^{stuy} t^{pqrz}   \\ 
-Q^{pqrstuvw} = - \frac{1}{2} P(pqrst|u|v|w) \sum_{xyz}  \Omega^{w}_{xyz} t^{vx} t^{uy} t^{pqrstz}   \\ 
-Q^{pqrstuvw} = - \frac{1}{2} P(pqrstu|vw) \sum_{xy}  \Omega^{vw}_{xy} t^{pqrstuxy}   \\ 
-Q^{pqrstuvw} = - \frac{1}{2} P(pqr|stu|vw) \sum_{xy}  \Omega^{vw}_{xy} t^{stux} t^{pqry}   \\ 
-Q^{pqrstuvw} = - P(pqrst|vw|u) \sum_{xy}  \Omega^{vw}_{xy} t^{ux} t^{pqrsty}   \\ 
-Q^{pqrstuvw} = - P(pqrst|uvw) \sum_{x}  \Omega^{uvw}_{x} t^{pqrstx}   \\ 
-Q^{pqrstuvw} = - \frac{1}{8} P(pqrs|tuvw) \sum_{Pxyz}  \Omega_{Pxyz} t^{tuvwxy} t^{Ppqrsz}   \\ 
-Q^{pqrstuvw} = - \frac{1}{6} P(pqrst|uvw) \sum_{Pxyz}  \Omega_{Pxyz} t^{uvwxyz} t^{Ppqrst}   \\ 
-Q^{pqrstuvw} = - \frac{1}{6} P(pqrst|uvw) \sum_{Pxyz}  \Omega_{Pxyz} t^{uvwx} t^{Ppqrstyz}   \\ 
-Q^{pqrstuvw} = - \frac{1}{4} P(pqrstu|vw) \sum_{Pxyz}  \Omega_{Pxyz} t^{vwxy} t^{Ppqrstuz}   \\ 
-Q^{pqrstuvw} = - \frac{1}{6} P(pqrstuv|w) \sum_{Pxyz}  \Omega_{Pxyz} t^{wxyz} t^{Ppqrstuv}   \\ 
-Q^{pqrstuvw} = - \frac{1}{4} P(pqr|stu|vw) \sum_{Pxyz}  \Omega_{Pxyz} t^{vwxy} t^{stuz} t^{Ppqr}   \\ 
-Q^{pqrstuvw} = - \frac{1}{2} P(pqrs|tuv|w) \sum_{Pxyz}  \Omega_{Pxyz} t^{wx} t^{tuvy} t^{Ppqrsz}   \\ 
-Q^{pqrstuvw} = - \frac{1}{2} P(pqrst|uv|w) \sum_{Pxyz}  \Omega_{Pxyz} t^{wx} t^{uvyz} t^{Ppqrst}   \\ 
-Q^{pqrstuvw} = - \frac{1}{2} P(pqrst|uvw) \sum_{Pxyz}  \Omega_{Pxyz} t^{xy} t^{uvwz} t^{Ppqrst}   \\ 
-Q^{pqrstuvw} = - \frac{1}{4} P(pqrstu|v|w) \sum_{Pxyz}  \Omega_{Pxyz} t^{wx} t^{vy} t^{Ppqrstuz}   \\ 
-Q^{pqrstuvw} = - \frac{1}{2} P(pqrstuv|w) \sum_{Pxyz}  \Omega_{Pxyz} t^{xy} t^{wz} t^{Ppqrstuv}   \\ 
-Q^{pqrstuvw} = - \frac{1}{4} P(pqr|stu|v|w) \sum_{Pxyz}  \Omega_{Pxyz} t^{wx} t^{vy} t^{stuz} t^{Ppqr}   \\ 
-Q^{pqrstuvw} = - \frac{1}{6} P(pqrst|u|v|w) \sum_{Pxyz}  \Omega_{Pxyz} t^{wx} t^{vy} t^{uz} t^{Ppqrst}   \\ 
-Total number of diagrams generated: 81
+Total number of diagrams generated: 50
 
-Time = 0.30312 s
+Time = 0.126973 s

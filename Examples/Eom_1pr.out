@@ -1,0 +1,15 @@
+% One-particle-removed (IP) EOM-CC equations for 1h and 2h1p amplitudes with a
+% two-body Hamiltonian; 8 diagrams.
+% Generated with: ./Main.exe Examples/Eom_1pr.in
+Reading input from file: Examples/Eom_1pr.in
+D_{i} = - \sum_{j}  f^{j}_{i} r_{j}   \\ 
+D_{i} =  \sum_{aj}  f^{j}_{a} r^{a}_{ij}   \\ 
+D_{i} =  \frac{1}{2} \sum_{ajk}  v^{jk}_{ai} r^{a}_{jk}   \\ 
+D^{a}_{ij} =  \sum_{b}  f^{a}_{b} r^{b}_{ij}   \\ 
+D^{a}_{ij} =  P(ij) \sum_{k}  f^{k}_{i} r^{a}_{jk}   \\ 
+D^{a}_{ij} =  \sum_{k}  v^{ak}_{ij} r_{k}   \\ 
+D^{a}_{ij} =  P(ij) \sum_{bk}  v^{ak}_{bi} r^{b}_{jk}   \\ 
+D^{a}_{ij} =  \frac{1}{2} \sum_{kl}  v^{kl}_{ij} r^{a}_{kl}   \\ 
+Total number of diagrams generated: 8
+
+Time = 0.000330839 s

@@ -59,7 +59,6 @@ A ``Vertex`` block declares one operator. This is the cluster amplitude
        name = T2
        type = pp,hh
        symbol = t
-       scalar = true
    }
 
 ``name`` (required)

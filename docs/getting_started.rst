@@ -44,83 +44,70 @@ to write your own input files.
 Examples
 --------
 
-The ``Examples/`` folder contains ready-to-run inputs:
+The ``Examples/`` folder contains the inputs and reference outputs for the
+applications discussed in the AutoGraph paper, together with a few additional
+examples. All reference outputs were produced by the current version of the
+code.
 
 .. list-table::
    :header-rows: 1
-   :widths: 30 70
+   :widths: 30 25 45
 
-   * - Input
-     - Content
-   * - ``CCSD.in``
-     - CCSD energy, singles, and doubles equations with a one- and two-body
-       Hamiltonian.
-   * - ``CCSD_3N.in``, ``CCSDT_3N.in``
-     - CCSD and CCSDT equations with a one-, two-, and three-body Hamiltonian.
-   * - ``CCSDT1.in``
-     - CCSDT-1a approximation.
-   * - ``Coupled_Cluster_Eqs.in``
-     - Coupled-cluster equations up to high excitation levels; edit the final
-       ``Diagram`` block to choose the truncation.
-   * - ``Hbar_ccsd.in``
-     - One- and two-body terms of the CCSD similarity-transformed Hamiltonian.
-   * - ``Lambda.in``
-     - Coupled-cluster Lambda (left) equations in terms of Hbar.
-   * - ``Eom_Ccsd.in``
-     - Right and left EOM-CCSD amplitude equations.
-   * - ``Eom_1pa.in``, ``Eom_1pr.in``
-     - One-particle-attached and one-particle-removed EOM.
-   * - ``Eom_2pa.in``, ``Eom_2pr.in``
-     - Two-particle-attached and two-particle-removed EOM.
-   * - ``Bogoliubov_Ccsdt.in``
-     - Bogoliubov CCSDT equations.
-   * - ``Bogoliubov_Ccsdtq.in``
-     - Bogoliubov CCSDTQ equations.
-   * - ``Mbpt.in``
-     - Time-ordered MBPT energy diagrams through sixth order (28183 diagrams).
-   * - ``SelfEnergy.in``
-     - Time-ordered self-energy through third order.
+   * - Application
+     - Input
+     - Reference output (diagrams)
+   * - Coupled cluster, two-body Hamiltonian
+     - ``CCSD.in``, ``Coupled_Cluster_Eqs.in``
+     - ``CCSD.out``, ``CCSDT.out``, ``CCSDTQ.out``, ``CCSDTQP.out``, ``CCSDTQPH.out`` (48, 102, 183, 289, 431 diagrams)
+   * - Coupled cluster, three-body Hamiltonian
+     - ``Coupled_Cluster_Eqs.in``
+     - ``CCSD_3B.out``, ``CCSDT_3B.out``, ``CCSDTQ_3B.out`` (116, 376, 822)
+   * - Similarity-transformed Hamiltonian (CCSD)
+     - ``Hbar_ccsd.in``
+     - ``Hbar_ccsd.out`` (94)
+   * - Bogoliubov coupled cluster
+     - ``Bogoliubov_Ccsdt.in``
+     - ``BCCSD.out``, ``BCCSDT.out``, ``BCCSDTQ.out``, ``BCCSDTQP.out`` (27, 50, 81, 120)
+   * - Time-ordered MBPT energy, 2nd to 6th order
+     - ``Mbpt.in``
+     - ``Mbpt.out`` (28183)
+   * - Time-ordered self-energy, 2nd and 3rd order
+     - ``SelfEnergy.in``
+     - ``SelfEnergy.out`` (20)
+   * - EOM-CCSD, right and left
+     - ``Eom_Ccsd.in``
+     - ``Eom_Ccsd.out``, ``Eom_Ccsd.amc``, ``Eom_Ccsd.tex`` (26)
+   * - Particle-attached and -removed EOM (EA, IP, DEA, DIP)
+     - ``Eom_1pa.in``, ``Eom_1pr.in``, ``Eom_2pa.in``, ``Eom_2pr.in``
+     - ``Eom_1pa.out``, ``Eom_1pr.out``, ``Eom_2pa.out``, ``Eom_2pr.out`` (8, 8, 19, 19)
+   * - ``opt_einsum`` contractions (NuLattice demonstration)
+     - ``CCSD.in``, ``Coupled_Cluster_Eqs.in``
+     - ``CCSD.einsum``, ``CCSDT.einsum`` (48, 102)
+   * - Coupled-cluster Lambda equations
+     - ``Lambda.in``
+     - ``Lambda.out`` (29)
+   * - CCSDT-1a approximation
+     - ``CCSDT1.in``
+     - ``CCSDT1.out`` (57)
 
-Where an input was benchmarked against the literature, its header comment
-cites the reference.
+``Coupled_Cluster_Eqs.in`` and ``Bogoliubov_Ccsdt.in`` cover several
+truncations: edit their final ``Diagram`` block to choose one (the files list
+the settings). Each ``.out`` and ``.einsum`` file starts with a short comment
+header that describes its content and gives the command, and any ``Diagram``
+settings, that reproduce it. Where an input was benchmarked against the
+literature, its header comment cites the reference.
 
-Reference outputs
-~~~~~~~~~~~~~~~~~
-
-The ``Examples`` folder also holds reference outputs produced by the current
-version of the code:
-
-.. list-table::
-   :header-rows: 1
-   :widths: 30 70
-
-   * - Output
-     - Content
-   * - ``CCSD.out``, ``CCSD.einsum``
-     - CCSD equations as LaTeX and as ``opt_einsum`` code (48 diagrams).
-   * - ``CCSDT.out``
-     - CCSDT equations from ``Coupled_Cluster_Eqs.in`` (102 diagrams).
-   * - ``CCSD_3N.out``, ``CCSDT_3N.out``
-     - CCSD and CCSDT equations with a three-body Hamiltonian (116 and 376
-       diagrams).
-   * - ``Bogoliubov_Ccsdtq.out``
-     - Bogoliubov CCSDTQ equations (81 diagrams).
-   * - ``Eom_Ccsd.out``, ``Eom_Ccsd.amc``
-     - Right and left EOM-CCSD equations as LaTeX and as AMC input
-       (26 diagrams). ``Eom_Ccsd.tex`` is the coupled form that AMC produces
-       from ``Eom_Ccsd.amc``.
-   * - ``Eom_2pr.out``
-     - Two-particle-removed EOM equations (19 diagrams).
-   * - ``Mbpt.out``
-     - MBPT energy diagrams through sixth order (28183 diagrams).
-
-Each ``.out`` and ``.einsum`` file starts with a short comment header that
-describes the content and gives the command that produced it. To regenerate
-every reference output and compare it with the stored file, run:
+``Eom_Ccsd.tex`` is the angular-momentum-coupled form of the EOM-CCSD
+equations, obtained by running AMC on ``Eom_Ccsd.amc``:
 
 .. code-block:: console
 
-   bash Examples/check_outputs.sh
+   ./Main.exe Examples/Eom_Ccsd.in --format=amc > Examples/Eom_Ccsd.amc
+   amc -o Examples/Eom_Ccsd.tex Examples/Eom_Ccsd.amc
+
+The scripts that use the ``opt_einsum`` output to solve the CCSD and CCSDT
+equations with NuLattice are available at
+https://github.com/francesco-marino/NuLattice.
 
 Build these docs
 ----------------

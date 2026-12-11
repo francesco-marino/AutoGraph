@@ -1,6 +1,8 @@
-// Bogoliubov CCSDT equations.
+// Bogoliubov coupled-cluster equations, from BCCSD up to BCCSDTQP
+// (10 quasiparticles). The Diagram block at the end selects BCCSDT.
 // See Signoracci et al., Phys. Rev. C 91, 064320 (2015).
 
+// Two-body part of the grand-canonical potential
 Vertex {
     name = Omega40
     type = (4,0)
@@ -36,7 +38,7 @@ Vertex {
     vertices = [Omega40, Omega13, Omega22, Omega31, Omega04]
 }
 
-
+// One-body part of the grand-canonical potential
 Vertex {
     name = Omega20
     type = (2,0)
@@ -60,7 +62,8 @@ Vertex {
     vertices = [Omega20, Omega11, Omega02]
 }
 
-
+// Quasiparticle cluster amplitudes (creation only):
+// Tn has 2n 'a' indices on the bra side.
 Vertex {
     name = T1
     type = aa,
@@ -87,6 +90,7 @@ Vertex {
     symbol = t
 }
 
+// External vertices (quasiparticle excitations)
 Vertex {
     name = Out1
     type = aa,
@@ -154,7 +158,14 @@ Vertex {
 }
 
 
-// This is CCSDT. Change the truncation by modifying out and ampl.
+// This is BCCSDT. Change the truncation by modifying out and ampl:
+//
+//   Truncation   out           ampl       Diagrams
+//   BCCSD        Out_ccsd      Bccsd            27
+//   BCCSDT       Out_ccsdt     Bccsdt           50
+//   BCCSDTQ      Out_ccsdtq    Bccsdtq          81
+//   BCCSDTQP     Out_ccsdtqp   Bccsdtqp        120
+//
 Diagram {
     out  = Out_ccsdt
     H    = [Omega_1b, Omega_2b]

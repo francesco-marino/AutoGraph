@@ -8,7 +8,6 @@ Vertex {
     Hvertex = true
 }
 
-
 Vertex {
     name = H2
     vertices = V*V
@@ -21,13 +20,6 @@ Vertex {
 Vertex {
     name = Out1
     type = (1,1)
-    symbol = Sigma
-    external = true
-}
-
-Vertex {
-    name = Out2
-    type = (2,2)
     symbol = Sigma
     external = true
 }

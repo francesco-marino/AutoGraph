@@ -1,0 +1,64 @@
+% CCSDT-1a: energy, singles, and doubles equations with T3 included in full,
+% plus the triples projection linear in T1 and T2; 57 diagrams.
+% Generated with: ./Main.exe Examples/CCSDT1.in
+Reading input from file: Examples/CCSDT1.in
+E =  \sum_{ai} f^{i}_{a} t^{a}_{i}   \\ 
+E =  \frac{1}{4} \sum_{abij} v^{ij}_{ab} t^{ab}_{ij}   \\ 
+E =  \frac{1}{2} \sum_{abij} v^{ij}_{ab} t^{a}_{i} t^{b}_{j}   \\ 
+S^{a}_{i} =   f^{a}_{i}   \\ 
+S^{a}_{i} =  \sum_{bj}  f^{j}_{b} t^{ab}_{ij}   \\ 
+S^{a}_{i} =  \sum_{b}  f^{a}_{b} t^{b}_{i}   \\ 
+S^{a}_{i} = - \sum_{j}  f^{j}_{i} t^{a}_{j}   \\ 
+S^{a}_{i} = - \sum_{bj}  f^{j}_{b} t^{b}_{i} t^{a}_{j}   \\ 
+S^{a}_{i} =  \frac{1}{4} \sum_{bcjk}  v^{jk}_{bc} t^{abc}_{ijk}   \\ 
+S^{a}_{i} =  \frac{1}{2} \sum_{bcj}  v^{aj}_{bc} t^{bc}_{ij}   \\ 
+S^{a}_{i} =  \frac{1}{2} \sum_{bjk}  v^{jk}_{bi} t^{ab}_{jk}   \\ 
+S^{a}_{i} = - \sum_{bj}  v^{aj}_{bi} t^{b}_{j}   \\ 
+S^{a}_{i} = - \frac{1}{2} \sum_{bcjk}  v^{jk}_{bc} t^{b}_{i} t^{ac}_{jk}   \\ 
+S^{a}_{i} = - \frac{1}{2} \sum_{bcjk}  v^{jk}_{bc} t^{a}_{j} t^{bc}_{ik}   \\ 
+S^{a}_{i} =  \sum_{bcjk}  v^{jk}_{bc} t^{b}_{j} t^{ac}_{ik}   \\ 
+S^{a}_{i} = - \sum_{bcj}  v^{aj}_{bc} t^{b}_{j} t^{c}_{i}   \\ 
+S^{a}_{i} = - \sum_{bjk}  v^{jk}_{bi} t^{b}_{j} t^{a}_{k}   \\ 
+S^{a}_{i} = - \sum_{bcjk}  v^{jk}_{bc} t^{b}_{j} t^{c}_{i} t^{a}_{k}   \\ 
+D^{ab}_{ij} =  \sum_{ck}  f^{k}_{c} t^{abc}_{ijk}   \\ 
+D^{ab}_{ij} =  P(ab) \sum_{c}  f^{b}_{c} t^{ac}_{ij}   \\ 
+D^{ab}_{ij} =  P(ij) \sum_{k}  f^{k}_{i} t^{ab}_{jk}   \\ 
+D^{ab}_{ij} =  P(ij) \sum_{ck}  f^{k}_{c} t^{c}_{i} t^{ab}_{jk}   \\ 
+D^{ab}_{ij} = - P(ab) \sum_{ck}  f^{k}_{c} t^{b}_{k} t^{ac}_{ij}   \\ 
+D^{ab}_{ij} =   v^{ab}_{ij}   \\ 
+D^{ab}_{ij} =  \frac{1}{2} P(ab) \sum_{cdk}  v^{bk}_{cd} t^{acd}_{ijk}   \\ 
+D^{ab}_{ij} = - \frac{1}{2} P(ij) \sum_{ckl}  v^{kl}_{ci} t^{abc}_{jkl}   \\ 
+D^{ab}_{ij} =  \frac{1}{2} \sum_{cd}  v^{ab}_{cd} t^{cd}_{ij}   \\ 
+D^{ab}_{ij} =  P(ij) P(ab) \sum_{ck}  v^{bk}_{ci} t^{ac}_{jk}   \\ 
+D^{ab}_{ij} =  \frac{1}{2} \sum_{kl}  v^{kl}_{ij} t^{ab}_{kl}   \\ 
+D^{ab}_{ij} = - P(ij) \sum_{c}  v^{ab}_{ci} t^{c}_{j}   \\ 
+D^{ab}_{ij} =  P(ab) \sum_{k}  v^{bk}_{ij} t^{a}_{k}   \\ 
+D^{ab}_{ij} =  \frac{1}{4} \sum_{cdkl}  v^{kl}_{cd} t^{cd}_{ij} t^{ab}_{kl}   \\ 
+D^{ab}_{ij} = - \frac{1}{2} P(ij) P(ab) \sum_{cdkl}  v^{kl}_{cd} t^{bc}_{ik} t^{ad}_{jl}   \\ 
+D^{ab}_{ij} = - \frac{1}{2} P(ij) \sum_{cdkl}  v^{kl}_{cd} t^{cd}_{ik} t^{ab}_{jl}   \\ 
+D^{ab}_{ij} =  \frac{1}{2} P(ab) \sum_{cdkl}  v^{kl}_{cd} t^{bc}_{kl} t^{ad}_{ij}   \\ 
+D^{ab}_{ij} =  \frac{1}{2} P(ij) \sum_{cdkl}  v^{kl}_{cd} t^{c}_{i} t^{abd}_{jkl}   \\ 
+D^{ab}_{ij} = - \frac{1}{2} P(ab) \sum_{cdkl}  v^{kl}_{cd} t^{b}_{k} t^{acd}_{ijl}   \\ 
+D^{ab}_{ij} =  \sum_{cdkl}  v^{kl}_{cd} t^{c}_{k} t^{abd}_{ijl}   \\ 
+D^{ab}_{ij} = - P(ij) P(ab) \sum_{cdk}  v^{bk}_{cd} t^{c}_{i} t^{ad}_{jk}   \\ 
+D^{ab}_{ij} = - \frac{1}{2} P(ij) \sum_{ckl}  v^{kl}_{ci} t^{c}_{j} t^{ab}_{kl}   \\ 
+D^{ab}_{ij} =  \frac{1}{2} P(ab) \sum_{cdk}  v^{bk}_{cd} t^{a}_{k} t^{cd}_{ij}   \\ 
+D^{ab}_{ij} = - P(ab) \sum_{cdk}  v^{bk}_{cd} t^{c}_{k} t^{ad}_{ij}   \\ 
+D^{ab}_{ij} = - P(ij) P(ab) \sum_{ckl}  v^{kl}_{ci} t^{b}_{k} t^{ac}_{jl}   \\ 
+D^{ab}_{ij} =  P(ij) \sum_{ckl}  v^{kl}_{ci} t^{c}_{k} t^{ab}_{jl}   \\ 
+D^{ab}_{ij} =  \frac{1}{2} P(ij) \sum_{cd}  v^{ab}_{cd} t^{c}_{i} t^{d}_{j}   \\ 
+D^{ab}_{ij} = - P(ij) P(ab) \sum_{ck}  v^{bk}_{ci} t^{c}_{j} t^{a}_{k}   \\ 
+D^{ab}_{ij} = - \frac{1}{2} P(ab) \sum_{kl}  v^{kl}_{ij} t^{b}_{k} t^{a}_{l}   \\ 
+D^{ab}_{ij} =  \frac{1}{4} P(ij) \sum_{cdkl}  v^{kl}_{cd} t^{c}_{i} t^{d}_{j} t^{ab}_{kl}   \\ 
+D^{ab}_{ij} =  P(ij) P(ab) \sum_{cdkl}  v^{kl}_{cd} t^{c}_{i} t^{b}_{k} t^{ad}_{jl}   \\ 
+D^{ab}_{ij} =  P(ij) \sum_{cdkl}  v^{kl}_{cd} t^{c}_{k} t^{d}_{i} t^{ab}_{jl}   \\ 
+D^{ab}_{ij} = - \frac{1}{4} P(ab) \sum_{cdkl}  v^{kl}_{cd} t^{b}_{k} t^{a}_{l} t^{cd}_{ij}   \\ 
+D^{ab}_{ij} = - P(ab) \sum_{cdkl}  v^{kl}_{cd} t^{c}_{k} t^{b}_{l} t^{ad}_{ij}   \\ 
+D^{ab}_{ij} =  \frac{1}{2} P(ij) P(ab) \sum_{cdk}  v^{bk}_{cd} t^{c}_{i} t^{d}_{j} t^{a}_{k}   \\ 
+D^{ab}_{ij} =  \frac{1}{2} P(ij) P(ab) \sum_{ckl}  v^{kl}_{ci} t^{c}_{j} t^{b}_{k} t^{a}_{l}   \\ 
+D^{ab}_{ij} = - \frac{1}{4} P(ij) P(ab) \sum_{cdkl}  v^{kl}_{cd} t^{c}_{i} t^{d}_{j} t^{b}_{k} t^{a}_{l}   \\ 
+T^{abc}_{ijk} =  P(jk|i) P(bc|a) \sum_{d}  v^{bc}_{di} t^{ad}_{jk}   \\ 
+T^{abc}_{ijk} =  P(ij|k) P(ab|c) \sum_{l}  v^{cl}_{ij} t^{ab}_{kl}   \\ 
+Total number of diagrams generated: 57
+
+Time = 0.00262471 s

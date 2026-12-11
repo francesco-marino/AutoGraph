@@ -1,0 +1,26 @@
+% Two-particle-attached (DEA) EOM-CC equations, right (2p, 3p1h) and left, with
+% a two-body Hamiltonian; 19 diagrams.
+% Generated with: ./Main.exe Examples/Eom_2pa.in
+Reading input from file: Examples/Eom_2pa.in
+OutR^{ab} =  P(ab) \sum_{c}  f^{b}_{c} r^{ac}   \\ 
+OutR^{ab} =  \sum_{ci}  f^{i}_{c} r^{abc}_{i}   \\ 
+OutR^{ab} =  \frac{1}{2} \sum_{cd}  v^{ab}_{cd} r^{cd}   \\ 
+OutR^{ab} =  \frac{1}{2} P(ab) \sum_{cdi}  v^{bi}_{cd} r^{acd}_{i}   \\ 
+OutR^{abc}_{i} =  P(ab|c) \sum_{d}  f^{c}_{d} r^{abd}_{i}   \\ 
+OutR^{abc}_{i} = - \sum_{j}  f^{j}_{i} r^{abc}_{j}   \\ 
+OutR^{abc}_{i} =  P(bc|a) \sum_{d}  v^{bc}_{di} r^{ad}   \\ 
+OutR^{abc}_{i} =  \frac{1}{2} P(bc|a) \sum_{de}  v^{bc}_{de} r^{ade}_{i}   \\ 
+OutR^{abc}_{i} = - P(ab|c) \sum_{dj}  v^{cj}_{di} r^{abd}_{j}   \\ 
+OutL_{ab} =  P(ab) \sum_{c}  f^{c}_{a} l_{bc}   \\ 
+OutL_{ab} =  \sum_{ci}  f^{c}_{i} l^{i}_{abc}   \\ 
+OutL_{ab} =  \frac{1}{2} \sum_{cd}  v^{cd}_{ab} l_{cd}   \\ 
+OutL_{ab} =  \frac{1}{2} P(ab) \sum_{cdi}  v^{cd}_{ai} l^{i}_{bcd}   \\ 
+OutL^{i}_{abc} =  P(bc|a)  f^{i}_{a} l_{bc}   \\ 
+OutL^{i}_{abc} =  \sum_{j}  f^{i}_{j} l^{j}_{abc}   \\ 
+OutL^{i}_{abc} = - P(bc|a) \sum_{d}  f^{d}_{a} l^{i}_{bcd}   \\ 
+OutL^{i}_{abc} = - P(ab|c) \sum_{d}  v^{di}_{ab} l_{cd}   \\ 
+OutL^{i}_{abc} = - P(bc|a) \sum_{dj}  v^{di}_{aj} l^{j}_{bcd}   \\ 
+OutL^{i}_{abc} =  \frac{1}{2} P(ab|c) \sum_{de}  v^{de}_{ab} l^{i}_{cde}   \\ 
+Total number of diagrams generated: 19
+
+Time = 0.000584228 s

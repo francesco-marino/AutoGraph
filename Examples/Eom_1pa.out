@@ -1,0 +1,15 @@
+% One-particle-attached (EA) EOM-CC equations for 1p and 2p1h amplitudes with a
+% two-body Hamiltonian; 8 diagrams.
+% Generated with: ./Main.exe Examples/Eom_1pa.in
+Reading input from file: Examples/Eom_1pa.in
+D^{a} =  \sum_{b}  f^{a}_{b} r^{b}   \\ 
+D^{a} =  \sum_{bi}  f^{i}_{b} r^{ab}_{i}   \\ 
+D^{a} =  \frac{1}{2} \sum_{bci}  v^{ai}_{bc} r^{bc}_{i}   \\ 
+D^{ab}_{i} =  P(ab) \sum_{c}  f^{b}_{c} r^{ac}_{i}   \\ 
+D^{ab}_{i} = - \sum_{j}  f^{j}_{i} r^{ab}_{j}   \\ 
+D^{ab}_{i} =  \sum_{c}  v^{ab}_{ci} r^{c}   \\ 
+D^{ab}_{i} =  \frac{1}{2} \sum_{cd}  v^{ab}_{cd} r^{cd}_{i}   \\ 
+D^{ab}_{i} = - P(ab) \sum_{cj}  v^{bj}_{ci} r^{ac}_{j}   \\ 
+Total number of diagrams generated: 8
+
+Time = 0.000499475 s

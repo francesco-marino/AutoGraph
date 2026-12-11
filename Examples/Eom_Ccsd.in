@@ -32,6 +32,7 @@ Vertex {
     vertices = [F, V, W]
 }
 
+// Right EOM-CCSD amplitudes (R3 is defined for extensions to triples).
 Vertex {
     name = R1
     type = p,h
@@ -113,17 +114,24 @@ Vertex {
     scalar = false
 }
 
+// Assembling the right EOM equations.
 Vertex {
     name = OutRightCcsd
     vertices = [S, D]
 }
-
 
 Vertex {
     name = RightCcsd
     vertices = [R1, R2]
 }
 
+Diagram {
+    out  = OutRightCcsd
+    H    = Ham2b
+    ampl = RightCcsd
+}
+
+// Assembling the left EOM equations.
 Vertex {
     name = OutLeftCcsd
     vertices = [SL, DL]
@@ -132,12 +140,6 @@ Vertex {
 Vertex {
     name = LeftCcsd
     vertices = [L1, L2]
-}
-
-Diagram {
-    out  = OutRightCcsd
-    H    = Ham2b
-    ampl = RightCcsd
 }
 
 Diagram {

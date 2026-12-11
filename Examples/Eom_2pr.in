@@ -112,7 +112,7 @@ Vertex {
 }
 
 Vertex {
-    name = Lampls3h1h
+    name = Lampls3h1p
     vertices = [L1, L2]
 }
 
@@ -126,6 +126,6 @@ Diagram {
 Diagram {
     out  = Out3h1p
     H    = Ham2b
-    ampl = Lampls3h1h
+    ampl = Lampls3h1p
     include_disconnected = true
 }
