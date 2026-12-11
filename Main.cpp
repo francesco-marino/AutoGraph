@@ -1,11 +1,25 @@
+/*
+ * AutoGraph: automatic generation of many-body diagrams.
+ *
+ * Main.exe reads an input file (see docs/input.rst) that declares operator
+ * vertices and the diagram families to generate. For each Diagram block, a
+ * DiagramManager enumerates every adjacency matrix compatible with the
+ * vertices -- coupled-cluster or time-ordered (MBPT, self-energy) -- and
+ * evaluates each diagram with Wick's theorem. The result is printed to
+ * standard output as LaTeX, opt_einsum code, or input for the AMC
+ * angular-momentum-coupling code.
+ *
+ * Usage: ./Main.exe <input-file> [--format=latex|einsum|amc]
+ */
+
 #include <iostream>
 #include <vector>
 
+#include "Config.h"
 #include "CoupledClusterDiagram.h"
 #include "DiagramManager.h"
-#include "Config.h"
-#include "Timer.h"
 #include "TimeOrderedDiagram.h"
+#include "Timer.h"
 #include "Vertex.h"
 #include "Wick.h"
 
