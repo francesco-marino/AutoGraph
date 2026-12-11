@@ -55,6 +55,8 @@ The ``Examples/`` folder contains ready-to-run inputs:
    * - ``CCSD.in``
      - CCSD energy, singles, and doubles equations with a one- and two-body
        Hamiltonian.
+   * - ``CCSD_3N.in``, ``CCSDT_3N.in``
+     - CCSD and CCSDT equations with a one-, two-, and three-body Hamiltonian.
    * - ``CCSDT1.in``
      - CCSDT-1a approximation.
    * - ``Coupled_Cluster_Eqs.in``
@@ -72,15 +74,53 @@ The ``Examples/`` folder contains ready-to-run inputs:
      - Two-particle-attached and two-particle-removed EOM.
    * - ``Bogoliubov_Ccsdt.in``
      - Bogoliubov CCSDT equations.
+   * - ``Bogoliubov_Ccsdtq.in``
+     - Bogoliubov CCSDTQ equations.
    * - ``Mbpt.in``
-     - Time-ordered MBPT energy diagrams through sixth order (883 diagrams).
+     - Time-ordered MBPT energy diagrams through sixth order (28183 diagrams).
    * - ``SelfEnergy.in``
      - Time-ordered self-energy through third order.
 
-Some inputs come with reference outputs for comparison: ``CCSD.out``,
-``CCSD.einsum``, ``CCSDT.out``, ``Eom_Ccsd.out``, ``Eom_Ccsd.tex``,
-``Eom_Ccsd.amc``, ``Eom_2pr.out``, and ``Mbpt.out``. The header comment of each
-input cites the reference it was benchmarked against.
+Where an input was benchmarked against the literature, its header comment
+cites the reference.
+
+Reference outputs
+~~~~~~~~~~~~~~~~~
+
+The ``Examples`` folder also holds reference outputs produced by the current
+version of the code:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Output
+     - Content
+   * - ``CCSD.out``, ``CCSD.einsum``
+     - CCSD equations as LaTeX and as ``opt_einsum`` code (48 diagrams).
+   * - ``CCSDT.out``
+     - CCSDT equations from ``Coupled_Cluster_Eqs.in`` (102 diagrams).
+   * - ``CCSD_3N.out``, ``CCSDT_3N.out``
+     - CCSD and CCSDT equations with a three-body Hamiltonian (116 and 376
+       diagrams).
+   * - ``Bogoliubov_Ccsdtq.out``
+     - Bogoliubov CCSDTQ equations (81 diagrams).
+   * - ``Eom_Ccsd.out``, ``Eom_Ccsd.amc``
+     - Right and left EOM-CCSD equations as LaTeX and as AMC input
+       (26 diagrams). ``Eom_Ccsd.tex`` is the coupled form that AMC produces
+       from ``Eom_Ccsd.amc``.
+   * - ``Eom_2pr.out``
+     - Two-particle-removed EOM equations (19 diagrams).
+   * - ``Mbpt.out``
+     - MBPT energy diagrams through sixth order (28183 diagrams).
+
+Each ``.out`` and ``.einsum`` file starts with a short comment header that
+describes the content and gives the command that produced it. To regenerate
+every reference output and compare it with the stored file, run:
+
+.. code-block:: console
+
+   bash Examples/check_outputs.sh
 
 Build these docs
 ----------------

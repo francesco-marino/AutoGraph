@@ -47,23 +47,37 @@ operator vertices and the diagrams to generate; the
 
 ## Examples
 
-The [Examples](Examples/) folder contains ready-to-run inputs:
+The [Examples](Examples/) folder contains ready-to-run inputs. Where a
+reference output exists, it was produced by the current version of the code.
 
-| Input | Content |
-| --- | --- |
-| [CCSD.in](Examples/CCSD.in) | CCSD energy, singles, and doubles equations |
-| [CCSDT1.in](Examples/CCSDT1.in) | CCSDT-1a approximation |
-| [Coupled_Cluster_Eqs.in](Examples/Coupled_Cluster_Eqs.in) | CC equations up to high excitation levels |
-| [Hbar_ccsd.in](Examples/Hbar_ccsd.in) | One- and two-body CCSD effective Hamiltonian |
-| [Lambda.in](Examples/Lambda.in) | CC Lambda (left) equations |
-| [Eom_Ccsd.in](Examples/Eom_Ccsd.in) | Right and left EOM-CCSD equations |
-| [Eom_1pa.in](Examples/Eom_1pa.in), [Eom_1pr.in](Examples/Eom_1pr.in) | One-particle-attached and -removed EOM |
-| [Eom_2pa.in](Examples/Eom_2pa.in), [Eom_2pr.in](Examples/Eom_2pr.in) | Two-particle-attached and -removed EOM |
-| [Bogoliubov_Ccsdt.in](Examples/Bogoliubov_Ccsdt.in) | Bogoliubov CCSDT equations |
-| [Mbpt.in](Examples/Mbpt.in) | Time-ordered MBPT energy through sixth order |
-| [SelfEnergy.in](Examples/SelfEnergy.in) | Time-ordered self-energy through third order |
+| Input | Content | Reference output |
+| --- | --- | --- |
+| [CCSD.in](Examples/CCSD.in) | CCSD energy, singles, and doubles equations | [CCSD.out](Examples/CCSD.out), [CCSD.einsum](Examples/CCSD.einsum) |
+| [CCSD_3N.in](Examples/CCSD_3N.in) | CCSD with a three-body Hamiltonian | [CCSD_3N.out](Examples/CCSD_3N.out) |
+| [CCSDT_3N.in](Examples/CCSDT_3N.in) | CCSDT with a three-body Hamiltonian | [CCSDT_3N.out](Examples/CCSDT_3N.out) |
+| [CCSDT1.in](Examples/CCSDT1.in) | CCSDT-1a approximation | |
+| [Coupled_Cluster_Eqs.in](Examples/Coupled_Cluster_Eqs.in) | CC equations up to CCSDTQPH; set to CCSDT | [CCSDT.out](Examples/CCSDT.out) |
+| [Hbar_ccsd.in](Examples/Hbar_ccsd.in) | One- and two-body CCSD effective Hamiltonian | |
+| [Lambda.in](Examples/Lambda.in) | CC Lambda (left) equations | |
+| [Eom_Ccsd.in](Examples/Eom_Ccsd.in) | Right and left EOM-CCSD equations | [Eom_Ccsd.out](Examples/Eom_Ccsd.out), [Eom_Ccsd.amc](Examples/Eom_Ccsd.amc) |
+| [Eom_1pa.in](Examples/Eom_1pa.in), [Eom_1pr.in](Examples/Eom_1pr.in) | One-particle-attached and -removed EOM | |
+| [Eom_2pa.in](Examples/Eom_2pa.in), [Eom_2pr.in](Examples/Eom_2pr.in) | Two-particle-attached and -removed EOM | [Eom_2pr.out](Examples/Eom_2pr.out) |
+| [Bogoliubov_Ccsdt.in](Examples/Bogoliubov_Ccsdt.in) | Bogoliubov CCSDT equations | |
+| [Bogoliubov_Ccsdtq.in](Examples/Bogoliubov_Ccsdtq.in) | Bogoliubov CCSDTQ equations | [Bogoliubov_Ccsdtq.out](Examples/Bogoliubov_Ccsdtq.out) |
+| [Mbpt.in](Examples/Mbpt.in) | Time-ordered MBPT energy through sixth order | [Mbpt.out](Examples/Mbpt.out) |
+| [SelfEnergy.in](Examples/SelfEnergy.in) | Time-ordered self-energy through third order | |
 
-Files ending in `.out`, `.einsum`, `.tex`, and `.amc` are reference outputs.
+Each `.out` and `.einsum` file starts with a short comment header that
+describes its content and gives the exact command that produced it.
+[Eom_Ccsd.tex](Examples/Eom_Ccsd.tex) is the angular-momentum-coupled form
+that AMC produces from `Eom_Ccsd.amc`.
+
+To regenerate every reference output and compare it with the stored file, run
+from the repository root:
+
+```bash
+bash Examples/check_outputs.sh
+```
 
 ## Documentation
 
@@ -80,3 +94,12 @@ make -C docs html
 
 Open `docs/_build/html/index.html` in a browser. Run `make -C docs clean` to
 remove generated documentation.
+
+## Citation
+
+A paper describing AutoGraph is in preparation. Until it is published, please
+cite this repository.
+
+## License
+
+AutoGraph is released under the [MIT License](LICENSE).
